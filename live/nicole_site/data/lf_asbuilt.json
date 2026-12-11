@@ -1,0 +1,26 @@
+[
+ {
+  "text": "California Plaza garage: 6 levels to ~EL 322 [D levels / I depth]",
+  "x": -100,
+  "el": 393.0,
+  "z": -141.0
+ },
+ {
+  "text": "33-in sewer outfall, invert EL 265.3 [D]",
+  "x": -215,
+  "el": 272,
+  "z": 300
+ },
+ {
+  "text": "2 abandoned LADWP vaults (position unknown) [D/G]",
+  "x": -126,
+  "el": 300,
+  "z": 182
+ },
+ {
+  "text": "abandoned People Mover stub under Olive St (depth unknown) [D/G]",
+  "x": -20,
+  "el": 350,
+  "z": -220
+ }
+]

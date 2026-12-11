@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernando Siltstone Block</title>
+<style>
+html,body { margin:0; height:100%; overflow:hidden; background:#fff; font:11px/1.4 "Segoe UI", Tahoma, Arial, sans-serif; color:#30353b; }
+canvas { display:block; }
+#cap { position:absolute; left:14px; bottom:12px; color:#6a7078; max-width:520px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="cap">Fernando Formation siltstone (Pliocene, marine), the fresh rock below the weathering front at Angels Knoll, EL ~291 to 170, as a broken block. Massive, poorly cemented clayey siltstone: olive-khaki to greenish grey on fresh breaks (colour tuned to hand specimens); light brownish to yellowish grey with orange iron-oxide mottles on old joint faces; rare hard concretions [D: site logs, Wood 2018 / SCRTD 1981]. Breakage pattern, rinds and dust are illustrative [I]. Wall photo: Pico Formation, Santa Clarita, by Kevin M. Gill, CC BY 4.0.</div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 1, 5000);
+let viewH = 200;
+function fitCam() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+
+// ---- light: low raking warm key with real shadows, cool sky fill, faint rim
+const key = new THREE.DirectionalLight(0xffdcb0, 2.9);              // warm late-afternoon key
+key.castShadow = true; key.shadow.mapSize.set(4096, 4096);
+Object.assign(key.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 250, far: 560 });
+key.shadow.bias = -0.0005; key.shadow.normalBias = 3.0;
+scene.add(key, key.target);
+scene.add(new THREE.HemisphereLight(0xf6ece0, 0xc29a6e, 1.15));      // warm sky + warm earth bounce
+const rim = new THREE.DirectionalLight(0xffffff, 0.0); scene.add(rim);
+
+// ---- the rock material: physically based, with the Fernando surface generated per pixel (site feet coordinates)
+const GLSL = `
+varying vec3 vWP;
+uniform sampler2D uWall;
+#define srgb(r,g,b) (vec3(r,g,b)/255.0)
+float h13(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+vec3 h33(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h13(i), h13(i + vec3(1,0,0)), f.x), mix(h13(i + vec3(0,1,0)), h13(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h13(i + vec3(0,0,1)), h13(i + vec3(1,0,1)), f.x), mix(h13(i + vec3(0,1,1)), h13(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+vec3 vor(vec3 p){ vec3 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0, id = 0.0;
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec3 g = vec3(float(x), float(y), float(z)), o = h33(i + g), r = g + o - f; float d = dot(r, r);
+    if (d < d1) { d2 = d1; d1 = d; id = h13(i + g + 7.7); } else if (d < d2) { d2 = d; } }
+  return vec3(sqrt(d1), sqrt(d2), id); }
+float aav(vec3 P){ return clamp(1.0 - 2.5 * length(fwidth(P)), 0.0, 1.0); }
+// Fernando siltstone: returns albedo, writes relief height (ft) and roughness
+vec3 fernando(vec3 P, vec3 nW, out float h, out float rgh){
+  vec3 blk = vor(P / vec3(55.0, 22.0, 55.0));                         // joint blocks (same scale as the geometry)
+  float fresh = smoothstep(0.25, 0.75, fbm(P * 0.012 + 2.0));             // soft, broad fresh/weathered variation                                     // fresh breaks vs old weathered joint faces
+  // fresh: dark greenish grey (1 Gley 4/1), faint olive and blue-grey drift
+  vec3 cF = mix(srgb(122, 118, 92), srgb(152, 146, 116), fbm(P * 0.06));                 // olive-khaki siltstone
+  cF = mix(cF, srgb(140, 122, 114), smoothstep(0.5, 0.78, fbm(P * 0.05 + 3.0)) * 0.7);    // warm mauve-brown patches
+  cF = mix(cF, srgb(108, 110, 94), smoothstep(0.6, 0.85, fbm(P * 0.11 + 8.0)) * 0.4);     // greener, damper zones
+  // weathered rind: light brownish to yellowish grey with orange iron-oxide mottles
+  vec3 cW = mix(srgb(164, 150, 118), srgb(196, 178, 140), fbm(P * 0.08 + 5.0));          // buff / tan weathered rind
+  cW = mix(cW, srgb(176, 112, 56), smoothstep(0.6, 0.8, fbm(P * 0.18 + 2.0)) * 0.55);
+  cW = mix(cW, srgb(116, 92, 66), smoothstep(0.66, 0.82, fbm(P * 2.3 + 9.0)) * 0.4);
+  float rind = (1.0 - fresh) * smoothstep(0.25, 0.65, fbm(P * 0.1 + 1.0) + 0.25);
+  rind = clamp(rind + smoothstep(272.0, 292.0, P.y) * 0.45, 0.0, 1.0); // more weathered near the weathering front
+  vec3 c = mix(cF, cW, rind);
+  // fine crack network (hairline, recessed) and the broken-face texture
+  vec3 ck = vor(P * 0.09); float crack = (1.0 - smoothstep(0.0, 0.03, ck.y - ck.x)) * step(0.45, fbm(P * 0.02 + 4.0)) * aav(P * 0.4);
+  vec3 cc = vor(P * 1.6); float conch = sin(cc.x * 26.0) * (1.0 - rind) * aav(P * 5.0);   // conchoidal ripples on fresh breaks
+  float grain = (vn(P * 14.0) - 0.5) * aav(P * 14.0);
+  // clay seams: a few thin, wavy, darker partings (massive rock: rare)
+  float q = P.y + 0.42 * (P.x * 0.09 - P.z * 0.02) + 2.5 * fbm(P * 0.03);
+  float seam = (1.0 - smoothstep(0.0, 0.07, abs(fract(q / 9.0) - 0.5))) * step(0.72, h13(vec3(floor(q / 9.0), 2.0, 5.0))) * aav(vec3(q / 9.0) * 3.0);
+  // rare hard concretions: pale buff knobs
+  vec3 kn = vor(P * 0.09); float con = (1.0 - smoothstep(0.12, 0.16, kn.x)) * step(0.86, kn.z);
+  c = mix(c, srgb(160, 150, 128) * (0.85 + 0.3 * vn(P * 3.0)), con);
+  // joint fills: white clay in some cracks, orange iron-stained halos around others (LA excavations / site logs)
+  float clay = step(0.5, h13(floor(P * 0.09) + 3.0));
+  c = mix(c, mix(srgb(84, 76, 62), srgb(222, 216, 200), clay), crack * 0.85);
+  c = mix(c, srgb(176, 108, 50), (1.0 - smoothstep(0.03, 0.12, ck.y - ck.x)) * (1.0 - clay) * 0.35 * aav(P * 0.3));
+  // spheroidal weathering: onion-skin bands of buff and grey near the joint edges of each block
+  float eft = (blk.y - blk.x) * 30.0;
+  float onion = (1.0 - smoothstep(0.0, 7.0, eft)) * (0.5 + 0.5 * sin(eft * 2.3));
+
+  // bedding dipping ~25 deg S: faint tonal layers; hard cemented beds lighter, with rare shell-hash lenses
+  float qb = P.y + 0.4663 * (-0.8406 * (P.x + 20.0) + 0.5419 * (P.z - 20.0)) + 2.0 * (fbm(P / 40.0) - 0.5);
+  float wallW = 1.0 - smoothstep(0.2, 0.35, abs(nW.y));
+  c *= 1.0 + (0.08 * h13(vec3(floor(qb / 4.0), 3.0, 7.0)) - 0.04) * wallW;
+  float cf = fract(qb / 15.0), cemB = step(0.45, h13(vec3(floor(qb / 15.0), 1.0, 2.0))) * (1.0 - smoothstep(0.03, 0.07, abs(cf - 0.5)));
+  c = mix(c, srgb(170, 162, 138), cemB * 0.45 * wallW);
+
+  // rain wash: darker water-stain streaks running down from the ledges, lighter washed rills
+  float wash = smoothstep(0.55, 0.85, vn(vec3(P.x * 0.35, P.y * 0.02, P.z * 0.35))) * (1.0 - smoothstep(0.6, 0.95, nW.y));
+  c = mix(c, c * vec3(0.8, 0.79, 0.76), wash * 0.45);
+  c = mix(c, srgb(58, 60, 56), seam * 0.6 * (1.0 - smoothstep(0.2, 0.35, abs(nW.y))));
+
+  float sp = h13(floor(P * 34.0)); float spk = aav(P * 34.0);
+
+  vec3 vv = vor(P * 0.07); float vein = (1.0 - smoothstep(0.0, 0.025, vv.y - vv.x)) * step(0.78, fbm(P * 0.02 + 6.0)) * aav(P * 0.3);
+
+  // mica glints, damp fresh faces, silt dust settled on upward ledges
+  float mica = step(0.994, h13(floor(P * 26.0))) * aav(P * 26.0);
+  c += mica * 0.0;
+  c *= mix(1.0, 0.93, fresh * 0.7);
+  c = mix(c, srgb(178, 166, 146), smoothstep(0.6, 0.92, nW.y) * 0.18 * (0.6 + 0.4 * fbm(P * 0.7)));
+  rgh = 1.0;                                                                         // fully matte, like dry siltstone
+  h = -0.12 * crack - 0.05 * seam + 0.15 * con;                                   // smooth faces; only real breaks carry relief
+  return c; }
+`;
+const wallTex = new THREE.TextureLoader().load("data/wall_pico.jpg"); wallTex.colorSpace = THREE.SRGBColorSpace;
+wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.anisotropy = 8;
+const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1.0, metalness: 0.0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
+mat.onBeforeCompile = sh => {
+  sh.uniforms.uWall = { value: wallTex };
+  sh.vertexShader = "varying vec3 vWP;\n" + sh.vertexShader.replace("#include <project_vertex>",
+    "#include <project_vertex>\n  vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+  sh.fragmentShader = GLSL + sh.fragmentShader
+    .replace("void main() {", "void main() {\n  float hgt = 0.0, rgh = 0.9;")
+    .replace("#include <color_fragment>", `#include <color_fragment>
+  vec3 Pft = vWP / 0.3048006 + vec3(0.0, 280.0, 0.0);
+  vec3 nW = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz);                        // smooth world normal (no facet moire)
+  if (dot(nW, cameraPosition - vWP) < 0.0) nW = -nW;
+  vec3 rockC = fernando(Pft, nW, hgt, rgh);
+  // walls: the real outcrop photo, projected along the wall's facing direction; height of the photo = 125 ft
+  float wallK = 1.0 - smoothstep(0.35, 0.6, abs(nW.y));
+  float along = abs(nW.x) > abs(nW.z) ? Pft.z * sign(nW.x) : -Pft.x * sign(nW.z);
+  vec3 photo = texture2D(uWall, vec2(along / 330.0, (Pft.y - 168.0) / 125.0)).rgb * 1.18;
+  photo = pow(photo, vec3(2.2));                                                      // texture is sRGB: work in linear
+  vec3 lin = pow(rockC, vec3(2.2));
+  vec3 wallC = mix(photo, photo * (lin / max(dot(lin, vec3(0.333)), 0.05)) * 0.9 + 0.0, 0.25);   // keep the photo, tint slightly to the site rock
+  // top: the same outcrop photo laid flat (rotated, larger scale), blended with the site rock so it reads as weathered siltstone
+  vec2 tu = vec2(Pft.x / 210.0 + 0.37, Pft.z / 140.0), tu2 = vec2(Pft.z / 61.0 + 0.2, -Pft.x / 41.0);
+  vec3 tp1 = texture2D(uWall, tu).rgb, tp2 = texture2D(uWall, tu2).rgb;
+  vec3 topP = pow(mix(tp1, tp2, 0.4), vec3(2.2)) * 1.15;
+  vec3 topC = mix(lin, topP * (0.75 + 0.25 * lin / max(dot(lin, vec3(0.333)), 0.05)), 0.8);
+  // relief from the photo: its light/dark read as bumps and pits (top and walls)
+  vec2 wu = vec2(along / 330.0, (Pft.y - 168.0) / 125.0);
+  float lumT = dot(mix(tp1, tp2, 0.4), vec3(0.333)), lumW = dot(texture2D(uWall, wu).rgb, vec3(0.333));
+  // smooth fine-grained faces: very gentle relief from the photo, plus thin horizontal partings on the walls
+  float part = 1.0 - smoothstep(0.0, 0.06, abs(fract(Pft.y / 1.1 + 0.3 * vn(Pft * 0.05)) - 0.5) - 0.44);
+  hgt += mix(lumT * 0.35, lumW * 0.25 - part * 0.12, wallK);
+  diffuseColor.rgb *= pow(mix(topC, wallC, wallK), vec3(1.0 / 2.2));`)
+    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = rgh;")
+    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+  { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hm = hgt * 0.3048 * 0.6;
+    vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
+    vec3 grd = sign(det) * (dFdx(hm) * r1 + dFdy(hm) * r2); normal = normalize(abs(det) * normal - grd); }`);
+};
+
+// ---- ground: soft contact shadow only
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ opacity: 0.22 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+let centre = new THREE.Vector3(), radius = 120;
+new GLTFLoader().load("models/stone_tf.glb", g => {
+  g.scene.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = true; o.receiveShadow = true; o.geometry.computeVertexNormals(); } });
+  scene.add(g.scene);
+  const box = new THREE.Box3().setFromObject(g.scene); box.getCenter(centre); radius = box.getSize(new THREE.Vector3()).length() / 2;
+  ground.position.y = box.min.y - 4;
+  // fixed three-quarter view from the south-west, a little above
+  // true isometric: 45 deg around the block, 35.26 deg down
+  // same view as the geological-model colour options: low oblique, looking up the slope from the Hill St corner
+  const hd = THREE.MathUtils.degToRad(37.81) + Math.PI + 0.75 + Math.PI / 2, pt = THREE.MathUtils.degToRad(17);
+  const dir = new THREE.Vector3(-Math.sin(hd) * Math.cos(pt), Math.sin(pt), Math.cos(hd) * Math.cos(pt));   // model x = east, z = south
+  camera.position.copy(centre).addScaledVector(dir, radius * 2.35); camera.lookAt(centre); fitCam();
+  key.target.position.copy(centre);
+  setLight();
+});
+
+// light direction: azimuth (deg, around the block) and height above the horizon
+const L = { az: 300, el: 60, moving: false };            // fixed: from the upper left of the view
+function setLight() {
+  const a = THREE.MathUtils.degToRad(L.az), e = THREE.MathUtils.degToRad(L.el);
+  const dir = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
+  key.position.copy(centre).addScaledVector(dir, 400);
+  rim.position.copy(centre).addScaledVector(new THREE.Vector3(-dir.x, 0.35, -dir.z), 400); rim.target = key.target;
+  key.color.setRGB(1.0, 0.84, 0.64);                                                               // warm
+}
+addEventListener("resize", () => { fitCam(); renderer.setSize(innerWidth, innerHeight); });
+let last = performance.now();
+renderer.setAnimationLoop(t => {
+  const dt = (t - last) / 1000; last = t;
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

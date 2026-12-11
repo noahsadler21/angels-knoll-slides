@@ -1,0 +1,35 @@
+{
+  "about": "Reference photographs for js/layers/metro.js (Pershing Square station, 4th & Hill portal). Used for reading form, colour and layout only; none is shown in the scene.",
+  "files": [
+    {
+      "file": "Pershing_Square_LA_Metro_entrance.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pershing_Square_LA_Metro_entrance.jpg",
+      "author": "Downtowngal",
+      "date": "2013-11-05",
+      "licence": "CC BY-SA 3.0",
+      "note": "1920 px Commons thumbnail. The canopy seen from 4th St (south-west): ring, rafters, glass, mast with two stays, far legs, granite wall, planting bed, pylon. Same photo as project Media 64."
+    },
+    {
+      "file": "Pershing_Square_Metro_Red_Purple_Lines_Station_3.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File:Pershing_Square_Metro_Red_%26_Purple_Lines_Station_3.JPG",
+      "author": "see Commons file page",
+      "date": "2013-01-28",
+      "licence": "CC BY-SA 3.0",
+      "note": "1920 px thumbnail. 'Currently being installed with a station canopy': the canopy under construction (scaffold), dating it to 2013."
+    },
+    {
+      "file": "Pershing_Square_Metro_Red_Purple_Lines_Station_2.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File:Pershing_Square_Metro_Red_%26_Purple_Lines_Station_2.JPG",
+      "author": "see Commons file page",
+      "date": "2013-01-28",
+      "licence": "CC BY-SA 3.0",
+      "note": "1920 px thumbnail. A station pylon of the period (stainless with the Metro disc). Its lettering is not modelled."
+    }
+  ],
+  "not_downloaded": [
+    {"source": "https://subwaynut.com/california/la_metro/red_line/pershing_square/index.php", "author": "Jeremiah Cox / SubwayNut", "licence": "all rights reserved", "note": "pershing_square8.jpg (view down the well from the top: stair, two escalators, stair; rose granite, white panels with a red stripe, headwall) and pershing_square9.jpg (pylon and curved granite wall from the corner, pre-2013). Viewed for reference only."},
+    {"source": "https://griffithcompany.net/portfolio/subway-station-entrance-canopy/", "note": "builder: five canopies, ~70 x 44 ft, 15 ft high, cantilever tripod, structural glass, 2013, $5.5 M"},
+    {"source": "https://www.severud.com/special-structures/la-metro-red-line-canopies/", "note": "structural engineer: tubular rafters on an oval pipe ring carried by three sloped box columns; architect STV Inc.; 2,800 sq ft; 2013"},
+    {"source": "30_Parcel-Y-1/02_Feasibility-Brief/Sources/04_EIR/02_Angels-Landing_Initial-Study.pdf", "note": "City of LA 2019: portal and plaza built c.1995; existing canopy, above-grade walls, stairs and escalators described (pp. 24-25, 69)"}
+  ]
+}

@@ -1,0 +1,138 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angels Knoll Texture Studies</title>
+<style>
+html,body { margin:0; height:100%; background:#000; color:#d6d9de; font:12px/1.4 "Segoe UI", Tahoma, Arial, sans-serif; overflow:hidden; }
+#c { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#hd { position:absolute; left:16px; top:12px; right:16px; pointer-events:none; }
+#hd h1 { font-size:14px; font-weight:600; margin:0; color:#fff; letter-spacing:.02em; }
+#hd p { margin:2px 0 0; color:#9aa1aa; font-size:11px; max-width:760px; }
+#hd a { pointer-events:auto; color:#e8c48a; }
+.lab { position:absolute; transform:translate(-50%, 0); text-align:center; font-size:10px; color:#b9bec5; white-space:nowrap; pointer-events:none; }
+.lab b { color:#fff; font-weight:600; }
+.row { position:absolute; left:16px; transform:translate(0, -50%); font-size:11px; color:#fff; width:120px; pointer-events:none; }
+.row span { display:block; color:#9aa1aa; font-size:10px; white-space:normal; }
+.lab.sel { color:#e8c48a; } .lab.sel b { color:#e8c48a; }
+#cred { position:absolute; left:16px; bottom:8px; right:16px; font-size:9px; color:#6f757d; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hd"><h1>Angels Knoll &middot; texture studies</h1>
+<p>Each layer of the ground cube on a test block: two photographs of the real material, each shown as photographed and graded the way the cube grades it (tinted toward the unit colour, darker, matte; the fresh Fernando held to its blue-grey). Click a block to use that photo for its layer in the <a href="geocube_1006.html" target="_blank">ground cube</a> (gold = in use).</p></div>
+<div id="labs"></div>
+<div id="cred"></div>
+<script type="module">
+import * as THREE from "three";
+const UNITS = [
+  { k: "af", name: "af · artificial fill", note: "clayey sand, brick, concrete, glass", tint: [128, 104, 80], photos: ["af_sanok", "af_technosol"] },
+  { k: "qal", name: "Qal · alluvium", note: "sand and gravel, cobbles to 12 in", tint: [184, 160, 120], photos: ["qal_pebbles", "qal_cobbles"] },
+  { k: "tfw", name: "Tfw · Fernando, weathered", note: "oxidised, iron-stained, fractured", tint: [172, 128, 82], photos: ["tfw_pekin7", "tfw_pekin1"] },
+  { k: "tf", name: "Tf · Fernando, fresh", note: "blue-grey laminated siltstone", tint: [104, 116, 128], tw: 0.75, photos: ["tf_laminated", "tf_pico"] },
+];
+const SRC = { af_sanok: "excavation fill, Sanok (Silar, CC BY-SA 3.0)", af_technosol: "Technosol monolith (Rockwurm, CC BY-SA 3.0)",
+  qal_pebbles: "terrace alluvium gravel, Utah (James St. John, CC BY 2.0)", qal_cobbles: "alluvium, GeoDIL 408 (S. Heinle, CC0)",
+  tfw_pekin7: "weathered claystone, Pekin Fm (James St. John, CC BY 2.0)", tfw_pekin1: "weathered claystone, Pekin Fm (James St. John, CC BY 2.0)",
+  tf_laminated: "bedded siltstone (Jonathan Wilkins, CC BY-SA 2.0)", tf_pico: "Pico Formation, Santa Clarita (Kevin M. Gill, CC BY 4.0)" };
+const DEF = { af: "af_sanok", qal: "qal_pebbles", tfw: "tfw_pekin7", tf: "tf_laminated" };
+let SEL = {}; try { SEL = JSON.parse(localStorage.getItem("akTex") || "{}"); } catch (e) {}
+for (const k in DEF) SEL[k] = SEL[k] || DEF[k];
+document.getElementById("cred").textContent = "Photos: " + Object.values(SRC).join(" · ") + ". Wikimedia Commons.";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+cam.position.set(-30, 26, 34); cam.lookAt(0, 0, 0);                    // fixed three-quarter view, a little above
+scene.add(new THREE.HemisphereLight(0xaac4e0, 0x1a140e, 0.35));
+const sun = new THREE.DirectionalLight(0xffe2bf, 3.0); sun.position.set(-18, 30, 14); scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9fb6d6, 0.35); fill.position.set(20, 8, 20); scene.add(fill);
+
+// block: sharp box, UVs scaled to each face so the photo is never stretched (T = tile size in block units)
+function block(T) {
+  const W = 3.0, H = 1.1, D = 2.0, g = new THREE.BoxGeometry(W, H, D);
+  const uv = g.attributes.uv, dims = [[D, H], [D, H], [W, D], [W, D], [W, H], [W, H]];
+  for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, uv.getX(i) * dims[f][0] / T, uv.getY(i) * dims[f][1] / T); }
+  return g;
+}
+const img = n => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = "data/tex/" + n + ".jpg"; });
+function tex(canvasOrImg) {
+  const t = new THREE.Texture(canvasOrImg); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+// the cube's grading: luminance x unit tint mixed 45 / 55 with the photo, then darker and a little desaturated
+function graded(im, tint, tw) {
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+  let m = 0; for (let i = 0; i < a.length; i += 4) m += 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; m /= a.length / 4;
+  for (let i = 0; i < a.length; i += 4) {
+    const L = (0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) / m;      // 1 = mean brightness
+    for (let k = 0; k < 3; k++) { const ph = a[i + k] / m * 107, tn = L * tint[k]; let v = tw * tn + (1 - tw) * ph; v = v * 0.78; a[i + k] = Math.max(0, Math.min(255, v)); }
+  }
+  x.putImageData(d, 0, 0); return c;
+}
+function bump(im) {                                                    // relief from the photo's light / dark
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d");
+  x.filter = "grayscale(1) contrast(1.4)"; x.drawImage(im, 0, 0); const t = new THREE.Texture(c); t.needsUpdate = true;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const BLOCKS = [], LABS = document.getElementById("labs");
+const COLS = 4, DX = 4.7, ROWY = 3.1;
+cam.updateMatrixWorld(); const RX = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), UY = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+const at = (c, r) => RX.clone().multiplyScalar(c).add(UY.clone().multiplyScalar(r));   // grid in the picture plane
+for (let r = 0; r < UNITS.length; r++) {
+  const u = UNITS[r];
+  const rowLab = document.createElement("div"); rowLab.className = "row"; rowLab.innerHTML = u.name + "<span>" + u.note + "</span>"; LABS.appendChild(rowLab); u.lab = rowLab;
+  for (let p = 0; p < 2; p++) {
+    const name = u.photos[p], im = await img(name), b = bump(im);
+    for (let t = 0; t < 2; t++) {
+      const map = tex(t ? graded(im, u.tint, u.tw || 0.45) : im);
+      const mat = new THREE.MeshStandardMaterial({ map, bumpMap: b, bumpScale: 0.9, roughness: 1.0, metalness: 0.0 });
+      const m = new THREE.Mesh(block(2.4), mat); const c = p * 2 + t;
+      m.position.copy(at((c - (COLS - 1) / 2 + 0.25) * DX, (1.5 - r) * ROWY - 0.2)); m.userData = { u, name, t };
+      scene.add(m); BLOCKS.push(m);
+      const lab = document.createElement("div"); lab.className = "lab"; lab.innerHTML = "<b>" + name.replace(/^[a-z]+_/, "") + "</b> · " + (t ? "graded as in the cube" : "as photographed");
+      LABS.appendChild(lab); m.userData.lab = lab;
+    }
+  }
+}
+function mark() { for (const m of BLOCKS) m.userData.lab.classList.toggle("sel", m.userData.t === 1 && SEL[m.userData.u.k] === m.userData.name); }
+mark();
+function layout() {
+  const w = innerWidth, h = innerHeight, asp = w / h, needW = 27.5, needH = 16.5;
+  let vh = Math.max(needH, needW / asp) / 2; const vw = vh * asp;
+  cam.left = -vw; cam.right = vw; cam.top = vh; cam.bottom = -vh; cam.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+  render();
+}
+function render() {
+  renderer.render(scene, cam);
+  const w = innerWidth, h = innerHeight, v = new THREE.Vector3();
+  for (const m of BLOCKS) { v.copy(m.position).add(UY.clone().multiplyScalar(-1.7)).project(cam);
+    const L = m.userData.lab; L.style.left = ((v.x + 1) / 2 * w) + "px"; L.style.top = ((1 - v.y) / 2 * h) + "px"; }
+  for (let r = 0; r < UNITS.length; r++) { v.copy(at((-(COLS - 1) / 2 + 0.25) * DX - 2.6, (1.5 - r) * ROWY - 0.2)).project(cam);
+    UNITS[r].lab.style.top = ((1 - v.y) / 2 * h) + "px"; UNITS[r].lab.style.left = Math.max(8, (v.x + 1) / 2 * w - 130) + "px"; }
+}
+addEventListener("resize", layout); layout();
+// click: use this photo for the layer in the cube
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+canvas.addEventListener("click", e => {
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam);
+  const hit = ray.intersectObjects(BLOCKS)[0]; if (!hit) return;
+  const d = hit.object.userData; SEL[d.u.k] = d.name; try { localStorage.setItem("akTex", JSON.stringify(SEL)); } catch (e) {}
+  mark();
+});
+</script>
+</body>
+</html>

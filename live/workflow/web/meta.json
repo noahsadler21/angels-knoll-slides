@@ -1,0 +1,42 @@
+{
+ "t0": "2026-09-14T00:00:00Z",
+ "now": 127217,
+ "kinds": [
+  "prompt",
+  "web search",
+  "web page",
+  "file read",
+  "image pasted",
+  "script run",
+  "file written",
+  "Rhino",
+  "remote GPU",
+  "image sent back",
+  "agent / session"
+ ],
+ "counts": {
+  "prompt": 1950,
+  "web search": 1186,
+  "web page": 1593,
+  "file read": 5489,
+  "image pasted": 54,
+  "script run": 14332,
+  "file written": 3607,
+  "Rhino": 1688,
+  "remote GPU": 666,
+  "image sent back": 548,
+  "agent / session": 253
+ },
+ "nacts": 31366,
+ "nsessions": 258,
+ "nfiles": 60889,
+ "gb": 167.8,
+ "owners": {
+  "sam": 26849,
+  "henry": 682,
+  "noah": 21598,
+  "nicole": 8968,
+  "shared": 2792
+ },
+ "note": "actions: Claude session logs on Noah's laptop, LA Studio + LA FINALS projects, subagents included; files: the share and LA FINALS as Noah's OneDrive sees them, metadata only"
+}

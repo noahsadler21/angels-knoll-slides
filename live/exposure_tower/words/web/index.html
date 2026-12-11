@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<script>if (/[?&]present\b/.test(location.search)) document.documentElement.classList.add("present");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words to Work</title>
+<!-- Text on this page is drafted by Claude, not by Noah; Noah's own words appear only as the quoted messages in the image. -->
+<style>
+:root{--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;--margin:2in;--notes:11em}
+html{background:#fff;color:#000}
+body{margin:0;font-family:var(--sans);font-size:9pt;line-height:1.3;padding:48px var(--notes) 96px var(--margin)}
+main{max-width:80ch}
+p{margin:0 0 .9em}
+.kicker{font-size:7.5pt;margin:0 0 1.4em}
+.lead{font-weight:900}
+#stage{position:relative;width:100vw;margin:2.4em 0 0 calc(-1 * var(--margin));height:min(56.25vw,88vh);background:#fff}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#readout{font-size:8pt;line-height:1.3;min-height:9em;margin:1em 0 0;max-width:110ch}
+#readout b{font-weight:900}
+#readout .q{display:block;font-size:10pt;line-height:1.3;margin:.25em 0 .35em;white-space:pre-wrap;max-height:9em;overflow:hidden}
+#readout .f{font-family:var(--mono);font-size:7.5pt}
+html.present,html.present body{height:100%;overflow:hidden}
+html.present body{padding:0}
+html.present main,html.present #readout{display:none}
+html.present #stage{position:fixed;inset:0;width:100vw;height:100vh;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Angels Knoll · how the work was asked for · LA Studio sessions with Claude, <span id="span">…</span></p>
+  <p><span class="lead">Words to Work.</span> <span id="lead">…</span></p>
+</main>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="readout" style="margin-left:0">Point at a message to see its words and what they set off. Click to hold it.</div>
+<script src="data_words.js"></script>
+<script>
+(() => {
+const D = window.WORDS, Q = new URLSearchParams(location.search), PRESENT = Q.has("present");
+const W = D.words, NA = D.ax.length;
+// kinds, bottom (nearest the words) to top (what got made)
+const ORDER = [5, 6, 0, 1, 2, 4, 3];
+const COL = {0: [70, 96, 128], 1: [32, 132, 128], 2: [30, 30, 34], 3: [184, 44, 36], 4: [214, 150, 30], 5: [128, 70, 160], 6: [40, 130, 70]};
+const NAME = {0: "reads and searches files", 1: "searches the web", 2: "runs code", 3: "writes files", 4: "shows you, uses a browser", 5: "asks you back", 6: "hands work to other agents"};
+const fmt = n => n.toLocaleString("en-US");
+const kc = new Array(7).fill(0); for (const k of D.ak) kc[k & 7]++;
+const d0 = new Date(D.first * 1000), d1 = new Date(D.last * 1000), mo = d => d.toLocaleDateString("en-US", {month: "short", day: "numeric"});
+document.getElementById("span").textContent = `${mo(d0)} – ${mo(d1)} ${d1.getFullYear()}`;
+document.getElementById("lead").textContent = `Each black mark under the line is one message Noah typed, ${fmt(W.length)} of them. ` +
+  `Each thread above leads from a message to one thing Claude did before his next message, ${fmt(NA)} actions, sorted by kind. ` +
+  `Left to right is ${fmt(Math.round(D.active_hours))} hours of working time; stretches with nothing happening for over ${D.gap_min} minutes are cut out.`;
+
+const cv = document.getElementById("cv"), g = cv.getContext("2d");
+let Wd, Ht, dpr, base = null, L = null, held = -1, cur = -1;
+function layout() {
+  const r = cv.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (Q.get("w")) { Wd = +Q.get("w"); Ht = +Q.get("h") || Wd * 9 / 16; dpr = 1; } else { Wd = r.width; Ht = r.height; }
+  cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
+  const u = Ht / 1080;                                  // type and line sizes scale with the plate
+  const mx0 = Wd * 0.035, mx1 = Wd * 0.985;
+  const top = Ht * 0.07, y0 = Ht * 0.665, bandH = (y0 - Ht * 0.04 - top) / ORDER.length;
+  const by = {}; ORDER.forEach((k, i) => by[k] = y0 - Ht * 0.04 - (i + 0.5) * bandH);
+  L = {u, mx0, mx1, X: x => mx0 + x * (mx1 - mx0), y0, bandH, by, wordMax: Ht * 0.1};
+}
+function hash(i) { let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function pt(j) { const k = D.ak[j] & 7; return [L.X(D.ax[j]), L.by[k] + (hash(j) - 0.5) * L.bandH * 0.78]; }
+function wordLen(w) { return Math.min(L.wordMax, Math.sqrt(w.w.length) * L.u * 2.6); }
+const SANS = '"Helvetica Neue",Helvetica,Arial,sans-serif';
+
+function drawBase() {
+  base = document.createElement("canvas"); base.width = cv.width; base.height = cv.height;
+  const c = base.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = "#fff"; c.fillRect(0, 0, Wd, Ht);
+  const u = L.u;
+  // band labels and hairlines
+  c.font = `${Math.max(9, 12 * u)}px ${SANS}`; c.textBaseline = "middle";
+  for (const k of ORDER) {
+    c.fillStyle = "rgba(0,0,0,.06)"; c.fillRect(L.mx0, L.by[k] + L.bandH * 0.42, L.mx1 - L.mx0, Math.max(1, u));
+  }
+  // the threads: message to action
+  c.lineWidth = Math.max(0.5, 0.7 * u);
+  const alpha = Math.min(0.16, 1800 / NA);
+  for (const k of ORDER) {
+    const [r, gg, b] = COL[k]; c.strokeStyle = `rgba(${r},${gg},${b},${alpha})`; c.beginPath();
+    for (let j = 0; j < NA; j++) { if ((D.ak[j] & 7) !== k) continue;
+      const m = W[D.am[j]], [x, y] = pt(j), xm = L.X(m.x); c.moveTo(xm, L.y0); c.quadraticCurveTo(xm, y, x, y); }
+    c.stroke();
+  }
+  // the actions: a dot each (hollow if a helper agent did it)
+  const rad = Math.max(0.8, 1.3 * u);
+  for (let j = 0; j < NA; j++) {
+    const k = D.ak[j] & 7, sub = D.ak[j] >= 8, [x, y] = pt(j), [r, gg, b] = COL[k];
+    c.fillStyle = `rgba(${r},${gg},${b},${sub ? 0.35 : 0.8})`; c.fillRect(x - rad / 2, y - rad / 2, rad, rad);
+  }
+  // the line, and the words under it: one mark per message, its length the length of what he typed
+  c.fillStyle = "#000"; c.fillRect(L.mx0, L.y0, L.mx1 - L.mx0, Math.max(1, 1.2 * u));
+  c.strokeStyle = "#000"; c.lineWidth = Math.max(0.8, 1.1 * u); c.beginPath();
+  for (const w of W) { const x = L.X(w.x); c.moveTo(x, L.y0 + 2 * u); c.lineTo(x, L.y0 + 2 * u + wordLen(w)); }
+  c.stroke();
+  // band names, left, in the margin over white
+  for (const k of ORDER) {
+    const s = `${NAME[k]}  ${fmt(kc[k])}`; c.font = `${Math.max(9, 12.5 * u)}px ${SANS}`;
+    const tw = c.measureText(s).width;
+    c.fillStyle = "rgba(255,255,255,.85)"; c.fillRect(L.mx0 - 4, L.by[k] - 9 * u, tw + 12 * u + 8, 18 * u);
+    const [r, gg, b] = COL[k]; c.fillStyle = `rgb(${r},${gg},${b})`; c.fillRect(L.mx0, L.by[k] - 4 * u, 8 * u, 8 * u);
+    c.fillStyle = "#000"; c.fillText(s, L.mx0 + 12 * u, L.by[k]);
+  }
+  // days, under the marks
+  c.font = `${Math.max(8, 10.5 * u)}px ${SANS}`; c.textBaseline = "top"; c.fillStyle = "rgba(0,0,0,.55)";
+  let lastx = -1e9; const dy = L.y0 + L.wordMax + 8 * u;
+  for (const [d, x] of D.days) { const px = L.X(x), s = new Date(d + "T12:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
+    const tw = c.measureText(s).width; if (px < lastx + 8 * u) continue;
+    c.fillRect(px, dy - 4 * u, Math.max(1, u), 3 * u); c.fillText(s, px, dy); lastx = px + tw; }
+  // the words that set off the most work, quoted
+  c.textBaseline = "top"; const fs = Math.max(10, 15 * u), rows = 4, rh = fs * 1.55, ry0 = dy + 26 * u;
+  const placed = Array.from({length: rows}, () => []);
+  const big = W.map((w, i) => i).sort((a, b) => W[b].n - W[a].n).slice(0, 40);
+  let shown = 0;
+  for (const i of big) {
+    if (shown >= (Q.get("labels") ? +Q.get("labels") : 12)) break;
+    const w = W[i]; let s = w.w.replace(/\s+/g, " ").trim(); if (s.length > 52) s = s.slice(0, 51) + "…";
+    s = `“${s}”`; c.font = `${fs}px ${SANS}`; const tw = c.measureText(s).width, x = L.X(w.x);
+    let x0 = Math.min(Math.max(x - 6 * u, L.mx0), L.mx1 - tw);
+    for (let r = 0; r < rows; r++) {
+      if (placed[r].some(([a, b]) => x0 < b + 16 * u && a < x0 + tw + 16 * u)) continue;
+      const y = ry0 + r * rh; placed[r].push([x0, x0 + tw]);
+      c.strokeStyle = "rgba(0,0,0,.6)"; c.lineWidth = Math.max(0.7, u); c.beginPath(); c.moveTo(x, L.y0 + 2 * u + wordLen(w)); c.lineTo(x, y - 2 * u); c.stroke();
+      c.fillStyle = "rgba(255,255,255,.9)"; c.fillRect(x0 - 2, y - 1, tw + 4, fs * 1.2);
+      c.fillStyle = "#000"; c.fillText(s, x0, y);
+      shown++; break;
+    }
+  }
+  // counts, top right
+  c.font = `${Math.max(9, 12 * u)}px ${SANS}`; c.textBaseline = "top"; c.textAlign = "right"; c.fillStyle = "#000";
+  c.font = `900 ${Math.max(10, 15 * u)}px ${SANS}`; c.fillText("Words to Work", L.mx1, Ht * 0.02);
+  c.font = `${Math.max(9, 12 * u)}px ${SANS}`; c.fillText(`${fmt(W.length)} messages typed → ${fmt(NA)} actions taken`, L.mx1, Ht * 0.02 + 19 * u);
+  c.textAlign = "left";
+}
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const i = held >= 0 ? held : cur; if (i < 0) return;
+  const w = W[i], x = L.X(w.x), u = L.u;
+  g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(0, 0, Wd, L.y0 - 1);
+  g.lineWidth = Math.max(1, 1.2 * u);
+  for (let j = 0; j < NA; j++) { if (D.am[j] !== i) continue;
+    const k = D.ak[j] & 7, [px, py] = pt(j), [r, gg, b] = COL[k];
+    g.strokeStyle = `rgba(${r},${gg},${b},.75)`; g.beginPath(); g.moveTo(x, L.y0); g.quadraticCurveTo(x, py, px, py); g.stroke();
+    g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(px - 2 * u, py - 2 * u, 4 * u, 4 * u); }
+  g.fillStyle = "#000"; g.fillRect(x - 1.5 * u, L.y0, 3 * u, 2 * u + wordLen(w));
+}
+function readout(i) {
+  const el = document.getElementById("readout");
+  if (i < 0) { el.innerHTML = "Point at a message to see its words and what they set off. Click to hold it."; return; }
+  const w = W[i], per = new Array(7).fill(0); for (let j = 0; j < NA; j++) if (D.am[j] === i) per[D.ak[j] & 7]++;
+  const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+  let q = w.w; if (q.length > 900) q = q.slice(0, 899) + "…";
+  const parts = ORDER.slice().reverse().filter(k => per[k]).map(k => `${fmt(per[k])} ${NAME[k]}`);
+  const hrs = w.hrs < 1 ? `${Math.max(1, Math.round(w.hrs * 60))} min` : `${w.hrs.toFixed(1)} h`;
+  el.innerHTML = `<b>${w.t}</b> · ${esc(D.projects[w.p].replace(/^LA-Studio-?/, "") || "LA Studio")}` +
+    `<span class="q">“${esc(q)}”</span>` +
+    (w.n ? `<b>${fmt(w.n)} actions</b> over ${hrs}: ${parts.join(", ")}.` : `No actions: an answer in words only.`) +
+    (w.nf ? ` <span class="f">${w.nf} file${w.nf > 1 ? "s" : ""} written: ${w.f.map(esc).join(", ")}${w.nf > w.f.length ? " …" : ""}</span>` : "");
+}
+function near(ev) {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * Wd / r.width;
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < W.length; i++) { const d = Math.abs(L.X(W[i].x) - x) - Math.min(4, Math.log10(1 + W[i].n)) * 0.6; if (d < bd) { bd = d; best = i; } }
+  return bd < 10 ? best : -1;
+}
+cv.addEventListener("mousemove", ev => { const i = near(ev); if (i !== cur) { cur = i; if (held < 0) readout(i); draw(); } });
+cv.addEventListener("mouseleave", () => { cur = -1; if (held < 0) readout(-1); draw(); });
+cv.addEventListener("click", ev => { const i = near(ev); held = held === i ? -1 : i; readout(held >= 0 ? held : cur); draw(); });
+function all() { layout(); drawBase(); draw(); }
+addEventListener("resize", () => { clearTimeout(all.t); all.t = setTimeout(all, 120); });
+all();
+if (Q.get("pick")) { held = +Q.get("pick"); readout(held); draw(); }
+console.log("words-to-work", W.length, "messages", NA, "actions");
+})();
+</script>
+</body>
+</html>

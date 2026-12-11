@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<script>window.SPEED = Math.max(.25, Math.min(8, parseFloat((/[?&]speed=([\d.]+)/.exec(location.search) || [, "1"])[1]) || 1)); /* ?present&speed=3 plays the loop three times as fast */</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The record</title>
+<style>
+/* One flat ground (black) and one ink (white). The panel on the right edge inverts them. */
+:root{
+  --bg:#000; --fg:#fff;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --margin:2in; --pr:28px;
+  color-scheme:dark;
+}
+html{--a:100vw;background:linear-gradient(to right,var(--bg) var(--a),var(--fg) var(--a)) fixed}
+body{margin:0;position:relative;font-family:var(--sans);font-size:9pt;line-height:1.3;color:var(--fg);background:transparent;
+  padding:48px var(--pr) 96px var(--margin);text-align:left}
+/* text painted through a fixed gradient: white on the ground, black where the panel covers it */
+.flip{color:transparent;background:linear-gradient(to right,var(--fg) var(--a),var(--bg) var(--a)) fixed;-webkit-background-clip:text;background-clip:text}
+.col{max-width:80ch;margin-left:-0.5in;padding-left:0.5in}
+p{margin:0 0 .9em}
+p.sec{margin-top:2.4em;text-indent:-0.5in}
+.col > p.sec:first-child{margin-top:0}
+.lead{font-weight:900;-webkit-text-stroke:.25px currentColor}
+.kick{font-size:7.5pt;letter-spacing:.04em;margin-bottom:1.4em}
+.note{font-size:8pt}
+code,.code{font-family:var(--mono);font-size:8pt}
+button.u{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+button.u.on{font-weight:900}
+button.u:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+.ctl{margin:1.6em 0 0;white-space:normal}
+.ctl .sp{display:inline-block;width:1.2em}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:12em;max-width:50vw;height:14px;margin:0 .5em;vertical-align:middle;mix-blend-mode:difference;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:#fff}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:7px;height:7px;border-radius:50%;background:#fff;border:0;margin-top:-3px}
+input[type=range]::-moz-range-track{height:1px;background:#fff}
+input[type=range]::-moz-range-thumb{width:7px;height:7px;border-radius:50%;background:#fff;border:0}
+/* side notes on the right edge, level with the line they belong to */
+.side{position:absolute;right:var(--pr);width:13em;text-align:right;font-size:8pt;line-height:1.3}
+/* the piece: the full width of the page, a square centred in it */
+#piece{margin:1.2em calc(-1 * var(--pr)) 0 calc(-1 * var(--margin))}
+#stage{position:relative;width:min(100%, max(300px, calc(100vh - 9em)));aspect-ratio:1/1;margin:0 auto;touch-action:none;cursor:crosshair}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fallback{display:none;max-width:80ch;margin:2em 0}
+#fallback img{display:block;width:100%;height:auto;margin-top:1em;image-rendering:pixelated}
+#read{margin-top:1em;min-height:3.9em;font-size:8pt;line-height:1.3}
+#read div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#read b{font-weight:900}
+#split{position:fixed;top:0;bottom:0;left:var(--a);width:14px;margin-left:-7px;cursor:ew-resize;touch-action:none;z-index:3}
+#split:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #888}
+@media (max-width:1100px){.side{position:static;width:auto;text-align:left;margin:0 0 1.2em}}
+@media (max-width:900px){
+  :root{--margin:calc(0.5in + 16px);--pr:20px}
+  html{background:var(--bg)}
+  .flip{color:var(--fg);background:none}
+  #split{display:none}
+}
+a.u{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+/* ---------- ?present: a self-running display for a projector or TV (16:9) */
+#pres{display:none}
+body.present{padding:0;height:100vh;overflow:hidden}
+body.present.idle,body.present.idle *{cursor:none}
+body.present > .col,body.present #split,body.present #piece{display:none}
+body.present #pres{display:grid;position:fixed;inset:0;background:var(--bg);color:var(--fg);
+  grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:3vw;padding:1vh 4.5vw 1vh 1vh}
+body.present #stage{width:min(98vh, 60vw);cursor:default}
+#pcap{max-width:34em}
+#pfade{transition:opacity .8s ease}
+#pscene{font-size:max(1.1vw,11px);letter-spacing:.04em;margin-bottom:1.3em;opacity:.7}
+#ptext{font-size:max(2.25vw,18px);line-height:1.18;margin:0}
+#ptext b{font-weight:900}
+#pcode{margin-top:1.8em;min-height:5em}
+#pcodelab{font-size:max(1.1vw,11px);opacity:.7}
+#pcodetx{font-family:var(--mono);font-size:max(1.45vw,13px);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:.4em}
+#plab{position:fixed;right:4.5vw;bottom:2.5vh;font-size:max(1.1vw,11px);opacity:.55}
+/* noah slides copy (Noah 10 Dec): "call it the record, only have the scripts and code running on the side". No scene titles or paragraphs:
+   the side is the code itself, every line the needle reaches, streaming upward and fading */
+body.present #pfade{display:none}
+body.present #pcap{max-width:none;align-self:stretch;height:98vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#pstream{display:none;font-family:var(--mono);font-size:max(.78vw,10px);line-height:1.42;white-space:pre;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%)}
+body.present #pstream{display:block}
+#pstream div{overflow:hidden;text-overflow:ellipsis;opacity:.62}
+#pstream div:last-child{opacity:1;font-weight:700}
+#pstream .ln{display:inline-block;width:15.5em;opacity:.55}
+body.present #plab{left:auto;right:4.5vw;bottom:auto;top:2.5vh;font-size:max(1.25vw,12px);opacity:.85;font-weight:700}
+@media (max-aspect-ratio:6/5){
+  body.present #pres{grid-template-columns:1fr;grid-template-rows:auto 1fr;justify-items:center;align-items:start;row-gap:3vh;padding:3vh 5vw}
+  body.present #stage{width:min(90vw, 58vh)}
+  #ptext{font-size:max(3.4vw,18px)}
+  #pscene,#pcodelab,#plab{font-size:max(1.8vw,11px)}
+  #pcodetx{font-size:max(2.4vw,13px)}
+}
+</style>
+</head>
+<body>
+<div class="col flip">
+  <p class="kick">Sam v14 typical floor, iteration 9 · the run as a shader</p>
+  <p class="sec"><span class="lead">Groove.</span> One run of the floor generator, <code>sam_v14_unit_plans.py</code>, pressed like a record. Time goes round the disc, clockwise from twelve o’clock. The source code runs outward: line 1 at the hub, the last line of <code>ring_core_it9.py</code> at the rim. Every point of light is a line of code running at that moment. A needle replays the one-second run in 24 seconds.</p>
+  <div class="side flip" id="meta" style="top:48px">
+    331,813 line events in 1.0 s<br>
+    3 files · 2,136 lines · 1,382 ever ran<br>
+    2,268 shapes built by hand<br>
+    4,096 time steps × 2,136 lines<br>
+    trace_run.py → prep_shader.py
+  </div>
+  <p class="ctl"><button class="u" id="play">pause</button><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Scrub through the run"><span class="sp"></span>disc: <button class="u on" id="mG">groove</button> / <button class="u" id="mS">strip</button><span class="sp"></span><a class="u" href="?present">present</a></p>
+</div>
+
+<section id="piece">
+  <div id="stage"><canvas id="gl" aria-label="The execution trace as a disc: time goes round, source lines go outward"></canvas><canvas id="ov" aria-hidden="true"></canvas></div>
+</section>
+<div class="col flip">
+  <div id="fallback"><p>This piece needs WebGL2, which this browser does not offer. Below is the raw texture the shader reads: time runs left to right, the source lines top to bottom, and brightness is how often a line ran at that moment.</p><img src="groove_density.png" alt="execution trace, time across, source line down"></div>
+  <div id="read" aria-live="polite"></div>
+</div>
+
+<div class="col flip">
+  <p class="sec"><span class="lead">Going round.</span> One turn is the whole run. Each step of the turn is the same number of executed lines, about 81, so this is the order of events rather than clock time. The colour moves from steel at the start to brick at the end.</p>
+  <p class="sec"><span class="lead">Going out.</span> Distance from the centre is the line’s place in the source. The labels on the twelve o’clock line mark where each section begins: setup and helpers at the hub, then the homes, build, geometry, checks, core, drawing and 3D export. The two ring-core files, which the main script runs with <code>exec</code>, sit at the rim. Faint grey rings are lines that ran at least once. Dark gaps between them are code that never ran.</p>
+  <p class="sec"><span class="lead">The first sector.</span> The design phase, the first 16% of the run. The outer rings light first: the ring core, <code>ring_core_it8.py</code>, runs before anything else. Then the homes, the build and the geometry step in and out as the script calls between its sections and its helpers. 90% of the shapes are made here. Each shape is a bright tick on the outer edge, its length the number of shapes made at that moment.</p>
+  <p class="sec"><span class="lead">Four arcs.</span> From 16% to 76%, the script draws its own presentation sheets four times with the same routine (each pass begins at line 1,132). The four passes are the four repeated arcs. Each opens with a short return to the geometry section, works through the drawing code, then trades back and forth with the helpers near the hub. Each pass is a little shorter than the one before.</p>
+  <p class="sec"><span class="lead">The last band.</span> The 3D export, from 76% to the end. The brightest ring here sits close to the hub: line 134, <code>r2 = lambda v: round(v, 3)</code>, defined among the helpers and called 46,259 times as the export rounds every coordinate for Rhino.</p>
+  <p class="sec"><span class="lead">What moves.</span> Behind the needle, fresh lines burn white and settle into their time colour. Lines that ran the most tremble as the needle passes; the size of the tremble is the line’s total run count. Nothing else moves.</p>
+  <p class="sec"><span class="lead">Two readings.</span> Drag the right edge of the page to the left. The white panel shows the same data unrolled into a strip: time left to right, lines top to bottom, the seismograph. The disc switch swaps which reading sits under the panel. Hover anywhere for the moment, the file, the line and its code.</p>
+  <p class="sec note"><span class="lead">Made by.</span> <code>trace/trace_run.py</code> ran the generator under <code>sys.settrace</code>, logging every executed line and every shape built by hand, with all file writes sent to a sandbox. <code>trace3/shader/prep_shader.py</code> bakes that event stream into small textures: how often each line ran in each 1/4,096 of the run (log scale, with mip levels that keep the maximum so a line that ran alone stays visible), one pixel per line (run count, ever ran) and one per 1/1,024 of the run for the shapes. <code>groove.json</code> carries the source text for the readout. One WebGL2 fragment shader draws both readings.</p>
+</div>
+<div id="pres">
+  <div id="pcap"><div id="pfade">
+    <div id="pscene"></div>
+    <p id="ptext"></p>
+    <div id="pcode"><div id="pcodelab"></div><div id="pcodetx"></div></div>
+  </div><div id="pstream" aria-hidden="true"></div></div>
+  <div id="plab">The record</div>
+</div>
+<div id="split" role="separator" aria-orientation="vertical" aria-label="Drag to open the panel with the other reading" tabindex="0"></div>
+
+<script id="vs" type="x-shader/x-vertex">#version 300 es
+// one triangle that covers the canvas
+void main(){
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+</script>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uDen;    // time x line, log count, max-pooled mips
+uniform sampler2D uLine;   // one texel per line: b = log run count, a = ever ran
+uniform sampler2D uShape;  // one texel per 1/1024 of the run: r = log shapes made, a = any
+uniform vec2 uRes;
+uniform float uP;          // needle, fraction of the run (runs past 1 during the hold)
+uniform float uT;          // seconds, for the tremble
+uniform float uSplit;      // canvas x (device px) where the panel starts
+uniform int uBase;         // 0: groove under the ground, 1: strip under the ground
+uniform vec3 uRamp[5];
+// presentation mode
+uniform int uPresent;      // 1: ?present (no panel; the morph mapping below)
+uniform float uMorph;      // 0 = groove, 1 = strip with line 1 at the bottom (the groove unrolled)
+uniform vec2 uHiT;         // highlighted time range
+uniform vec2 uHiL;         // highlighted line range (0..1)
+uniform float uDim;        // how much everything outside the highlight is dimmed
+uniform float uHiV;        // one line to make glow (0..1, line centre)
+uniform float uHiAmt;      // how much it glows
+uniform float uGroove;     // strength of the grey rings for lines that ever ran
+uniform float uGain;       // brightness of light on black
+uniform float uFade;       // whole-image fade, for the loop
+out vec4 outColor;
+
+const float TAU = 6.28318530718;
+const float R0 = 0.16, R1 = 0.84;          // groove: line band, in half-widths
+const float K0 = 0.858, K1 = 0.905;        // groove: shape ticks
+const vec4 SR = vec4(0.15, 0.06, 0.97, 0.86); // strip: x0, y0, x1, y1 (0..1, y up)
+const float SK0 = 0.872, SK1 = 0.905;      // strip: shape ticks
+const float GLOW = 0.035;                  // afterglow, fraction of the run
+const float PI = 3.14159265359;
+
+vec3 ramp(float t){
+  t = clamp(t, 0.0, 1.0) * 4.0;
+  int i = int(min(floor(t), 3.0));
+  return mix(uRamp[i], uRamp[i + 1], t - float(i));
+}
+
+// One reading. uv = (time 0..1, line 0..1 from line 1); dX, dY = change of uv per pixel;
+// k = position across the shape-tick band (0..1, else outside). Returns colour and ink amount.
+vec4 reading(vec2 uv, vec2 dX, vec2 dY, float k, bool light, out float needle){
+  float u = uv.x, v = uv.y;
+  float pxU = max(length(vec2(dX.x, dY.x)), 1e-7);
+  float pxV = max(length(vec2(dX.y, dY.y)), 1e-7);
+  float age = uP - u;
+  float lit = smoothstep(-pxU, pxU, age);
+  float glow = lit * exp(-max(age, 0.0) / GLOW);
+  vec3 hotc = light ? vec3(0.04) : vec3(1.0, 0.95, 0.88);
+  vec3 col = vec3(0.0);
+  float ink = 0.0;
+  needle = 0.0;
+  bool inU = u >= 0.0 && u <= 1.0;
+  if (inU && v >= 0.0 && v <= 1.0) {
+    vec2 ts = vec2(textureSize(uDen, 0));
+    vec4 L = texelFetch(uLine, ivec2(int(min(v * ts.y, ts.y - 1.0)), 0), 0);
+    float hot = L.b * L.b;
+    // tremble: up to 1.5 px, scaled by the line's run count, only in the afterglow
+    float vv = v + hot * glow * 1.5 * pxV * sin((u / pxU) * TAU / 36.0 - uT * 5.0);
+    vec2 q = vec2(u, vv);
+    float d = textureGrad(uDen, q, dX, dY).r;
+    float lod = log2(max(max(length(dX * ts), length(dY * ts)), 1.0));
+    float h = textureLod(uDen, q, lod + 2.0).r;
+    float ran = textureGrad(uLine, vec2(v, 0.5), vec2(dX.y, 0.0), vec2(dY.y, 0.0)).a;
+    float di = pow(d, 0.6) * mix(0.10, 0.75 + 1.4 * glow, lit) + h * h * lit * (0.16 + 0.5 * glow);
+    float gi = ran * uGroove;
+    // highlight: dim what lies outside the scene's time range and line range; one line may glow
+    float mt = smoothstep(uHiT.x - pxU, uHiT.x + pxU, u) * (1.0 - smoothstep(uHiT.y - pxU, uHiT.y + pxU, u));
+    float ml = smoothstep(uHiL.x - pxV, uHiL.x + pxV, v) * (1.0 - smoothstep(uHiL.y - pxV, uHiL.y + pxV, v));
+    float lm = uHiAmt * (1.0 - smoothstep(0.6, 2.2, abs(v - uHiV) / pxV));
+    float keep = max(mix(1.0, 0.13 + 0.87 * mt * ml, uDim), lm);
+    di *= keep * (1.0 + 2.0 * lm);
+    gi = gi * keep + lm * ran * 0.35;
+    ink = di + gi;
+    vec3 c = mix(ramp(u), hotc, 0.6 * glow);
+    vec3 grey = mix(vec3(uPresent == 1 ? 0.8 : 0.55), hotc, lm);
+    col = (c * di + grey * gi) / max(ink, 1e-4);
+  }
+  if (inU && k >= 0.0 && k <= 1.0) {
+    float ns = float(textureSize(uShape, 0).x);
+    vec4 S = textureLod(uShape, vec2(u, 0.5), 0.0);
+    float len = S.a > 0.5 ? 0.3 + 0.7 * S.r : 0.0;
+    float fc = fract(u * ns);
+    float gap = pxU * ns < 0.35 ? step(0.18, fc) * step(fc, 0.82) : 1.0;
+    float on = step(k, len) * gap;
+    if (on > 0.0) {
+      float mt = smoothstep(uHiT.x - pxU, uHiT.x + pxU, u) * (1.0 - smoothstep(uHiT.y - pxU, uHiT.y + pxU, u));
+      ink = on * mix(0.14, 1.0 + glow, lit) * mix(1.0, 0.13 + 0.87 * mt, uDim);
+      col = mix(ramp(u) * (light ? 0.8 : 1.2), hotc, light ? 0.5 * glow : 0.35 + 0.5 * glow);
+    }
+  }
+  if (uP <= 1.0 && ((v >= -0.012 && v <= 1.0) || (k >= 0.0 && k <= 1.0))) {
+    needle = 1.0 - smoothstep(0.6, 1.6, abs(u - uP) / pxU);
+  }
+  return vec4(col, ink);
+}
+
+void main(){
+  vec2 fc = gl_FragCoord.xy;
+  // groove: polar coordinates, 0 at twelve o'clock, growing clockwise
+  vec2 p = fc / uRes * 2.0 - 1.0;
+  float r = length(p);
+  float th = atan(p.x, p.y);
+  float uA = fract(th / TAU + 1.0);
+  float uB = fract(th / TAU + 1.5);          // same angle, seam moved to six o'clock
+  vec2 gA = vec2(dFdx(uA), dFdy(uA));
+  vec2 gB = vec2(dFdx(uB), dFdy(uB));
+  vec2 gu = dot(gA, gA) < dot(gB, gB) ? gA : gB;  // gradient without the jump at the seam
+  float vG = (r - R0) / (R1 - R0);
+  vec2 gv = vec2(dFdx(vG), dFdy(vG));
+  // strip: straight coordinates, line 1 at the top
+  vec2 s = fc / uRes;
+  vec2 uvS = vec2((s.x - SR.x) / (SR.z - SR.x), (SR.w - s.y) / (SR.w - SR.y));
+  vec2 dXS = vec2(1.0 / ((SR.z - SR.x) * uRes.x), 0.0);
+  vec2 dYS = vec2(0.0, 1.0 / ((SR.w - SR.y) * uRes.y));
+
+  // presentation: one family of mappings that unrolls the groove into a strip.
+  // The cut at twelve o'clock opens, the ring turns half a turn and straightens about its top.
+  // At m = 0 this is exactly the groove above. (A disc with line 1 inside cannot become a strip with
+  // line 1 on top without a mirror, so the unrolled strip has line 1 at the bottom.)
+  float m = clamp(uMorph, 0.0, 1.0);
+  float Phi = TAU * (1.0 - m);                              // angle the whole run spans
+  float Lr = mix(TAU * 0.5, 2.0 * (SR.z - SR.x), m);         // length of the middle line (v = 0.5)
+  float H = mix(R1 - R0, 2.0 * (SR.w - SR.y), m);            // thickness of the line band
+  vec2 Q = mix(vec2(0.0, 0.5), vec2(SR.x + SR.z - 1.0, SR.y + SR.w - 1.0), m);
+  float beta = PI * (1.0 - smoothstep(0.0, 0.6, m));        // where the middle of the run points
+  float Rr = Lr / max(Phi, 1e-4);
+  vec2 rel = p - (Q - vec2(0.0, Rr));
+  float rho = length(rel);
+  float psi1 = atan(rel.x, rel.y);
+  float psi2 = atan(-rel.x, -rel.y);
+  vec2 g1 = vec2(dFdx(psi1), dFdy(psi1));
+  vec2 g2 = vec2(dFdx(psi2), dFdy(psi2));
+  vec2 gpsi = dot(g1, g1) < dot(g2, g2) ? g1 : g2;
+  float uM = 0.5 + (mod(psi1 - beta + PI, TAU) - PI) / max(Phi, 1e-4);
+  float vM = 0.5 + (rho - Rr) / H;
+  vec2 duM = gpsi / max(Phi, 1e-4);
+  vec2 dvM = vec2(dFdx(rho), dFdy(rho)) / H;
+  if (Phi < 1e-3) {                                          // fully unrolled: plain strip
+    uM = (s.x - SR.x) / (SR.z - SR.x); vM = (s.y - SR.y) / (SR.w - SR.y);
+    duM = vec2(1.0 / ((SR.z - SR.x) * uRes.x), 0.0); dvM = vec2(0.0, 1.0 / ((SR.w - SR.y) * uRes.y));
+  }
+  float kv0 = mix((K0 - R0) / (R1 - R0), (SK0 - SR.y) / (SR.w - SR.y), m);
+  float kv1 = mix((K1 - R0) / (R1 - R0), (SK1 - SR.y) / (SR.w - SR.y), m);
+
+  bool panel = fc.x > uSplit && uPresent == 0;
+  int which = panel ? 1 - uBase : uBase;
+  float needle;
+  vec4 c;
+  if (uPresent == 1) c = reading(vec2(uM, vM), vec2(duM.x, dvM.x), vec2(duM.y, dvM.y), (vM - kv0) / (kv1 - kv0), false, needle);
+  else if (which == 0) c = reading(vec2(uA, vG), vec2(gu.x, gv.x), vec2(gu.y, gv.y), (r - K0) / (K1 - K0), panel, needle);
+  else            c = reading(uvS, dXS, dYS, (s.y - SK0) / (SK1 - SK0), panel, needle);
+
+  vec3 o;
+  if (!panel) {
+    o = c.rgb * c.a * uGain;                                // light on black
+    o = mix(o, vec3(1.0), needle * 0.9) * uFade;
+  } else {
+    o = mix(vec3(1.0), c.rgb * 0.82, clamp(c.a * 1.25, 0.0, 1.0));  // ink on white
+    o = mix(o, vec3(0.0), needle * 0.9);
+  }
+  outColor = vec4(clamp(o, 0.0, 1.0), 1.0);
+}
+</script>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const RAMP = [[86,104,128],[60,120,140],[176,140,64],[160,60,52],[138,28,40]];
+const TAU = Math.PI * 2;
+const R0 = 0.16, R1 = 0.84, K0 = 0.858, K1 = 0.905;   // must match the shader
+const SR = [0.15, 0.06, 0.97, 0.86], SK0 = 0.872, SK1 = 0.905;
+const SWEEP = 24, HOLD = 3;                            // seconds
+const KIND = {p: "polygon", b: "box", l: "line"};
+
+const stage = $("#stage"), cv = $("#gl"), ov = $("#ov"), oc = ov.getContext("2d");
+const readEl = $("#read"), scrub = $("#scrub"), playBtn = $("#play");
+const mobile = matchMedia("(max-width:900px)");
+const cw = () => document.documentElement.clientWidth;   // viewport width without the scrollbar
+let D = null, gl = null, U = {}, dpr = 1, side = 0;
+let P = 0, playing = true, last = 0, base = 0, splitX = cw() - 14, hover = null, scrubbing = false;
+let shapeCols = null, shapesBefore = null;
+const PRESENT = new URLSearchParams(location.search).has("present");
+if (PRESENT) { document.body.classList.add("present"); $("#pres").prepend(stage); document.title = "The record"; }
+
+function fail(msg){
+  if (PRESENT) { document.body.classList.remove("present"); $("#piece").appendChild(stage); }
+  $("#fallback").style.display = "block";
+  if (msg) $("#fallback p").textContent = msg;
+  stage.style.display = "none";
+  $(".ctl").style.display = "none";
+}
+
+function loadImg(src){
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(src)); im.src = src; });
+}
+
+function compile(type, src){
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src.trim());
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+  return sh;
+}
+
+function tex(unit, img, opts){
+  const t = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  const fmt = opts.red ? [gl.R8, gl.RED] : [gl.RGBA8, gl.RGBA];
+  const imgs = Array.isArray(img) ? img : [img];
+  imgs.forEach((im, lv) => gl.texImage2D(gl.TEXTURE_2D, lv, fmt[0], fmt[1], gl.UNSIGNED_BYTE, im));
+  if (opts.mip === "gen") gl.generateMipmap(gl.TEXTURE_2D);
+  if (opts.mip === "given") { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, imgs.length - 1); }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, opts.mip ? gl.LINEAR_MIPMAP_LINEAR : (opts.nearest ? gl.NEAREST : gl.LINEAR));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, opts.nearest ? gl.NEAREST : gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (opts.aniso) {
+    const ext = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  }
+  return t;
+}
+
+async function init(){
+  gl = cv.getContext("webgl2", {antialias: false, alpha: false, premultipliedAlpha: false});
+  if (!gl) return fail();
+  if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096) return fail("This piece needs a graphics card that can hold a 4,096-pixel texture, and this one cannot. Below is the raw texture the shader reads: time runs left to right, the source lines top to bottom.");
+  let imgs;
+  try {
+    const den = ["groove_density.png"]; for (let k = 1; k <= 6; k++) den.push(`groove_density_${k}.png`);
+    const [json, ...ims] = await Promise.all([fetch("groove.json").then(r => { if (!r.ok) throw new Error("groove.json"); return r.json(); }),
+      ...den.map(loadImg), loadImg("groove_lines.png"), loadImg("groove_shapes.png")]);
+    D = json; imgs = ims;
+  } catch (e) { return fail("The data files for this piece did not load (" + e.message + "). Below is the raw texture the shader reads, if it loaded."); }
+
+  try {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, $("#vs").textContent));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, $("#fs").textContent));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    for (const n of ["uDen","uLine","uShape","uRes","uP","uT","uSplit","uBase","uRamp","uPresent","uMorph","uHiT","uHiL","uDim","uHiV","uHiAmt","uGroove","uGain","uFade"]) U[n] = gl.getUniformLocation(prog, n);
+  } catch (e) { console.error(e); return fail("The shader did not compile on this device. Below is the raw texture it reads."); }
+
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  tex(0, imgs.slice(0, 7), {red: true, mip: "given", aniso: true});
+  tex(1, imgs[7], {mip: "gen"});
+  tex(2, imgs[8], {nearest: true});
+  gl.uniform1i(U.uDen, 0); gl.uniform1i(U.uLine, 1); gl.uniform1i(U.uShape, 2);
+  gl.uniform3fv(U.uRamp, new Float32Array(RAMP.flat().map(x => x / 255)));
+  gl.bindVertexArray(gl.createVertexArray());
+
+  // shapes per tick column, and how many were made before each column
+  shapeCols = Array.from({length: D.NS}, () => []);
+  for (const s of D.shapes) shapeCols[Math.min(D.NS - 1, Math.floor(s[0] * D.NS / D.n_events))].push(s);
+  shapesBefore = new Int32Array(D.NS + 1);
+  for (let c = 0; c < D.NS; c++) shapesBefore[c + 1] = shapesBefore[c] + shapeCols[c].length;
+
+  if (PRESENT) buildTimeline();
+  else if (matchMedia("(prefers-reduced-motion: reduce)").matches) { P = 1; setPlaying(false); }
+  resize();
+  requestAnimationFrame(frame);
+}
+
+// ---------- layout
+function resize(){
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  side = stage.clientWidth;
+  const n = Math.max(1, Math.round(side * dpr));
+  cv.width = cv.height = ov.width = ov.height = n;
+  if (gl) gl.viewport(0, 0, n, n);
+  setSplit(mobile.matches || PRESENT ? Infinity : Math.min(splitX, cw() - 14));
+}
+function setSplit(x){
+  splitX = x;
+  document.documentElement.style.setProperty("--a", (isFinite(x) ? x + "px" : "100vw"));
+}
+function splitCanvas(){   // the panel edge in canvas device pixels
+  if (!isFinite(splitX)) return 1e9;
+  return (splitX - stage.getBoundingClientRect().left) * dpr;
+}
+
+// ---------- run facts
+function phaseOf(u){
+  const ph = D.phases;
+  if (u < ph.design[1]) return "design";
+  for (let i = 0; i < ph.passes.length; i++) if (u < ph.passes[i][1]) return "drawing, pass " + (i + 1);
+  return "3D export";
+}
+function fileOf(g){ let f = 0; D.files.forEach((fi, i) => { if (g >= fi.off) f = i; }); return f; }
+function sectionOf(g){ let s = 0; D.sections.forEach((se, i) => { if (g >= se.g0) s = i; }); return D.sections[s].name; }
+const fmt = n => n.toLocaleString("en-US");
+const pc = u => (u * 100).toFixed(1) + "%";
+function lineText(g){
+  const f = fileOf(g), fi = D.files[f], c = D.count[g];
+  const when = c ? ` · ran ${fmt(c)} time${c === 1 ? "" : "s"}, first at ${pc(D.first[g])}, last at ${pc(D.last[g])}` : " · never ran";
+  return `${esc(fi.name)} line ${g - fi.off + 1} · ${esc(sectionOf(g))}${when}`;
+}
+function esc(s){ return String(s).replace(/[&<>]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[ch])); }
+function codeText(g){ const t = (D.code[g] || "").trim(); return t ? esc(t) : "&nbsp;"; }
+
+// position in the stage (css px) -> reading, time, line, tick band
+function locate(x, y){
+  const inPanel = x * dpr > splitCanvas();
+  const which = inPanel ? 1 - base : base;
+  let u, v, k;
+  if (which === 0) {
+    const px = x / side * 2 - 1, py = 1 - y / side * 2, r = Math.hypot(px, py);
+    u = ((Math.atan2(px, py) / TAU) % 1 + 1) % 1; v = (r - R0) / (R1 - R0); k = (r - K0) / (K1 - K0);
+  } else {
+    const sx = x / side, sy = 1 - y / side;
+    u = (sx - SR[0]) / (SR[2] - SR[0]); v = (SR[3] - sy) / (SR[3] - SR[1]); k = (sy - SK0) / (SK1 - SK0);
+  }
+  return {which, u, v, k};
+}
+
+function readout(){
+  let html = "";
+  if (hover) {
+    const {u, v, k} = locate(hover.x, hover.y);
+    if (u >= 0 && u <= 1 && ((v >= 0 && v < 1) || (k >= 0 && k <= 1))) {
+      html += `<div><b>${pc(u)} of the run</b> · event ${fmt(Math.round(u * D.n_events))} · ${phaseOf(u)}</div>`;
+      if (v >= 0 && v < 1) {
+        const g = Math.min(D.NL - 1, Math.floor(v * D.NL));
+        html += `<div>${lineText(g)}</div><div class="code">${codeText(g)}</div>`;
+      } else {
+        const c = Math.min(D.NS - 1, Math.floor(u * D.NS)), sh = shapeCols[c];
+        if (sh.length) {
+          const kinds = {}, by = {};
+          sh.forEach(s => { kinds[s[2]] = (kinds[s[2]] || 0) + 1; by[s[1]] = (by[s[1]] || 0) + 1; });
+          const g = +Object.keys(by).sort((a, b) => by[b] - by[a])[0], fi = D.files[fileOf(g)];
+          const ks = Object.keys(kinds).map(kk => `${kinds[kk]} ${KIND[kk]}${kinds[kk] > 1 ? (kk === "b" ? "es" : "s") : ""}`).join(", ");
+          html += `<div>${sh.length} shape${sh.length > 1 ? "s" : ""} made here (${ks}), most by ${esc(fi.name)} line ${g - fi.off + 1}; ${fmt(shapesBefore[c + 1])} of ${fmt(D.shapes.length)} made so far</div><div class="code">${codeText(g)}</div>`;
+        } else html += `<div>no shapes made here; ${fmt(shapesBefore[c + 1])} of ${fmt(D.shapes.length)} made so far</div><div>&nbsp;</div>`;
+      }
+    }
+  }
+  if (!html) {
+    const u = Math.min(P, 1), col = Math.min(D.W - 1, Math.floor(u * D.W)), g = D.dom[col];
+    html += `<div><b>needle at ${pc(u)}</b> · event ${fmt(Math.round(u * D.n_events))} · ${phaseOf(u)}</div>`;
+    html += g >= 0 ? `<div>running most: ${lineText(g)}</div><div class="code">${codeText(g)}</div>` : "<div>&nbsp;</div><div>&nbsp;</div>";
+  }
+  if (html !== readout.last) { readEl.innerHTML = html; readout.last = html; }
+}
+
+// ---------- overlay: labels in the ink of whichever ground they sit on
+const SHORT = {"setup + helpers": "helpers", "the homes": "homes", "3D export": "export", "ring_core_it8": "ring core it8", "ring_core_it9": "ring core it9"};
+function labels(which, ink, w, opt = {}){
+  const f = opt.f || Math.min(7 * 1.333, Math.max(6.5, side / 48)) * dpr, A = opt.alpha == null ? 1 : opt.alpha;
+  const sects = D.sections.filter(s => s.name !== "editor dump");
+  const nm = s => (opt.short && SHORT[s.name]) || s.name;
+  const ga = a => { oc.globalAlpha = a * A; };
+  oc.font = `${f}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+  oc.fillStyle = oc.strokeStyle = ink;
+  oc.lineWidth = Math.max(1, dpr * 0.75);
+  const gap = f * 1.15;
+  if (which === 0) {
+    const cx = w / 2, cy = w / 2, h = w / 2;
+    // sections on the twelve o'clock line
+    oc.textAlign = "right"; oc.textBaseline = "middle";
+    let prev = Infinity;
+    for (const s of sects) {
+      const y0 = cy - (R0 + (R1 - R0) * s.g0 / D.NL) * h;
+      const y = Math.min(y0, prev - gap); prev = y;
+      ga(0.5); oc.beginPath(); oc.moveTo(cx - 4 * dpr, y0); oc.lineTo(cx, y0); oc.stroke();
+      ga(0.85); oc.fillText(nm(s), cx - 6 * dpr, y);
+    }
+    // phases round the rim
+    const rA = 0.928 * h, rT = 0.962 * h;
+    const ph = D.phases, spans = [["design", ph.design], ...ph.passes.map((p, i) => [i ? String(i + 1) : "drawing 1", p]), ["3D export", ph.export]];
+    oc.textAlign = "center";
+    for (const [name, [a, b]] of spans) {
+      const t0 = a * TAU - Math.PI / 2, t1 = b * TAU - Math.PI / 2, tm = (t0 + t1) / 2;
+      ga(0.6); oc.beginPath(); oc.arc(cx, cy, rA, t0 + 0.004, t1 - 0.004); oc.stroke();
+      oc.beginPath(); oc.moveTo(cx + Math.cos(t0 + 0.004) * (rA - 3 * dpr), cy + Math.sin(t0 + 0.004) * (rA - 3 * dpr)); oc.lineTo(cx + Math.cos(t0 + 0.004) * rA, cy + Math.sin(t0 + 0.004) * rA); oc.stroke();
+      ga(0.9); oc.fillText(name, cx + Math.cos(tm) * rT, cy + Math.sin(tm) * rT);
+    }
+    // hub: where the needle is
+    const u = Math.min(P, 1);
+    ga(1); oc.font = `900 ${f}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+    oc.fillText(phaseOf(u), cx, cy - f * 0.65);
+    oc.font = `${f}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+    oc.fillText(pc(u) + " of the run", cx, cy + f * 0.65);
+    if (hover) hoverMark(0, w);
+  } else {
+    const x0 = SR[0] * w, x1 = SR[2] * w, yT = (1 - SR[3]) * w, yB = (1 - SR[1]) * w;
+    oc.textAlign = "right"; oc.textBaseline = "middle";
+    let prev = opt.flip ? Infinity : -Infinity;
+    for (const s of sects) {
+      const y0 = opt.flip ? yB - (yB - yT) * s.g0 / D.NL : yT + (yB - yT) * s.g0 / D.NL;
+      const y = opt.flip ? Math.min(y0, prev - gap) : Math.max(y0, prev + gap); prev = y;
+      ga(0.5); oc.beginPath(); oc.moveTo(x0 - 4 * dpr, y0); oc.lineTo(x0, y0); oc.stroke();
+      ga(0.85); oc.fillText(nm(s), x0 - 6 * dpr, y);
+    }
+    const yA = (1 - 0.925) * w, yL = (1 - 0.955) * w, ph = D.phases;
+    const spans = [["design", ph.design], ...ph.passes.map((p, i) => [i ? String(i + 1) : "drawing 1", p]), ["3D export", ph.export]];
+    oc.textAlign = "center";
+    for (const [name, [a, b]] of spans) {
+      const xa = x0 + (x1 - x0) * a, xb = x0 + (x1 - x0) * b;
+      ga(0.6); oc.beginPath(); oc.moveTo(xa + dpr, yA - 3 * dpr); oc.lineTo(xa + dpr, yA); oc.lineTo(xb - dpr, yA); oc.stroke();
+      ga(0.9); oc.fillText(name, (xa + xb) / 2, yL);
+    }
+    ga(0.85); oc.textBaseline = "top";
+    oc.textAlign = "left"; oc.fillText("start", x0, yB + 6 * dpr);
+    oc.textAlign = "right"; oc.fillText("time →  end, 1.0 s", x1, yB + 6 * dpr);
+    if (hover) hoverMark(1, w);
+  }
+  oc.globalAlpha = 1;
+}
+function hoverMark(which, w){   // the hovered line, drawn as its whole groove (ring or row)
+  const L = locate(hover.x, hover.y);
+  if (L.which !== which || L.v < 0 || L.v >= 1 || L.u < 0 || L.u > 1) return;
+  const g = Math.floor(L.v * D.NL), vm = (g + 0.5) / D.NL;
+  oc.globalAlpha = 0.35; oc.beginPath();
+  if (which === 0) oc.arc(w / 2, w / 2, (R0 + (R1 - R0) * vm) * w / 2, 0, TAU);
+  else { const y = (1 - SR[3]) * w + vm * (SR[3] - SR[1]) * w; oc.moveTo(SR[0] * w, y); oc.lineTo(SR[2] * w, y); }
+  oc.stroke();
+}
+function overlay(){
+  const w = ov.width, sx = Math.max(0, Math.min(w, splitCanvas()));
+  oc.clearRect(0, 0, w, w);
+  if (sx > 0) { oc.save(); oc.beginPath(); oc.rect(0, 0, sx, w); oc.clip(); labels(base, "#fff", w); oc.restore(); }
+  if (sx < w) { oc.save(); oc.beginPath(); oc.rect(sx, 0, w - sx, w); oc.clip(); labels(1 - base, "#000", w); oc.restore(); }
+}
+
+// ---------- loop
+function frame(t){
+  const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t;
+  if (PRESENT) { presentFrame(t, dt); requestAnimationFrame(frame); return; }
+  if (playing) { P += dt / SWEEP; if (P > 1 + HOLD / SWEEP) P = 0; }
+  if (!scrubbing) scrub.value = Math.round(Math.min(P, 1) * 1000);
+  const n = cv.width;
+  gl.uniform2f(U.uRes, n, n);
+  gl.uniform1f(U.uP, P);
+  gl.uniform1f(U.uT, t / 1000);
+  gl.uniform1f(U.uSplit, splitCanvas());
+  gl.uniform1i(U.uBase, base);
+  setLook(0, 0, [0, 1], [-1, 2], 0, 0, 0, 0.05, 1.9, 1);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  overlay();
+  readout();
+  requestAnimationFrame(frame);
+}
+
+// ---------- controls
+function setPlaying(on){ playing = on; playBtn.textContent = on ? "pause" : "play"; }
+playBtn.addEventListener("click", () => { if (!playing && P >= 1) P = 0; setPlaying(!playing); });
+scrub.addEventListener("input", () => { scrubbing = true; setPlaying(false); P = scrub.value / 1000; });
+scrub.addEventListener("change", () => { scrubbing = false; });
+function setBase(b){ base = b; $("#mG").classList.toggle("on", b === 0); $("#mS").classList.toggle("on", b === 1); }
+$("#mG").addEventListener("click", () => setBase(0));
+$("#mS").addEventListener("click", () => setBase(1));
+
+function pos(e){ const r = stage.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+stage.addEventListener("pointermove", e => { if (!PRESENT) hover = pos(e); });
+stage.addEventListener("pointerdown", e => { if (!PRESENT) hover = pos(e); });
+stage.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") hover = null; });
+
+const split = $("#split");
+split.addEventListener("pointerdown", e => { split.setPointerCapture(e.pointerId); e.preventDefault(); });
+split.addEventListener("pointermove", e => { if (split.hasPointerCapture(e.pointerId)) setSplit(Math.max(0, Math.min(cw() - 14, e.clientX))); });
+split.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { setSplit(Math.max(0, Math.min(cw() - 14, splitX + (e.key === "ArrowLeft" ? -24 : 24)))); e.preventDefault(); }
+});
+// ---------- ?present: scenes driven by the needle loop (about 100 s), no input needed
+function setLook(present, morph, hiT, hiL, dim, hiV, hiAmt, groove, gain, fade){
+  gl.uniform1i(U.uPresent, present); gl.uniform1f(U.uMorph, morph);
+  gl.uniform2f(U.uHiT, hiT[0], hiT[1]); gl.uniform2f(U.uHiL, hiL[0], hiL[1]);
+  gl.uniform1f(U.uDim, dim); gl.uniform1f(U.uHiV, hiV); gl.uniform1f(U.uHiAmt, hiAmt);
+  gl.uniform1f(U.uGroove, groove); gl.uniform1f(U.uGain, gain); gl.uniform1f(U.uFade, fade);
+}
+const ALL_T = [0, 1], ALL_L = [-1, 2];
+let SCENES = [], TL = [], TOTAL = 0, pt = 0, curSeg = -1, curScene = -1, fadeTok = 0, codeAt = -1, codeG = -2;
+const look = {t0: 0, t1: 1, l0: -1, l1: 2, dim: 0, hiV: 0, hiAmt: 0};
+function buildTimeline(){
+  const ph = D.phases, NL = D.NL, R2 = 133;     // line 134, r2 = lambda v: round(v, 3)
+  SCENES = [
+    {title: "Design comes first.", text: "The homes, the walls and the core are worked out here, and 90% of the 2,268 hand-built shapes, the ticks on the rim, are made in this first fifth of the run.",
+     code: "live", hiT: [0, ph.design[1]], hiL: ALL_L, dim: 1},
+    {title: "The ring core sits at the rim.", text: "The main script runs ring_core_it8.py as the run opens, then both ring-core files again just before drawing begins.",
+     code: "live", hiT: ALL_T, hiL: [D.files[1].off / NL, 2], dim: 1},
+    {title: "Then it draws, four times.", text: "The script draws its own presentation sheets four times with the same routine, so the same arc comes round four times on the helper ring near the hub, each pass a little shorter.",
+     code: "live", hiT: ALL_T, hiL: ALL_L, dim: 1, helpers: true},
+    {title: "Last, the 3D export.", text: "Its brightest groove sits near the hub: line 134, one small helper that rounds every coordinate for Rhino, runs 46,259 times, more than any other line.",
+     code: R2, hiT: [ph.export[0], 1], hiL: ALL_L, dim: 1, line: R2},
+    {title: "The whole run.", text: "One second of computation, 331,813 line events, pressed into one disc.", code: null, hiT: ALL_T, hiL: ALL_L, dim: 0},
+    {title: "The same run, unrolled.", text: "Time left to right and the code from line 1 at the bottom to the rim at the top: the disc is the seismograph, turned over.",
+     code: null, hiT: ALL_T, hiL: ALL_L, dim: 0},
+  ];
+  const k = 0.134;                                 // ring_core_it8.py comes back at 13.4% of the run
+  TL = [
+    {s: 0, p: [0, k], dur: 20},
+    {s: 1, p: [k, ph.design[1]], dur: 9},
+    ...ph.passes.map((pp, i) => ({s: 2, p: pp, dur: 9, hiT: pp, pass: i + 1})),
+    {s: 3, p: [ph.export[0], 1], dur: 16},
+    {s: 4, p: [1, 1.15], dur: 8},
+    {s: 5, p: [1.15, 1.15], m: [0, 1], dur: 4},
+    {s: 5, p: [1.15, 1.15], m: [1, 1], dur: 4},
+    {s: 5, p: [1.15, 1.15], m: [1, 0], dur: 4},
+    {s: 5, p: [1.15, 1.15], dur: 1.5, fadeOut: true},
+  ];
+  TL = TL.filter(g => !g.fadeOut);   // noah slides copy: plays once, design to the unrolled strip and back to the disc, then holds
+  let t = 0; for (const g of TL) { g.t0 = t; t += g.dur; } TOTAL = t;
+  setPlaying(true);
+}
+const ease = f => f * f * (3 - 2 * f);
+function sceneLabel(seg){
+  const n = `${seg.s + 1} / ${SCENES.length}`;
+  if (seg.pass) return `${n} · drawing, pass ${seg.pass} of 4`;
+  if (seg.s <= 3) return `${n} · ${pc(Math.min(seg.p[0], 1))} to ${pc(Math.min(seg.p[1], 1))} of the run`;
+  return n;
+}
+function showScene(i, seg){
+  const sc = SCENES[i], tok = ++fadeTok, el = $("#pfade");
+  el.style.opacity = 0;
+  setTimeout(() => {
+    if (tok !== fadeTok) return;
+    $("#pscene").textContent = sceneLabel(seg);
+    $("#ptext").innerHTML = `<b>${esc(sc.title)}</b> ${esc(sc.text)}`;
+    codeG = -2; codeAt = -1; showCode(sc, performance.now());
+    el.style.opacity = 1;
+  }, curScene === -1 ? 0 : 800);
+}
+function showCode(sc, now){
+  let g = -1;
+  if (sc.code === "live") {                        // the line running most at the needle, at most every 0.7 s
+    if (now - codeAt < 700) return;
+    codeAt = now; g = D.dom[Math.min(D.W - 1, Math.floor(Math.min(P, 1) * D.W))];
+  } else if (typeof sc.code === "number") g = sc.code;
+  if (g === codeG) return;
+  codeG = g;
+  if (g < 0) { $("#pcodelab").textContent = ""; $("#pcodetx").textContent = ""; return; }
+  const fi = D.files[fileOf(g)], c = D.count[g];
+  $("#pcodelab").textContent = `${sc.code === "live" ? "running now: " : ""}${fi.name} · line ${g - fi.off + 1} · ran ${fmt(c)} time${c === 1 ? "" : "s"}`;
+  $("#pcodetx").textContent = (D.code[g] || "").trim();
+}
+const STREAM = [], SMAX = 72; let sW = -1, sG = -1;
+function streamTo(p){                             // every step of the run the needle has passed: push its busiest line if it changed
+  const w = Math.min(D.W - 1, Math.floor(Math.min(p, 1) * D.W));
+  if (w <= sW) return;
+  let ch = false;
+  for (let k = sW + 1; k <= w; k++) { const g = D.dom[k]; if (g == null || g < 0 || g === sG) continue; sG = g; STREAM.push(g); ch = true; }
+  sW = w;
+  if (!ch) return;
+  if (STREAM.length > SMAX) STREAM.splice(0, STREAM.length - SMAX);
+  $("#pstream").innerHTML = STREAM.map(g => { const fi = D.files[fileOf(g)], code = (D.code[g] || '').replace(/\t/g, '    ').replace(/^( {0,24}) */, '$1');
+    return `<div><span class="ln">${esc(fi.name)} ${g - fi.off + 1}</span>${esc(code)}</div>`; }).join('');
+}
+function presentFrame(t, dt){
+  if (playing) { pt += dt * SPEED; if (pt >= TOTAL) pt = TOTAL - 1e-4; }   // hold on the last frame, no loop
+  let i = TL.length - 1; while (i > 0 && TL[i].t0 > pt) i--;
+  const seg = TL[i], f = Math.min(1, Math.max(0, (pt - seg.t0) / seg.dur)), sc = SCENES[seg.s];
+  P = seg.p[0] + (seg.p[1] - seg.p[0]) * f;
+  const morph = seg.m ? seg.m[0] + (seg.m[1] - seg.m[0]) * ease(f) : 0;
+  const fade = seg.fadeOut ? 1 - ease(f) : (i > 0 && TL[i - 1].fadeOut) ? Math.min(1, (pt - seg.t0) / 1.5) : Math.min(1, pt / 1.5);
+  if (seg.s !== curScene) { showScene(seg.s, seg); curScene = seg.s; }
+  else if (i !== curSeg && fadeTok && $("#pfade").style.opacity === "1") $("#pscene").textContent = sceneLabel(seg);
+  curSeg = i;
+  streamTo(P);
+  // the highlight eases towards the scene's target: soft, never a cut
+  const hT = seg.hiT || sc.hiT, a = 1 - Math.exp(-dt / 0.6);
+  look.t0 += (hT[0] - look.t0) * a; look.t1 += (hT[1] - look.t1) * a;
+  look.l0 += (sc.hiL[0] - look.l0) * a; look.l1 += (sc.hiL[1] - look.l1) * a;
+  look.dim += (sc.dim - look.dim) * a;
+  if (sc.line != null) look.hiV = (sc.line + 0.5) / D.NL;
+  look.hiAmt += ((sc.line != null ? 1 : 0) - look.hiAmt) * a;
+  const n = cv.width;
+  gl.uniform2f(U.uRes, n, n); gl.uniform1f(U.uP, P); gl.uniform1f(U.uT, t / 1000);
+  gl.uniform1f(U.uSplit, 1e9); gl.uniform1i(U.uBase, 0);
+  setLook(1, morph, [look.t0, look.t1], [look.l0, look.l1], look.dim, look.hiV, look.hiAmt, 0.14, 3.6, fade);   // noah slides copy: brighter for the projector (was 2.3)
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  presentOverlay(morph, fade, sc);
+}
+function presentOverlay(m, fade, sc){
+  const w = ov.width, h = w / 2, f = Math.max(cw() * 0.011, 11) * dpr;
+  oc.clearRect(0, 0, w, w);
+  const ag = (1 - ease(Math.min(1, m / 0.12))) * fade, as = ease(Math.max(0, (m - 0.88) / 0.12)) * fade;
+  if (ag > 0.01) labels(0, "#fff", w, {f, alpha: ag, short: true});
+  if (as > 0.01) labels(1, "#fff", w, {f, alpha: as, short: true, flip: true});
+  if (ag <= 0.01) return;
+  oc.strokeStyle = oc.fillStyle = "#fff"; oc.lineWidth = Math.max(1, dpr);
+  const rad = g => (R0 + (R1 - R0) * g / D.NL) * h, ph = D.phases;
+  if (sc.helpers) {                                // bracket the helper ring (lines 1 to 153) across the drawing phase
+    oc.globalAlpha = 0.55 * ag * look.dim;
+    for (const g of [0, D.sections[1].g0]) { oc.beginPath(); oc.arc(h, h, rad(g), ph.design[1] * TAU - Math.PI / 2, ph.export[0] * TAU - Math.PI / 2); oc.stroke(); }
+  }
+  if (look.hiAmt > 0.02) {                         // name the glowing line
+    const um = (ph.export[0] + 1) / 2 * TAU - Math.PI / 2, r = rad(sc.line != null ? sc.line : 133) + f * 1.4;
+    oc.globalAlpha = look.hiAmt * ag; oc.textAlign = "center"; oc.textBaseline = "middle";
+    oc.font = `900 ${f}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+    oc.fillText("line 134", h + Math.cos(um) * r, h + Math.sin(um) * r);
+  }
+  oc.globalAlpha = 1;
+}
+function gotoScene(d){
+  const starts = []; TL.forEach((g, i) => { if (!i || TL[i - 1].s !== g.s) starts.push(g); });
+  let j = starts.findIndex(g => g.s === TL[curSeg].s);
+  if (d < 0 && pt - starts[j].t0 > 1.5) d = 0;    // first press goes back to the start of this scene
+  j = (j + d + starts.length) % starts.length;
+  pt = starts[j].t0 + 0.001;
+}
+if (PRESENT) {
+  addEventListener("keydown", e => {
+    if (!TL.length) return;
+    if (e.key === " ") { setPlaying(!playing); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { gotoScene(1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { gotoScene(-1); e.preventDefault(); }
+    else if (e.key === "f" || e.key === "F") {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+  let idle = 0;                                    // hide the cursor after 2 s without movement
+  const wake = () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2000); };
+  addEventListener("mousemove", wake); wake();
+}
+addEventListener("resize", resize);
+mobile.addEventListener("change", () => { splitX = cw() - 14; resize(); });
+
+init();
+</script>
+</body>
+</html>

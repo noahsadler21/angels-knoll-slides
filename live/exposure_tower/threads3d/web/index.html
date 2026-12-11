@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<script>window.SPEED = Math.max(.25, Math.min(8, parseFloat((/[?&]speed=([\d.]+)/.exec(location.search) || [, "1"])[1]) || 1)); /* ?present&speed=3 plays the loop three times as fast */</script>
+<script>if (/[?&]present\b/.test(location.search)) document.documentElement.classList.add("present");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads on the Building</title>
+<style>
+/* Plain text on white, black ink, 2in left margin. A black panel dragged in from the right inverts ground and ink. */
+:root{
+  --bg:#fff; --fg:#000;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --margin:2in; --notes:11em;
+}
+html{--a:100vw;background:linear-gradient(to right,var(--bg) var(--a),var(--fg) var(--a)) fixed;color:var(--fg)}
+body{margin:0;position:relative;font-family:var(--sans);font-size:9pt;line-height:1.3;padding:48px var(--notes) 96px var(--margin);background:transparent;overflow-x:hidden}
+.ink{color:transparent;background:linear-gradient(to right,var(--fg) var(--a),var(--bg) var(--a)) fixed;-webkit-background-clip:text;background-clip:text}
+main{max-width:80ch;margin-left:-0.5in;padding-left:0.5in}
+p{margin:0 0 .9em}
+p.sec{margin-top:2.4em;text-indent:-0.5in;margin-left:-0.5in;padding-left:0.5in}
+.kicker + p.sec{margin-top:0}
+.lead{font-weight:900;-webkit-text-stroke:.25px currentColor}
+.kicker{font-size:7.5pt;margin:0 0 1.4em}
+code,.mono{font-family:var(--mono);font-size:8pt}
+.note{position:absolute;right:20px;width:calc(var(--notes) - 32px);font-size:8pt;line-height:1.25;text-align:right;text-indent:0;font-weight:400}
+.note a{color:inherit}
+#piece{position:relative;margin:3.2em 0 0}
+#ctl{position:absolute;top:0;right:calc(100% + 12px);width:calc(var(--margin) - 44px);text-align:right;font-size:8pt;line-height:1.3}
+#ctl .grp{margin:0 0 .9em}
+#ctl .h{font-size:7.5pt;margin:0 0 .15em}
+#ctl button{display:block;margin:0 0 0 auto;font:inherit;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;white-space:nowrap}
+#ctl button[aria-pressed="true"]{font-weight:900}
+#ctl button:focus-visible{outline:1px solid var(--fg);outline-offset:2px}
+#ctl a{color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;white-space:nowrap}
+#readout{font-size:8pt;line-height:1.3;min-height:3.9em;margin:0 0 .9em;max-width:120ch}
+#readout b{font-weight:900}
+#stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv,#lab{display:block;width:100%}
+#cv{cursor:grab}
+#cv:active{cursor:grabbing}
+#lab{position:absolute;inset:0;height:100%;pointer-events:none}
+#tip{position:fixed;z-index:5;pointer-events:none;display:none;font-size:8pt;line-height:1.3;background:#000;color:#fff;padding:6px 8px;max-width:64ch}
+#tip.inv{background:#fff;color:#000}
+#tip b{font-weight:900}
+#tip .r{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tip .q{display:block;font-family:var(--mono);font-size:7.5pt;opacity:.85;margin:.1em 0 .35em 1.2em;white-space:normal}
+#split{position:fixed;top:0;bottom:0;left:var(--a);width:14px;margin-left:-7px;cursor:ew-resize;touch-action:none;z-index:4}
+#split:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #888}
+table.d{border-collapse:collapse;font-size:8pt;margin:.2em 0 1em}
+table.d td{padding:.1em 1.2em .1em 0;vertical-align:top}
+table.d td.n{text-align:right;font-variant-numeric:tabular-nums}
+.strike{text-decoration:line-through}
+#err{font-size:8pt}
+@media (max-width:900px){
+  :root{--margin:calc(0.5in + 16px);--notes:20px}
+  html{--a:100vw !important}
+  #split{display:none}
+  .note{position:static;display:block;width:auto;text-align:left;margin:.4em 0 0}
+  #ctl{position:static;width:auto;text-align:left;margin:0 0 1em;display:flex;flex-wrap:wrap;gap:.2em 1.4em}
+  #ctl .grp{margin:0}
+  #ctl button{display:inline;margin:0 .8em 0 0}
+}
+/* ---------- ?present: a self-running screen. The piece fills it; one caption block; a tiny plate label. ---------- */
+#pres{display:none}
+html.present,html.present body{height:100%;overflow:hidden;background:#000;color:#fff}   /* noah slides copy: black */
+html.present body{padding:0}
+html.present body > :not(#piece):not(#pres):not(script):not(#tip):not(#vcur){display:none !important}
+html.present #piece{position:fixed;inset:0;margin:0}
+html.present #ctl,html.present #readout{display:none}
+html.present #stage{position:absolute;inset:0}
+html.present #cv{height:100% !important;cursor:default}
+html.present #pres{display:block;position:fixed;inset:0;pointer-events:none;z-index:5}
+#pres .plab{position:absolute;left:3.2vw;top:3.6vh;font-size:max(11px,1.05vw);line-height:1.3}
+#pres .plab b{font-weight:900}
+#pres .cbox{position:absolute;left:3.2vw;bottom:5.5vh;width:44vw;opacity:0;transition:opacity 1.1s ease;background:rgba(0,0,0,.82);padding:.6em .8em .7em 0;box-shadow:-3.2vw 0 0 rgba(0,0,0,.82)}
+#pres .cbox.on{opacity:1}
+#pres .cstep{font-size:max(12px,1.05vw);margin:0 0 .7em;font-weight:900}
+#pres .cmain{font-size:max(20px,2.3vw);line-height:1.16;letter-spacing:-.01em;margin:0 0 .55em}
+#pres .csub{font-size:max(12px,1.1vw);line-height:1.3;margin:0}
+#pres .pnum{position:absolute;right:3vw;bottom:4vh;font-size:max(11px,1vw);font-variant-numeric:tabular-nums}
+#pres .pcav{position:absolute;right:3vw;top:3.6vh;font-size:max(11px,1vw);text-align:right}
+html.present.idle,html.present.idle *{cursor:none !important}
+#vcur{position:fixed;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:8;opacity:0;transition:opacity .8s ease;display:none}
+html.present #vcur{display:block}
+html.present #tip{background:#000;color:#fff;border:1px solid rgba(255,255,255,.55);font-size:max(12px,.95vw);max-width:40vw;padding:.6em .8em;transition:opacity .6s ease}
+html.present #tip .q{font-size:max(11px,.85vw);white-space:normal}
+html.present #tip.open{pointer-events:auto;max-height:84vh;overflow:auto}
+html.present #tip.open .r{white-space:normal}
+#who{position:absolute;right:3vw;bottom:14vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:max(11px,.95vw);text-align:right}
+#who i{font-style:normal;display:block;line-height:1.5}
+#who i::before{content:"";display:inline-block;width:1.5em;height:2px;margin:0 .45em .28em 0;vertical-align:middle;background:currentColor}
+@media (max-aspect-ratio:6/5){
+  #pres .cbox{left:5vw;right:5vw;width:auto;bottom:4vh}
+  #pres .cmain{font-size:max(18px,4.2vw)}
+  #pres .csub{font-size:max(12px,2.2vw)}
+}
+</style>
+<script src="../../words/web/data_words.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<main>
+  <p class="kicker ink">Angels Knoll · the threads, landed on the tower</p>
+  <p class="sec ink"><span class="note ink" id="n-counts">loading…</span><span class="lead">Threads on the Building.</span> The threads trace the figures, names and phrases that travel between the team's research, its brief and the scripts that build the tower. Here the building band is the tower itself: Sam's v26, drawn as wire, 840 ft from the street to the roof. The research and the brief float above it as two fields, each laid out by date. Every claim falls from where it was first seen to the place on the tower its words point to: a height to that height, a storey count to that storey, a unit area into a unit, a Metro figure to the base, a parcel figure to the site. A written list of rules, run by a script, makes every landing. Claims the rules cannot place fall into a ring at the base.</p>
+</main>
+
+<div id="piece">
+  <div id="ctl">
+    <div class="grp"><div class="h ink">threads from</div>
+      <button id="f-all" type="button" aria-pressed="true">everywhere</button>
+      <button id="f-R" type="button" aria-pressed="false">research</button>
+      <button id="f-B" type="button" aria-pressed="false">brief</button>
+      <button id="f-D" type="button" aria-pressed="false">building</button></div>
+    <div class="grp"><div class="h ink">landing</div>
+      <button id="l-all" type="button" aria-pressed="true">anywhere</button>
+      <button id="l-bld" type="button" aria-pressed="false">on the tower</button>
+      <button id="l-site" type="button" aria-pressed="false">on the site</button>
+      <button id="l-ring" type="button" aria-pressed="false">no place</button></div>
+    <div class="grp"><button id="b-reset" type="button">reset view</button></div>
+    <div class="grp"><a href="?present" title="A self-running version for a projector or TV">present</a></div>
+  </div>
+  <div id="readout" class="ink" aria-live="off">Drag to turn the model. Hover a thread (tap on a phone) to read the claim, the rule that placed it and where it was seen.</div>
+  <div id="stage"><canvas id="cv" aria-label="The v26 tower drawn as wire, with the research and brief fields above it and a thread from each claim to its place on the tower."></canvas><canvas id="lab" aria-hidden="true"></canvas></div>
+  <p id="err" class="ink"></p>
+</div>
+
+<main>
+  <p class="sec ink" style="margin-top:3.2em"><span class="note ink">Colour is the date a claim was first seen, steel in September to brick in December. Dashed: no script or plan file carries the figure, so it lands by the rule alone.</span><span class="lead">How to read it.</span> The upper field is the research, one dot per file, left to right by date, in lanes by folder. The lower field is the brief: each of its thirteen documents is a column of hairlines, one per sentence, at the document's date. Below them stands the tower: slab edges, facade corners, columns, the core every fifth floor, the crown. The square at the street is the site; the ring round the base, at the sunken court, holds the claims with no place; the small ring above the crown holds the totals that overflow the tower. A thread starts at its claim's first sighting. Research threads fall straight to their landing and also cross to every brief document that repeats them. Brief threads fall from each sentence that carries the claim. Claims first seen in a script rise from the tower back into the fields.</p>
+  <p class="sec ink"><span class="note ink" id="n-rules"></span><span class="lead">The rules.</span> The first rule that fits a claim places it. Keyword rules read only the sixty characters either side of the figure, in every file where it was seen.</p>
+  <div id="rules-table" class="ink"></div>
+  <p class="sec ink"><span class="lead">7 December, 9 December.</span> <span id="diff-text">…</span></p>
+  <div id="pairs-table" class="ink"></div>
+  <p class="sec ink"><span class="note ink" id="n-model"></span><span class="lead">The model.</span> <span id="model-text">…</span></p>
+  <p class="sec ink"><span class="note ink">A shared figure is a match, not proof of use. 840 ft can mean two different things in two files.</span><span class="lead">Limits.</span> Shared figures, not proof; dates are file save times. The rules are blunt on purpose and are shown so they can be argued with: a 12 ft floor-to-floor height lands 12 ft up, because the rule cannot tell a height from a dimension; a width next to the word "below" lands underground. Storeys and L-numbers are counted on v26, which has no open service bands at L25 and L51 (they were in the 5 December tower), and the extractor found no L25 or L51 claim to place. Totals are stacked with v26's own figures, 5 homes and 6,577 sf a floor; older schemes had bigger plates, so the 600 homes of the 7 December brief overflow this tower without saying that scheme was too tall. Most money, every percentage and every copied phrase has no place on a building, so 47% of the claims wait in the ring. Spreadsheets, PDFs, Word and Rhino files were not read by the extractor.</p>
+  <p class="sec ink"><span class="lead">Made by.</span> <code>threads3d/build_tower.py</code> reads two small extracts of the v26 model and writes the wire. <code>threads3d/place.py</code> reads the extractor's <code>claims.json</code> (not re-extracted), applies the rules, lays out the two fields with the extractor's time warp and writes <code>web/threads3d.json</code> and <code>placements.csv</code>, one row per claim with its rule. The present link plays the piece full screen as a self-running loop.</p>
+</main>
+
+<div id="pres" aria-live="polite">
+  <div class="plab"><b>Threads on the Building</b><br><span id="p-model"></span></div>
+  <div class="pcav">shared figures, not proof<br>dates are file save times</div>
+  <div class="cbox"><div class="cstep"></div><div class="cmain"></div><div class="csub"></div></div>
+  <div class="cbox"><div class="cstep"></div><div class="cmain"></div><div class="csub"></div></div>
+  <div class="pnum"></div>
+  <div id="who"></div>
+</div>
+<svg id="vcur" viewBox="0 0 22 22"><path d="M2 2 L2 17 L6.5 13 L9.5 20 L12 19 L9 12 L15 12 Z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+
+<div id="split" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Drag to slide the inverted panel across the piece"></div>
+<div id="tip"></div>
+
+<script src="data.js"></script>
+<script src="who.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const PRESENT = document.documentElement.classList.contains('present');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const fmt = n => Number(n).toLocaleString('en-US');
+const fmtD = s => { const d = new Date(s.slice(0, 16)); return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }); };
+const mqMobile = window.matchMedia('(max-width:900px)');
+
+let D, TW;
+try {
+  D = window.T3D_DATA || await (await fetch('threads3d.json')).json();
+  TW = window.T3D_TOWER || await (await fetch('tower.json')).json();
+} catch (err) { $('err').textContent = 'Could not load the data: ' + err; throw err; }
+const G = D.geo, CL = D.claims;
+const KEY = {}; CL.forEach((c, i) => { KEY[c.k] = i; });
+// noah slides copy: each thread coloured by who in the group made the file its claim was first seen in (who.js)
+const WHOCOL = { Sam: '#6fa8dc', Henry: '#e8a64e', Noah: '#ef6f5e', Nicole: '#93cf7c' }, WHO = window.T3D_WHO || {};
+if (PRESENT) CL.forEach(c => { c.who = WHO[c.k] || ''; c.col = WHOCOL[c.who] || '#8a8a8a'; });
+
+// ------------------------------------------------------------------ shaders
+const inkU = { uInk: { value: new THREE.Color(0, 0, 0) } };
+const inkLineMat = new THREE.ShaderMaterial({
+  uniforms: { ...inkU, uAlpha: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: `attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 uInk; uniform float uAlpha; varying float vA; void main(){ gl_FragColor = vec4(uInk, vA * uAlpha); }`
+});
+const dotMat = new THREE.ShaderMaterial({
+  uniforms: { ...inkU, uSize: { value: 2 } }, transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: `attribute float a; uniform float uSize; varying float vA; void main(){ vA = a; gl_PointSize = uSize; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 uInk; varying float vA; void main(){ gl_FragColor = vec4(uInk, vA); }`
+});
+function threadMat(){
+  return new THREE.ShaderMaterial({
+    uniforms: { ...inkU, uUpto: { value: 1 }, uMul: { value: 1 }, uInv: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: `attribute vec3 col; attribute float a; attribute float u; attribute float d; attribute float k;
+      varying vec3 vC; varying float vA; varying float vU; varying float vD; varying float vK;
+      void main(){ vC = col; vA = a; vU = u; vD = d; vK = k; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 uInk; uniform float uUpto; uniform float uMul; uniform float uInv;
+      varying vec3 vC; varying float vA; varying float vU; varying float vD; varying float vK;
+      void main(){
+        if (vU > uUpto) discard;
+        if (vD > 0.5 && fract(vU * 46.0) > 0.55) discard;
+        vec3 c = mix(vC, uInk, vK);
+        gl_FragColor = vec4(c, clamp(vA * uMul * (1.0 + ${PRESENT ? '1.1' : '0.25'} * uInv), 0.0, 1.0));   // noah slides: denser on black
+      }`
+  });
+}
+
+// ------------------------------------------------------------------ static ink geometry: tower, fields, site, rings
+const scene = new THREE.Scene();
+let promptMat = null, promptBack = null, promptFrame = null;
+function promptScreen(){
+  const WD = window.WORDS; if (!WD) return;
+  const PW = WD.words, CW = 8192, CH = 4096, cv2 = document.createElement('canvas'); cv2.width = CW; cv2.height = CH;
+  const g = cv2.getContext('2d'), M = 70, NCOL = 22, GAP = 34, colW = (CW - 2 * M - GAP * (NCOL - 1)) / NCOL;
+  const items = PW.map(w => ({ t: w.t, d: w.t.slice(0, 10), x: (q => q.length > 220 ? q.slice(0, 218).replace(/\s+\S*$/, '') + ' …' : q)(w.w.replace(/\s+/g, ' ').trim()) })).filter(o => o.x);
+  const fmtDay = d => { const q = new Date(d + 'T12:00'); return q.getDate() + ' ' + q.toLocaleString('en-GB', { month: 'short' }); };
+  // fit: the largest type that holds every prompt in the columns
+  let fs = 24, lines;
+  for (; fs >= 7; fs -= 0.5) {
+    g.font = `${fs}px Helvetica, Arial, sans-serif`; lines = []; let day = '';
+    for (const o of items) {
+      if (o.d !== day) { day = o.d; lines.push({ day: fmtDay(day) }); }
+      const words = o.x.split(' '); let ln = o.t.slice(11, 16) + '  ';
+      for (const wd of words) { const tr = ln + wd + ' '; if (g.measureText(tr).width > colW && ln.trim()) { lines.push({ s: ln }); ln = '      ' + wd + ' '; } else ln = tr; }
+      lines.push({ s: ln, end: true });
+    }
+    const lh = fs * 1.18, per = Math.floor((CH - 2 * M - 120) / lh);
+    if (lines.length + items.length * 0.25 <= per * NCOL) break;
+  }
+  const lh = fs * 1.18, top = M + 120, per = Math.floor((CH - top - M) / lh);
+  g.fillStyle = '#fff'; g.textBaseline = 'top';
+  g.font = `900 64px Helvetica, Arial, sans-serif`; g.fillText(`${items.length.toLocaleString('en')} prompts`, M, M - 6);
+  g.font = `400 34px Helvetica, Arial, sans-serif`; g.fillText(`everything Noah typed to Claude, ${fmtDay(items[0].d)} to ${fmtDay(items[items.length - 1].d)}, in order: the files the threads fall from came out of these`, M + 420, M + 18);
+  let col = 0, row = 0;
+  for (const L of lines) {
+    if (row >= per) { col++; row = 0; } if (col >= NCOL) break;
+    const x = M + col * (colW + GAP), y = top + row * lh;
+    if (L.day) { if (row > 0) row += 0.4; g.font = `900 ${fs * 1.15}px Helvetica, Arial, sans-serif`; g.fillText(L.day, x, top + row * lh); row += 1.2; continue; }
+    g.font = `${fs}px Helvetica, Arial, sans-serif`; g.fillText(L.s, x, y); row += L.end ? 1.25 : 1;
+  }
+  console.log('prompts screen: type', fs, 'px, lines', lines.length);
+  const tex = new THREE.CanvasTexture(cv2); tex.anisotropy = 8; tex.colorSpace = THREE.SRGBColorSpace;
+  promptMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
+  const w = G.XB - G.XA, h = w * CH / CW, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), promptMat);
+  m.rotation.x = Math.PI / 2; m.position.set((G.XA + G.XB) / 2, -G.YH - 160, G.Z_RES + 40 - h / 2); m.renderOrder = 6; m.frustumCulled = false; scene.add(m);   // drawn over the threads: it stands in front of them
+  // a dark backing and a hairline frame, so it reads as a screen standing in front of the threads
+  promptBack = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
+  const bk = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, h + 30), promptBack); bk.rotation.x = Math.PI / 2; bk.position.copy(m.position); bk.renderOrder = 5.5; bk.frustumCulled = false; scene.add(bk);
+  promptFrame = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false });
+  const x0 = G.XA - 15, x1 = G.XB + 15, z0 = m.position.z - h / 2 - 15, z1 = m.position.z + h / 2 + 15, y = m.position.y;
+  const fr = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]].flatMap(([a, b, c, d]) => [new THREE.Vector3(a, y, b), new THREE.Vector3(c, y, d)])), promptFrame);
+  fr.renderOrder = 6.5; fr.frustumCulled = false; scene.add(fr);
+}
+const inkPos = [], inkA = [];
+const seg = (x0, y0, z0, x1, y1, z1, a) => { inkPos.push(x0, y0, z0, x1, y1, z1); inkA.push(a, a); };
+const GA = { slab: .30, facade: .55, column: .55, core: .22, hall: .30, crown: .85, base: .5 };
+for (const [g, arr] of Object.entries(TW.segs)) {
+  const a = GA[g] ?? .3;
+  for (let i = 0; i < arr.length; i += 6) seg(arr[i], arr[i+1], arr[i+2], arr[i+3], arr[i+4], arr[i+5], a);
+}
+const circle = (r, z, a, n = 128, dashed = false) => {
+  for (let i = 0; i < n; i++) { if (dashed && i % 2) continue; const t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n;
+    seg(r * Math.cos(t0), r * Math.sin(t0), z, r * Math.cos(t1), r * Math.sin(t1), z, a); }
+};
+const rect = (x0, x1, y0, y1, z, a) => { seg(x0, y0, z, x1, y0, z, a); seg(x1, y0, z, x1, y1, z, a); seg(x1, y1, z, x0, y1, z, a); seg(x0, y1, z, x0, y0, z, a); };
+const dashV = (x, y, z0, z1, a, step = 12) => { for (let z = z0; z < z1; z += 2 * step) seg(x, y, z, x, y, Math.min(z1, z + step), a); };
+// site plane at the street, ring of the unplaced at the court, over ring above the crown, axis extensions
+rect(-G.SITE, G.SITE, -G.SITE, G.SITE, 0, .45);
+for (let k = 1; k < 6; k++) { const v = -G.SITE + 2 * G.SITE * k / 6; seg(v, -G.SITE, 0, v, G.SITE, 0, .07); seg(-G.SITE, v, 0, G.SITE, v, 0, .07); }
+circle(G.R_RING, G.Z_RING, .45, 160);
+circle(G.R_OVER, G.Z_OVER, .45, 64, true);
+dashV(0, 0, TW.crown[1], 1000, .35, 8);
+dashV(0, 0, -160, TW.court, .35, 6);
+// fields: outlines, date ticks, research lanes
+const fx0 = G.XA - 30, fx1 = Math.max(G.XB, ...D.docs.map(d => d.x)) + 40;
+for (const z of [G.Z_RES, G.Z_BRF]) {
+  rect(fx0, fx1, -G.YH - 12, G.YH + 12, z, .5);
+  for (const [x] of D.ticks) seg(x, -G.YH - 12, z, x, G.YH + 12, z, .10);
+}
+for (const l of D.lanes.slice(1)) seg(fx0, l.y0, G.Z_RES, fx1, l.y0, G.Z_RES, .10);
+// brief columns: one hairline per sentence, its length the sentence's
+for (const d of D.docs) {
+  const strong = d.role !== 'note' ? .6 : .45;
+  for (const [y, n] of d.sil) seg(d.x - 9, y, G.Z_BRF, d.x - 9 + 26 * Math.min(1, 0.08 + n / 260), y, G.Z_BRF, strong);
+}
+const inkGeo = new THREE.BufferGeometry();
+inkGeo.setAttribute('position', new THREE.Float32BufferAttribute(inkPos, 3));
+inkGeo.setAttribute('a', new THREE.Float32BufferAttribute(inkA, 1));
+const inkLines = new THREE.LineSegments(inkGeo, inkLineMat); inkLines.frustumCulled = false; inkLines.renderOrder = 1;
+scene.add(inkLines);
+// research dots
+const dp = [], da = [];
+for (const [x, y, u] of D.dots) { dp.push(x, y, G.Z_RES); da.push(u ? .8 : .2); }
+const dotGeo = new THREE.BufferGeometry();
+dotGeo.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+dotGeo.setAttribute('a', new THREE.Float32BufferAttribute(da, 1));
+const dots = new THREE.Points(dotGeo, dotMat); dots.frustumCulled = false; dots.renderOrder = 2;
+scene.add(dots);
+
+// ------------------------------------------------------------------ threads
+const NS = 22;
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+function endPoint(c, i){
+  if (i < 0) { const p = c.p; return { x: p.x, y: p.y, z: p.z, nx: p.nx || 0, ny: p.ny || 0 }; }
+  const s = c.s[i]; return { x: s[1], y: s[2], z: s[3], nx: 0, ny: 0 };
+}
+function curve(A, B, out, o){
+  // vertical tangents at both ends; a tower landing also leaves or meets its facade along the outward normal
+  const dz = B.z - A.z, hd = Math.hypot(B.x - A.x, B.y - A.y), off = Math.min(150, 25 + 0.12 * hd);
+  const c1 = [A.x + A.nx * off, A.y + A.ny * off, A.z + dz * 0.45];
+  const c2 = [B.x + B.nx * off, B.y + B.ny * off, B.z - dz * 0.45];
+  for (let k = 0; k <= NS; k++) {
+    const t = k / NS, u = 1 - t, b0 = u*u*u, b1 = 3*u*u*t, b2 = 3*u*t*t, b3 = t*t*t;
+    out[o + 3*k]     = b0 * A.x + b1 * c1[0] + b2 * c2[0] + b3 * B.x;
+    out[o + 3*k + 1] = b0 * A.y + b1 * c1[1] + b2 * c2[1] + b3 * B.y;
+    out[o + 3*k + 2] = b0 * A.z + b1 * c1[2] + b2 * c2[2] + b3 * B.z;
+  }
+}
+const EDGES = D.edges.map(([ci, t, a, b]) => {
+  const c = CL[ci], A = endPoint(c, a), B = endPoint(c, b);
+  const pts = new Float32Array(3 * (NS + 1)); curve(A, B, pts, 0);
+  const al = clamp(0.05 + 0.05 * c.sc, 0.08, 0.8) * (c.cat === 'ring' ? 0.7 : 1);
+  return { c, ci, t, a, b, pts, al, dash: c.nD === 0 && t !== 'PB' && t !== 'PR' };
+});
+function buildThreads(list, opt = {}){
+  const n = list.length * NS * 2, P = new Float32Array(n * 3), C = new Float32Array(n * 3), A = new Float32Array(n), U = new Float32Array(n), Dd = new Float32Array(n), K = new Float32Array(n);
+  let v = 0;
+  for (const e of list) {
+    const col = opt.white ? [1, 1, 1] : rgb(e.c.col), al = Math.min(1, e.al * (opt.alpha || 1)), kk = opt.ink ? 1 : 0, dd = e.dash ? 1 : 0;
+    for (let k = 0; k < NS; k++) for (const j of [k, k + 1]) {
+      P[3*v] = e.pts[3*j]; P[3*v+1] = e.pts[3*j+1]; P[3*v+2] = e.pts[3*j+2];
+      C[3*v] = col[0]; C[3*v+1] = col[1]; C[3*v+2] = col[2]; A[v] = al; U[v] = j / NS; Dd[v] = dd; K[v] = kk; v++;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('col', new THREE.BufferAttribute(C, 3));
+  g.setAttribute('a', new THREE.BufferAttribute(A, 1)); g.setAttribute('u', new THREE.BufferAttribute(U, 1));
+  g.setAttribute('d', new THREE.BufferAttribute(Dd, 1)); g.setAttribute('k', new THREE.BufferAttribute(K, 1));
+  return g;
+}
+if (PRESENT) promptScreen();
+const allMat = threadMat(), hiMat = threadMat(), focMat = threadMat();
+const allObj = new THREE.LineSegments(buildThreads(EDGES, PRESENT ? { white: true, alpha: 0.6 } : {}), allMat); allObj.frustumCulled = false; allObj.renderOrder = 3; scene.add(allObj);   // noah slides: every thread a white line; highlights are colour over it, same weight
+const hiObj = new THREE.LineSegments(new THREE.BufferGeometry(), hiMat); hiObj.frustumCulled = false; hiObj.renderOrder = 4; scene.add(hiObj);
+const focObj = new THREE.LineSegments(new THREE.BufferGeometry(), focMat); focObj.frustumCulled = false; focObj.renderOrder = 5; scene.add(focObj);
+function setHi(list, alpha){ hiObj.geometry.dispose(); hiObj.geometry = list.length ? buildThreads(list, { alpha }) : new THREE.BufferGeometry(); }
+function setFocus(list){ focObj.geometry.dispose(); focObj.geometry = list.length ? buildThreads(list, PRESENT ? { alpha: 6 } : { ink: true, alpha: 4 }) : new THREE.BufferGeometry(); }
+// landing marks: one point per placed claim; brighter where a building file carries it
+const lp = [], la = [];
+for (const c of CL) { lp.push(c.p.x, c.p.y, c.p.z); la.push(c.cat === 'ring' ? .35 : c.nD ? .95 : .5); }
+const landGeo = new THREE.BufferGeometry();
+landGeo.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+landGeo.setAttribute('a', new THREE.Float32BufferAttribute(la, 1));
+const landMat = dotMat.clone(); landMat.uniforms = { uInk: inkU.uInk, uSize: { value: 3 } };
+const lands = new THREE.Points(landGeo, landMat); lands.frustumCulled = false; lands.renderOrder = 6; scene.add(lands);
+
+// moving threads (7 Dec -> 9 Dec): one per changed pair, rebuilt every frame
+// only the pairs whose landing moves on the tower ($45M and $115M both land at the base)
+const PAIRS = D.pairs.filter(p => p.os && p.ns && Math.abs(CL[p.new].p.z - CL[p.old].p.z) > 30);
+const movPts = new Float32Array(PAIRS.length * NS * 2 * 3), movTmp = new Float32Array(3 * (NS + 1));
+const movGeo = new THREE.BufferGeometry();
+{ const n = PAIRS.length * NS * 2, C = new Float32Array(n * 3), A = new Float32Array(n), U = new Float32Array(n), Z = new Float32Array(n), K = new Float32Array(n);
+  let v = 0; for (const p of PAIRS) { const col = rgb(CL[p.new].col); for (let k = 0; k < NS; k++) for (const j of [k, k + 1]) { C.set(col, 3 * v); A[v] = 1; U[v] = j / NS; K[v] = 1; v++; } }
+  movGeo.setAttribute('position', new THREE.BufferAttribute(movPts, 3)); movGeo.setAttribute('col', new THREE.BufferAttribute(C, 3));
+  movGeo.setAttribute('a', new THREE.BufferAttribute(A, 1)); movGeo.setAttribute('u', new THREE.BufferAttribute(U, 1));
+  movGeo.setAttribute('d', new THREE.BufferAttribute(Z, 1)); movGeo.setAttribute('k', new THREE.BufferAttribute(K, 1)); }
+const movMat = threadMat();
+const movObj = new THREE.LineSegments(movGeo, movMat); movObj.frustumCulled = false; movObj.renderOrder = 7; movObj.visible = false; scene.add(movObj);
+const lerpP = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, nx: (a.nx || 0) + ((b.nx || 0) - (a.nx || 0)) * t, ny: (a.ny || 0) + ((b.ny || 0) - (a.ny || 0)) * t });
+const MOV = PAIRS.map(p => ({ p, S0: { x: p.os[0], y: p.os[1], z: p.os[2], nx: 0, ny: 0 }, S1: { x: p.ns[0], y: p.ns[1], z: p.ns[2], nx: 0, ny: 0 }, P0: CL[p.old].p, P1: CL[p.new].p, cur: null }));
+function setMoving(t){
+  MOV.forEach((m, i) => {
+    const S = lerpP(m.S0, m.S1, t), P = lerpP(m.P0, m.P1, t); m.cur = P;
+    curve(S, P, movTmp, 0);
+    for (let k = 0; k < NS; k++) { movPts.set(movTmp.subarray(3 * k, 3 * k + 3), (i * NS + k) * 6); movPts.set(movTmp.subarray(3 * k + 3, 3 * k + 6), (i * NS + k) * 6 + 3); }
+  });
+  movGeo.attributes.position.needsUpdate = true;
+}
+
+// ------------------------------------------------------------------ renderer, camera, controls
+const canvas = $('cv'), lab = $('lab'), lg = lab.getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.autoClear = false;
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 40000);
+cam.up.set(0, 0, 1);
+const controls = new OrbitControls(cam, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.minZoom = 0.5; controls.maxZoom = 30; controls.screenSpacePanning = true;
+if (PRESENT) controls.enabled = false;
+const deg = Math.PI / 180;
+const HOME = { az: -24, el: 16, tx: -620, tz: 600, zoom: 1 };
+let VW = 1, VH = 1;
+function frustum(){
+  const asp = VW / VH, viewH = Math.max(1560, 2500 / asp);
+  cam.left = -viewH * asp / 2; cam.right = viewH * asp / 2; cam.top = viewH / 2; cam.bottom = -viewH / 2; cam.updateProjectionMatrix();
+}
+function placeCam(v, tgt){
+  const az = v.az * deg, el = v.el * deg;
+  tgt.set(v.tx, 0, v.tz);
+  cam.position.set(tgt.x + 8000 * Math.sin(az) * Math.cos(el), tgt.y - 8000 * Math.cos(az) * Math.cos(el), tgt.z + 8000 * Math.sin(el));
+  cam.zoom = v.zoom; cam.updateProjectionMatrix(); cam.lookAt(tgt);
+}
+function resetView(){ placeCam(HOME, controls.target); controls.update(); }
+const stage = $('stage');
+function resize(){
+  const r = stage.getBoundingClientRect();
+  VW = Math.max(1, r.width);
+  VH = PRESENT ? Math.max(1, r.height) : Math.round(VW * (mqMobile.matches ? 1.1 : 0.5625));
+  if (!PRESENT) { canvas.style.height = VH + 'px'; }
+  renderer.setSize(VW, VH, false);
+  const dpr = renderer.getPixelRatio(); lab.width = Math.round(VW * dpr); lab.height = Math.round(VH * dpr);
+  frustum();
+}
+resize(); resetView();
+new ResizeObserver(() => resize()).observe(stage);
+
+// ------------------------------------------------------------------ labels (2D overlay)
+const v3 = new THREE.Vector3();
+const proj = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * VW, (1 - v3.y) / 2 * VH, v3.z]; };
+let focusLabels = [];      // [{x,y,z,text}]
+function drawLabels(split){
+  const dpr = renderer.getPixelRatio();
+  lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, lab.width, lab.height); lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fs = PRESENT ? Math.max(12, VW * 0.0095) : Math.max(9, Math.min(11, VW * 0.0085));
+  for (const side of [0, 1]) {
+    if (side === 1 && split >= VW) break;
+    lg.save(); lg.beginPath(); side ? lg.rect(split, 0, VW - split, VH) : lg.rect(0, 0, Math.min(split, VW), VH); lg.clip();
+    const ink = side ? '#fff' : '#000';
+    lg.fillStyle = ink; lg.strokeStyle = ink; lg.textBaseline = 'middle';
+    const txt = (s, x, y, z, o = {}) => { const [px, py] = proj(x, y, z); lg.font = `${o.w || 400} ${fs * (o.s || 1)}px "Helvetica Neue",Helvetica,Arial,sans-serif`; lg.textAlign = o.al || 'left'; lg.globalAlpha = o.a ?? 1; lg.fillText(s, px + (o.dx || 0), py + (o.dy || 0)); lg.globalAlpha = 1; };
+    // fields
+    txt('research', fx0, -G.YH - 12, G.Z_RES, { w: 900, s: 1.15, dx: -8, al: 'right' });
+    txt(`${fmt(D.dots.length)} files, by date`, fx0, -G.YH - 12, G.Z_RES, { dx: -8, dy: fs * 1.2, al: 'right', s: .85 });
+    txt('brief', fx0, -G.YH - 12, G.Z_BRF, { w: 900, s: 1.15, dx: -8, al: 'right' });
+    txt('13 documents, a hairline per sentence', fx0, -G.YH - 12, G.Z_BRF, { dx: -8, dy: fs * 1.2, al: 'right', s: .85 });
+    let lastR = -1e9;
+    for (const [x, t] of D.ticks) { const [px] = proj(x, -G.YH - 12, G.Z_BRF); lg.font = `400 ${fs * .82}px "Helvetica Neue",Helvetica,Arial,sans-serif`; const w = lg.measureText(t).width; if (px - w / 2 < lastR + 6) continue; txt(t, x, -G.YH - 12, G.Z_BRF, { s: .82, dy: fs * .9, al: 'center' }); lastR = px + w / 2; }
+    // brief documents that changed the scheme: old print (7 Dec) and the 9 Dec editable brief
+    for (const d of D.docs) if (d.f === D.old_main || d.f === D.new_main || d.f === D.docs[0].f) txt(fmtD(d.d) + (d.f === D.new_main ? ' editable' : d.f === D.old_main ? ' print' : ''), d.x, G.YH + 12, G.Z_BRF, { s: .78, dy: -fs * .9, al: 'center', a: .85 });
+    // tower
+    const R = TW.R_plate + 8;
+    const rx = Math.cos(-0.5), ry = Math.sin(-0.5);
+    const tick = (z, s, o = {}) => txt(s, rx * (R + 50), ry * (R + 50), z, { s: .85, ...o });
+    tick(TW.crown[1] + 6, `crown ${Math.round(TW.crown[1])} ft`, { dy: -fs * .7 });
+    tick(TW.roof - 10, `roof ${Math.round(TW.roof)} ft (v26)`, { dy: fs * .5 });
+    tick(TW.typical.z, `${TW.typical.name}, typical floor, ${Math.round(TW.typical.z)} ft`);
+    tick(0, 'street 0 ft');
+    txt(`site plane`, -G.SITE, -G.SITE, 0, { s: .85, dx: -6, al: 'right' });
+    txt(`no place: ${fmt(D.meta.counts.ring)} claims`, G.R_RING * Math.cos(-1.1), G.R_RING * Math.sin(-1.1), G.Z_RING, { s: .9, w: 900, dy: fs * 1.1, al: 'center' });
+    txt(`over the top: ${D.meta.counts.over}`, G.R_OVER, 0, G.Z_OVER, { s: .85, dx: 8 });
+    // focus labels (present scenes, hover)
+    for (const f of focusLabels) if (!f.col) txt(f.text, f.x, f.y, f.z, { w: f.w || 900, a: f.a ?? 1, s: f.s || 1.5, dx: f.dx ?? -14, dy: f.dy ?? 0, al: f.al || 'right' });   // left of the point: the tower's own labels are on its right
+    // column labels: stacked left of the tower, pushed apart, each with a leader to its point
+    const cols = focusLabels.filter(f => f.col).map(f => { const [px, py] = proj(f.x, f.y, f.z); return { f, px, py }; }).sort((a, b) => a.py - b.py);
+    if (cols.length) {
+      const [ax] = proj(0, 0, 400), lh = fs * 1.9, cx = ax - Math.max(110, VW * 0.09);
+      let prev = -1e9;
+      lg.font = `900 ${fs * 1.25}px "Helvetica Neue",Helvetica,Arial,sans-serif`; lg.textAlign = 'right'; lg.lineWidth = 1;
+      for (const c of cols) {
+        const y = Math.max(c.py, prev + lh); prev = y;
+        lg.fillText(c.f.text, cx, y);
+        lg.beginPath(); lg.moveTo(cx + 6, y); lg.lineTo(c.px - 3, c.py); lg.stroke();
+      }
+    }
+    lg.restore();
+  }
+}
+
+// ------------------------------------------------------------------ filters and hover (normal mode)
+let fFrom = 'all', fLand = 'all', hover = null, panelX = 1e9, split = 1e9;
+const BLD = new Set(['floor', 'unit', 'plate', 'top', 'base', 'axis', 'over']);
+function visibleEdge(e){
+  if (fFrom === 'R' && e.c.fc !== 'R') return false;
+  if (fFrom === 'B' && e.c.fc !== 'B') return false;
+  if (fFrom === 'D' && e.c.fc !== 'D') return false;
+  if (fLand === 'bld' && !BLD.has(e.c.cat)) return false;
+  if (fLand === 'site' && e.c.cat !== 'site') return false;
+  if (fLand === 'ring' && e.c.cat !== 'ring') return false;
+  return true;
+}
+function applyFilters(){
+  const all = fFrom === 'all' && fLand === 'all';
+  allMat.uniforms.uMul.value = all ? 1 : 0.15;
+  setHi(all ? [] : EDGES.filter(visibleEdge), 1.6);
+  if (hover !== null) setHoverClaim(hover);
+}
+function setHoverClaim(ci){
+  hover = ci;
+  if (ci === null) { setFocus([]); focusLabels = []; allMat.uniforms.uMul.value = (fFrom === 'all' && fLand === 'all') ? 1 : 0.15; hiMat.uniforms.uMul.value = 1; return; }
+  const c = CL[ci];
+  setFocus(EDGES.filter(e => e.ci === ci));
+  focusLabels = [{ x: c.p.x, y: c.p.y, z: c.p.z, text: c.l.length > 40 ? c.l.slice(0, 38) + '…' : c.l, s: 1.2 }];
+  allMat.uniforms.uMul.value = 0.35 * ((fFrom === 'all' && fLand === 'all') ? 1 : 0.15); hiMat.uniforms.uMul.value = 0.35;
+}
+function claimHTML(c, rows){
+  const ord = c.ord.split('>').map(x => ({ R: 'research', B: 'brief', D: 'building' }[x])).join(' → ');
+  let h = `<b>${esc(c.l.length > 120 ? c.l.slice(0, 118) + '…' : c.l)}</b> · ${esc(c.t)} · ${ord} · ${c.nf} file${c.nf > 1 ? 's' : ''} · first seen ${fmtD(c.fd)}<br>`
+        + `lands: ${esc(c.why)}${c.rule !== '-' ? ' (' + c.rule + ')' : ''}${c.nD ? ` · in ${c.nD} building file${c.nD > 1 ? 's' : ''}` : ' · in no building file'}`;
+  if (!rows) return h;
+  let out = '';
+  c.h.slice(0, rows).forEach(([f, d, q, bare]) => {
+    const F = D.files[f] || ['?', '?', '?', d];
+    out += `<span class="r">${{ R: 'research', B: 'brief', D: 'building' }[F[1]]} · ${fmtD(F[3])} · ${esc(F[2])} · ${esc(F[0])}${bare ? ' · unitless, in a comment' : ''}</span>`;
+    if (q) out += `<span class="q">${esc(q)}</span>`;
+  });
+  if (c.nf > Math.min(rows, c.h.length)) out += `<span class="r">+ ${c.nf - Math.min(rows, c.h.length)} more${rows > c.h.length ? ' (this page keeps the first ' + c.h.length + ')' : ''}</span>`;
+  return h + '<br>' + out;
+}
+function pick(mx, my){
+  let best = null, bd = 10 * 10;
+  for (const e of EDGES) {
+    if (!visibleEdge(e)) continue;
+    for (let k = 0; k <= NS; k += 2) {
+      const [x, y] = proj(e.pts[3*k], e.pts[3*k+1], e.pts[3*k+2]);
+      const dd = (x - mx) ** 2 + (y - my) ** 2;
+      if (dd < bd || (dd === bd && best && e.c.sc > best.c.sc)) { bd = dd; best = e; }
+    }
+  }
+  return best ? best.ci : null;
+}
+function showTip(e){
+  const tip = $('tip');
+  if (hover === null) { tip.style.display = 'none'; $('readout').innerHTML = 'Drag to turn the model. Hover a thread (tap on a phone) to read the claim, the rule that placed it and where it was seen.'; return; }
+  const c = CL[hover];
+  $('readout').innerHTML = claimHTML(c, 0);
+  tip.innerHTML = claimHTML(c, mqMobile.matches ? 5 : 10); tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = Math.max(8, e.clientX - r.width - 14);
+  if (y + r.height > innerHeight - 8) y = Math.max(8, innerHeight - r.height - 8);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  tip.classList.toggle('inv', e.clientX >= panelX);
+}
+function press(ids, on){ ids.forEach(id => $(id).setAttribute('aria-pressed', id === on ? 'true' : 'false')); }
+function setPanel(x){
+  panelX = clamp(x, stage.getBoundingClientRect().left, window.innerWidth);
+  if (!mqMobile.matches) document.documentElement.style.setProperty('--a', panelX + 'px');
+}
+if (!PRESENT) {
+  const F = ['f-all', 'f-R', 'f-B', 'f-D'], L = ['l-all', 'l-bld', 'l-site', 'l-ring'];
+  $('f-all').onclick = () => { fFrom = 'all'; press(F, 'f-all'); applyFilters(); };
+  $('f-R').onclick = () => { fFrom = 'R'; press(F, 'f-R'); applyFilters(); };
+  $('f-B').onclick = () => { fFrom = 'B'; press(F, 'f-B'); applyFilters(); };
+  $('f-D').onclick = () => { fFrom = 'D'; press(F, 'f-D'); applyFilters(); };
+  $('l-all').onclick = () => { fLand = 'all'; press(L, 'l-all'); applyFilters(); };
+  $('l-bld').onclick = () => { fLand = 'bld'; press(L, 'l-bld'); applyFilters(); };
+  $('l-site').onclick = () => { fLand = 'site'; press(L, 'l-site'); applyFilters(); };
+  $('l-ring').onclick = () => { fLand = 'ring'; press(L, 'l-ring'); applyFilters(); };
+  $('b-reset').onclick = resetView;
+  let pend = null, down = null;
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4) { const r = canvas.getBoundingClientRect(); setHoverClaim(pick(e.clientX - r.left, e.clientY - r.top)); showTip(e); } down = null; });
+  canvas.addEventListener('pointermove', e => { if (e.buttons) return; pend = e; });
+  canvas.addEventListener('pointerleave', () => { pend = null; setHoverClaim(null); showTip({}); });
+  setInterval(() => { if (!pend) return; const e = pend; pend = null; const r = canvas.getBoundingClientRect(); const h = pick(e.clientX - r.left, e.clientY - r.top); if (h !== hover) setHoverClaim(h); showTip(e); }, 60);
+  const sp = $('split'); let dragging = false;
+  sp.addEventListener('pointerdown', e => { dragging = true; sp.setPointerCapture(e.pointerId); e.preventDefault(); });
+  sp.addEventListener('pointermove', e => { if (dragging) setPanel(e.clientX); });
+  sp.addEventListener('pointerup', () => { dragging = false; });
+  sp.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { setPanel(panelX - 24); e.preventDefault(); } if (e.key === 'ArrowRight') { setPanel(panelX + 24); e.preventDefault(); } });
+  { const r = stage.getBoundingClientRect(); setPanel(mqMobile.matches ? window.innerWidth : r.left + r.width * 0.9); }
+  addEventListener('resize', () => setPanel(panelX));
+  fillText();
+}
+
+// ------------------------------------------------------------------ text from the data
+function fillText(){
+  const m = D.meta, c = m.counts, bc = c.by_cat, br = c.by_rule;
+  $('n-counts').innerHTML = `${fmt(c.files.research)} research files<br>${c.files.brief} brief documents<br>${fmt(c.files.building)} building files<br>${fmt(c.claims)} claims, ${fmt(c.edges)} threads<br>${fmt(c.on_building)} land on the building<br>${fmt(bc.site || 0)} on the site<br>${fmt(c.ring)} have no place<br><a href="?present">present</a>`;
+  let t = '<table class="d">';
+  for (const [id, what, where] of D.rules) t += `<tr><td>${esc(id)}</td><td>${esc(what)}</td><td>${esc(where)}</td><td class="n">${fmt(br[id] || 0)}</td></tr>`;
+  $('rules-table').innerHTML = t + '</table>';
+  $('n-rules').innerHTML = `right-hand column: claims placed by each rule<br>${Object.entries(bc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${fmt(v)}`).join('<br>')}`;
+  const P = D.pairs;
+  $('diff-text').innerHTML = `The threads matched the 7 December print brief against Henry's editable brief of 9 December sentence by sentence. In one reworded sentence the scheme moved; placed by the same rules, each figure moves on the tower: ` +
+    P.map(p => `${esc(p.od)} → ${esc(p.nd)}`).join(', ') + '. The new sentence ends "(measured, v26)": the figures were read off the model drawn here, and 526,160 gsf divided by v26\'s 6,577 sf plate is exactly its 80 home floors.';
+  let q = '<table class="d">';
+  for (const p of P) q += `<tr><td class="strike">${esc(p.od)}</td><td>${esc(CL[p.old].why)}</td></tr><tr><td><b>${esc(p.nd)}</b></td><td>${esc(CL[p.new].why)}</td></tr>`;
+  $('pairs-table').innerHTML = q + '</table>';
+  $('model-text').textContent = `${TW.source}. The page reads two small extracts written from it on 9 December, ${TW.files.map(f => f.split('/').pop()).join(' and ')}: its 89 levels, the roof outline (6,577 sf, the plate of every home floor), the core wall sections, the 13 perimeter columns, the crown ring and the foundation mat. Elevations are measured from the street (EL -100), so the roof is at ${Math.round(TW.roof)} ft and the court at ${Math.round(TW.court)} ft. The 200–700 MB Rhino files were not opened.`;
+  $('n-model').innerHTML = `v26, Sam, 8 Dec 22:31<br>${fmt(Object.values(TW.segs).reduce((a, b) => a + b.length / 6, 0))} lines<br>roof ${Math.round(TW.roof)} ft above the street`;
+}
+
+// ------------------------------------------------------------------ present mode
+const SC = D.scenes;
+const TOUR_STEP = 4.2;
+let TOUR = [];
+if (PRESENT) {
+  // the tour: a cursor goes over EVERY thread (Noah: captions for all threads). The eight strongest, landing in different places, are read
+  // slowly with the full caption; then the cursor speeds up and runs through all the rest from the top of the tower down.
+  // Each caption stays pinned where the cursor touched its thread: bold at the landing for the slow eight, small and pale for the rest.
+  const all = CL.map((c, ci) => ({ c, ci })).filter(o => EDGES.some(e => e.ci === o.ci));
+  const slow = [];
+  for (const o of all.filter(o => o.c.cat !== 'ring').sort((a, b) => b.c.sc - a.c.sc)) {
+    if (slow.length >= 8) break;
+    if (slow.every(q => Math.abs(q.c.p.z - o.c.p.z) > 60 || Math.hypot(q.c.p.x - o.c.p.x, q.c.p.y - o.c.p.y) > 450)) slow.push(o);
+  }
+  slow.sort((a, b) => b.c.p.z - a.c.p.z);
+  const inSlow = new Set(slow.map(o => o.ci));
+  const rest = all.filter(o => !inSlow.has(o.ci)).sort((a, b) => b.c.p.z - a.c.p.z || a.c.p.x - b.c.p.x);
+  let t0 = 0;
+  [...slow, ...rest].forEach((o, i) => {
+    const dur = i < slow.length ? TOUR_STEP : Math.max(0.075, 2.4 * Math.pow(0.82, i - slow.length));
+    const e = EDGES.find(x => x.ci === o.ci), k = Math.round(NS * (i < slow.length ? 0.55 : 0.2 + 0.7 * ((o.ci * 0.61803) % 1)));   // the fast ones touch their thread at different points, so the captions spread along the bundle
+    o.mid = { x: e.pts[3*k], y: e.pts[3*k+1], z: e.pts[3*k+2] };
+    o.slow = i < slow.length; o.t0 = t0; o.dur = dur; t0 += dur;
+    o.lab = o.slow ? { x: o.c.p.x, y: o.c.p.y, z: o.c.p.z, text: o.c.l.length > 30 ? o.c.l.slice(0, 28) + '…' : o.c.l, s: 1.0 }
+                   : { x: o.mid.x, y: o.mid.y, z: o.mid.z, text: o.c.l.length > 26 ? o.c.l.slice(0, 24) + '…' : o.c.l, s: 0.6, w: 400, a: 0.5, dx: -4 };
+    TOUR.push(o);
+  });
+  TOUR.T = t0;
+  window.__T3D = { TOUR, SC, step: dt => presentStep(dt) };   // for checking the timing without a visible window
+  const last = SC[SC.length - 1];
+  SC.push({ name: 'reading the threads', dur: TOUR.T + 7, filt: '*', tour: true, cam: { ...last.cam },
+    cap: 'Going over the threads one at a time: each claim, where it was first seen and where it lands.', sub: `Then all ${TOUR.length} of them. Every caption stays on its thread.` });
+}
+let T_ALL = 0; for (const s of SC) { s.t0 = T_ALL; T_ALL += s.dur; }
+let clock = 0, curScene = -1, paused = PRESENT && /[?&]wait\b/.test(location.search), boxOn = 0, pinned = [];
+addEventListener('message', e => { if (e.data && e.data.go) { paused = false; clock = 0; curScene = -1; tourAt = -1; } });
+const boxes = [...document.querySelectorAll('#pres .cbox')];
+const tgtV = new THREE.Vector3();
+// noah slides (Noah 10 Dec): the 3D threads are orbitable while the plate plays. The view is the plate's camera plus your offset.
+const UV = { az: 0, el: 0, zoom: 1, tx: 0, tz: 0 }, UVt = { ...UV };
+let orbitDrag = null, orbitMoved = false; window.__ORB = UVt;
+if (PRESENT) {
+  canvas.style.cursor = 'grab';
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => { orbitDrag = { x: e.clientX, y: e.clientY, b: e.button, sh: e.shiftKey }; orbitMoved = false; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!orbitDrag) return; const dx = e.clientX - orbitDrag.x, dy = e.clientY - orbitDrag.y;
+    if (!orbitMoved && Math.hypot(dx, dy) < 4) return; orbitMoved = true; canvas.style.cursor = 'grabbing';
+    orbitDrag.x = e.clientX; orbitDrag.y = e.clientY;
+    if (orbitDrag.b === 2 || orbitDrag.sh) { const u = (cam.top - cam.bottom) / VH / cam.zoom, az = (camCur.az + UV.az) * deg;
+      UVt.tx -= dx * u * Math.cos(az); UVt.tz += dy * u; }
+    else { UVt.az -= dx * 0.3; UVt.el = clamp(UVt.el + dy * 0.25, -85 - camCur.el, 85 - camCur.el); }
+  });
+  const endDrag = () => { orbitDrag = null; canvas.style.cursor = 'grab'; };
+  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('wheel', e => { UVt.zoom = clamp(UVt.zoom * Math.exp(-e.deltaY * 0.0012), 0.35, 8); e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('dblclick', () => Object.assign(UVt, { az: 0, el: 0, zoom: 1, tx: 0, tz: 0 }));
+}
+const camCur = { ...HOME };
+function sceneEdges(s){
+  switch (s.filt) {
+    case 'RP': return EDGES.filter(e => e.t === 'RP');
+    case 'BPF': return EDGES.filter(e => e.t === 'BP' && ['floor', 'unit', 'plate', 'top'].includes(e.c.cat));
+    case 'PB': return EDGES.filter(e => e.t === 'PB' || e.t === 'PR');
+    case 'CH': { const old = new Set(PAIRS.map(p => p.old)); return EDGES.filter(e => old.has(e.ci) && e.t === 'BP' && e.a >= 0 && e.c.s[e.a][0] === D.old_main); }   // the 7 Dec threads, left behind
+    default: return EDGES;
+  }
+}
+function enterScene(i){
+  curScene = i; const s = SC[i];
+  const list = sceneEdges(s);
+  setHi(s.filt === '*' ? [] : list, s.filt === 'RP' ? 1.5 : 2.4);
+  allMat.uniforms.uMul.value = s.filt === '*' ? 1 : 0.13;
+  const foc = (s.focus || []).map(k => KEY[k]).filter(x => x !== undefined);
+  setFocus(EDGES.filter(e => foc.includes(e.ci)));
+  movObj.visible = s.filt === 'CH';
+  boxOn = 1 - boxOn; const b = boxes[boxOn];
+  b.querySelector('.cstep').textContent = `${i + 1} / ${SC.length} · ${s.name}`;
+  b.querySelector('.cmain').textContent = s.cap;
+  b.querySelector('.csub').textContent = s.sub || '';
+  b.classList.add('on'); boxes[1 - boxOn].classList.remove('on');
+  document.querySelector('#pres .pnum').textContent = `${i + 1} / ${SC.length}`;
+}
+const sceneAt = t => { for (let i = SC.length - 1; i >= 0; i--) if (t >= SC[i].t0) return i; return 0; };
+const vcur = document.getElementById('vcur'), tipEl = $('tip');
+let tourAt = -1, curX = 0, curY = 0, userHover = null;
+// noah slides (Noah 10 Dec): hover any thread to read its caption, as on the normal page; the plate waits while you read
+if (PRESENT) {
+  let pend = null;
+  const off = () => { if (userHover === null) return; userHover = null; setHoverClaim(null); tipEl.style.display = 'none'; curScene = -1; tourAt = -1; };
+  let open = false;
+  const close = () => { if (!open) return; open = false; tipEl.classList.remove('open'); off(); };
+  canvas.addEventListener('pointermove', e => { if (!open && !e.buttons) pend = e; });
+  canvas.addEventListener('pointerleave', () => { pend = null; if (!open) off(); });
+  // click a thread: its whole caption opens, every file it was seen in with the quoted lines; click empty space (or Esc) to close
+  canvas.addEventListener('click', e => {
+    if (orbitMoved) { orbitMoved = false; return; }
+    const r = canvas.getBoundingClientRect(), h = pick(e.clientX - r.left, e.clientY - r.top);
+    if (h === null) { close(); return; }
+    open = true; userHover = h; setHoverClaim(h); vcur.style.opacity = 0;
+    tipEl.style.transition = 'none'; tipEl.innerHTML = claimHTML(CL[h], 999).replace(/\*\*/g, ''); tipEl.classList.add('open'); tipEl.style.display = 'block'; tipEl.style.opacity = 1; tipEl.scrollTop = 0;
+    const tr = tipEl.getBoundingClientRect(); let x = e.clientX + 18, y = e.clientY + 16;
+    if (x + tr.width > innerWidth - 12) x = e.clientX - tr.width - 18;
+    if (y + tr.height > innerHeight - 12) y = Math.max(12, innerHeight - tr.height - 12);
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  setInterval(() => {
+    if (!pend) return; const e = pend; pend = null; const r = canvas.getBoundingClientRect(), h = pick(e.clientX - r.left, e.clientY - r.top);
+    if (h === null) { off(); return; }
+    if (h !== userHover) { userHover = h; setHoverClaim(h); tipEl.style.transition = 'none'; tipEl.innerHTML = claimHTML(CL[h], 4).replace(/\*\*/g, ''); tipEl.style.display = 'block'; tipEl.style.opacity = 1; vcur.style.opacity = 0; }
+    const tr = tipEl.getBoundingClientRect(); let x = e.clientX + 18, y = e.clientY + 16;
+    if (x + tr.width > innerWidth - 12) x = e.clientX - tr.width - 18;
+    if (y + tr.height > innerHeight - 12) y = Math.max(12, innerHeight - tr.height - 12);
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+  }, 60);
+}
+function tourStep(tau){
+  if (userHover !== null) { vcur.style.opacity = 0; return; }   // you are reading a thread yourself
+  const n = TOUR.length, t = tau - 1.5;
+  let j = 0; if (t >= 0) { let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TOUR[m].t0 <= t) lo = m; else hi = m; } j = t >= TOUR.T ? n : lo; }
+  const pinnedNow = TOUR.slice(0, t < 0 ? 0 : j).map(o => o.lab);   // everything already read stays on its thread
+  if (t < 0 || j >= n) {                                             // before the first and after the last: no cursor, every caption pinned
+    vcur.style.opacity = 0; tipEl.style.opacity = 0;
+    if (j >= n && tourAt !== n) { tourAt = n; hover = null; setFocus([]); allMat.uniforms.uMul.value = 1; hiMat.uniforms.uMul.value = 1; }
+    focusLabels = pinnedNow; return;
+  }
+  const o = TOUR[j], f = (t - o.t0) / o.dur, r = canvas.getBoundingClientRect();
+  const P = q => proj(q.mid.x, q.mid.y, q.mid.z);
+  const [tx, ty] = P(o), [sx, sy] = j ? P(TOUR[j - 1]) : [tx - 160, ty + 120];
+  const m = o.slow ? smooth(f / 0.35) : smooth(f / 0.6);             // glide, then rest on the thread
+  curX = r.left + sx + (tx - sx) * m; curY = r.top + sy + (ty - sy) * m;
+  vcur.style.opacity = 1; vcur.style.transform = `translate(${curX - 2}px, ${curY - 2}px)`;
+  if (m >= 1 && tourAt !== j) {                                      // arrived: read this thread
+    tourAt = j; setHoverClaim(o.ci);
+    tipEl.innerHTML = claimHTML(o.c, o.slow ? 3 : 1).replace(/\*\*/g, ''); tipEl.style.display = 'block';
+    tipEl.style.transition = o.slow ? '' : 'none';
+  }
+  if (tourAt === j) {
+    const tr = tipEl.getBoundingClientRect(); let x = curX + 22, y = curY + 18;
+    if (x + tr.width > innerWidth - 12) x = curX - tr.width - 22;
+    if (y + tr.height > innerHeight - 12) y = innerHeight - tr.height - 12;
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px'; tipEl.style.opacity = o.slow && f > 0.93 ? 0 : 1;
+  }
+  focusLabels = pinnedNow.concat(tourAt === j ? [{ x: o.c.p.x, y: o.c.p.y, z: o.c.p.z, text: o.c.l.length > 40 ? o.c.l.slice(0, 38) + '…' : o.c.l, s: o.slow ? 1.35 : 1.0 }] : []);
+}
+function presentStep(dt){
+  if (!paused && userHover === null) clock = Math.min(clock + dt * SPEED, T_ALL - 1e-3);   // noah slides copy: plays once, holds at the end; waits while you hover a thread
+  const i = sceneAt(clock), s = SC[i], tau = clock - s.t0;
+  if (i !== curScene) enterScene(i);
+  const up = smooth(tau / 3.6);
+  hiMat.uniforms.uUpto.value = up; focMat.uniforms.uUpto.value = smooth((tau - 0.8) / 3.2);
+  allMat.uniforms.uUpto.value = 1;
+  if (!s.tour) focusLabels = [];
+  if (s.focus) for (const k of s.focus) { const c = CL[KEY[k]]; if (c && tau > 2.2) focusLabels.push({ x: c.p.x, y: c.p.y, z: c.p.z, text: c.l, s: 1.6 }); }
+  if (s.filt === 'CH') {
+    const t = smooth((tau - 2.2) / 4.2);
+    setMoving(t);
+    movMat.uniforms.uUpto.value = smooth(tau / 1.8);
+    MOV.forEach((m, mi) => { if (!(tau > 1.2 && m.cur)) return;
+      const txt = t < 0.5 ? m.p.od : m.p.nd;
+      focusLabels.push({ x: m.cur.x, y: m.cur.y, z: m.cur.z, text: (t > 0.02 && t < 0.98 ? m.p.od + ' → ' + m.p.nd : txt), col: true });
+    });
+  }
+  if (s.tour) tourStep(tau);
+  // the camera eases from the previous scene's view over 4 s, with a slow sway, chased so nothing jumps
+  const p = i === 0 ? s.cam : SC[i - 1].cam, q = s.cam, k = smooth(tau / (s.ease || 4));
+  const sway = (i === 0 ? 0 : i === 1 ? k : 1) * 7 * Math.sin(2 * Math.PI * clock / T_ALL);
+  const tgt = { az: p.az + (q.az - p.az) * k + sway, el: p.el + (q.el - p.el) * k, tx: p.tx + (q.tx - p.tx) * k, tz: p.tz + (q.tz - p.tz) * k, zoom: p.zoom + (q.zoom - p.zoom) * k };
+  const c = 1 - Math.exp(-dt / 0.6);
+  for (const key of ['az', 'el', 'tx', 'tz', 'zoom']) camCur[key] += (tgt[key] - camCur[key]) * c;
+  const cu = 1 - Math.exp(-dt / 0.18);
+  for (const key of ['az', 'el', 'zoom', 'tx', 'tz']) UV[key] += (UVt[key] - UV[key]) * cu;
+  placeCam({ az: camCur.az + UV.az, el: clamp(camCur.el + UV.el, -88, 88), tx: camCur.tx + UV.tx, tz: camCur.tz + UV.tz, zoom: camCur.zoom * UV.zoom }, tgtV);
+  if (promptMat) { const k = smooth(clock / 3); promptMat.opacity = 0.95 * k; promptBack.opacity = 0.62 * k; promptFrame.opacity = 0.5 * k; }
+}
+if (PRESENT) {
+  $('p-model').textContent = 'tower: v26 (Sam, 8 Dec), 840 ft to the roof';
+  { const n = {}; CL.forEach(c => { n[c.who] = (n[c.who] || 0) + 1; });
+    $('who').innerHTML = 'claims first seen in a file by<br>' + ['Sam', 'Henry', 'Noah', 'Nicole'].map(k => `<i style="color:${WHOCOL[k]}">${k.toLowerCase()} ${n[k] || 0}</i>`).join('') + `<i style="color:#8a8a8a">other ${n[''] || 0}</i>`; }
+  const m0 = /[?&]scene=(\d+)/.exec(location.search);
+  if (m0) { const j = clamp(parseInt(m0[1], 10) - 1, 0, SC.length - 1); clock = SC[j].t0 + 4.6; }   // &scene=N opens that scene already drawn
+  { const i = sceneAt(clock); enterScene(i); Object.assign(camCur, SC[i].cam); }
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { paused = !paused; e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const i = sceneAt(clock), n = SC.length;
+      const j = e.key === 'ArrowRight' ? (i + 1) % n : (clock - SC[i].t0 > 1.5 ? i : (i - 1 + n) % n);
+      clock = SC[j].t0 + 0.001; curScene = -1; e.preventDefault();
+    }
+    else if (e.key === 'f' || e.key === 'F') { const pr = !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.(); if (pr && pr.catch) pr.catch(() => {}); }
+  });
+  let idleT = 0;
+  const wake = () => { document.documentElement.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.documentElement.classList.add('idle'), 2000); };
+  addEventListener('pointermove', wake); wake();
+  presentStep(0);
+}
+
+// ------------------------------------------------------------------ render: two passes, the right one inverted
+const mats = [inkLineMat, dotMat, landMat, allMat, hiMat, focMat, movMat];
+function pass(x0, x1, inv){
+  if (x1 - x0 < 1) return;
+  renderer.setScissor(x0, 0, x1 - x0, VH);
+  renderer.setClearColor(inv ? 0x000000 : 0xffffff, 1); renderer.clear();
+  inkU.uInk.value.setScalar(inv ? 1 : 0);
+  for (const m of [allMat, hiMat, focMat, movMat]) m.uniforms.uInv.value = inv;
+  renderer.render(scene, cam);
+}
+let lastT = 0;
+function tick(t){
+  requestAnimationFrame(tick);
+  const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
+  if (PRESENT) presentStep(dt); else controls.update();
+  split = PRESENT ? 0 : mqMobile.matches ? VW : clamp(panelX - canvas.getBoundingClientRect().left, 0, VW);
+  renderer.setViewport(0, 0, VW, VH); renderer.setScissorTest(true);
+  pass(0, Math.min(VW, split), 0); pass(Math.min(VW, split), VW, 1);
+  renderer.setScissorTest(false);
+  drawLabels(split);
+}
+if (window.__T3D) window.__T3D.draw = () => { renderer.setViewport(0, 0, VW, VH); renderer.setScissorTest(true); pass(0, Math.min(VW, split), 0); pass(Math.min(VW, split), VW, 1); renderer.setScissorTest(false); drawLabels(split); };
+// first frame now (headless browsers may never fire requestAnimationFrame)
+split = PRESENT ? 0 : mqMobile.matches ? VW : clamp(panelX - canvas.getBoundingClientRect().left, 0, VW);
+renderer.setViewport(0, 0, VW, VH); renderer.setScissorTest(true); pass(0, Math.min(VW, split), 0); pass(Math.min(VW, split), VW, 1); renderer.setScissorTest(false); drawLabels(split);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

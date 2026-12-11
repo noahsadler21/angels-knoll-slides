@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<script>window.SPEED = Math.max(.25, Math.min(8, parseFloat((/[?&]speed=([\d.]+)/.exec(location.search) || [, "1"])[1]) || 1)); /* ?present&speed=3 plays the loop three times as fast */</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate 12 · The Tower Draws Itself</title>
+<script>if (/[?&]present\b/.test(location.search)) document.documentElement.classList.add("present");</script>
+<style>
+/* House style: plain text on white, black ink, 2in left margin. A black panel dragged in from the right inverts ground and ink. */
+:root{
+  --bg:#fff; --fg:#000;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --margin:2in; --notes:11em;
+}
+html{--a:100vw;background:linear-gradient(to right,var(--bg) var(--a),var(--fg) var(--a)) fixed;color:var(--fg)}
+body{margin:0;position:relative;font-family:var(--sans);font-size:9pt;line-height:1.3;padding:48px var(--notes) 96px var(--margin);background:transparent;overflow-x:hidden}
+.ink{color:transparent;background:linear-gradient(to right,var(--fg) var(--a),var(--bg) var(--a)) fixed;-webkit-background-clip:text;background-clip:text}
+main{max-width:80ch;margin-left:-0.5in;padding-left:0.5in}
+p{margin:0 0 .9em}
+p.sec{margin-top:2.4em;text-indent:-0.5in;margin-left:-0.5in;padding-left:0.5in}
+.kicker + p.sec{margin-top:0}
+.lead{font-weight:900;-webkit-text-stroke:.25px currentColor}
+.kicker{font-size:7.5pt;margin:0 0 1.4em}
+code,.mono{font-family:var(--mono);font-size:8pt}
+.note{position:absolute;right:20px;width:calc(var(--notes) - 32px);font-size:8pt;line-height:1.25;text-align:right;text-indent:0;font-weight:400}
+.note a{color:inherit}
+
+/* the piece: the 3D stage and, on its right, the code that is running */
+#piece{position:relative;margin:3.2em 0 0 -0.5in;display:grid;grid-template-columns:minmax(0,1fr) 44ch;gap:0 1.6em}
+#ctl{position:absolute;top:0;right:calc(100% + 14px);width:calc(var(--margin) - 0.5in - 26px);text-align:right;font-size:8pt;line-height:1.3}
+#ctl .grp{margin:0 0 .9em}
+#ctl .h{font-size:7.5pt;margin:0 0 .15em}
+#ctl button{display:block;margin:0 0 0 auto;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;white-space:nowrap}
+#ctl button[aria-pressed="true"]{font-weight:900}
+#ctl button:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+#ctl a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em}
+#stage{position:relative;height:min(84vh,940px);min-height:480px;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{display:block;width:100%;height:100%;cursor:grab}
+#cv:active{cursor:grabbing}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lead path{fill:none;stroke:#000;stroke-width:.7}
+#lead.inv path{stroke:#fff}
+#clab{position:absolute;pointer-events:none;font-size:8pt;line-height:1.3;max-width:46ch;transform:translateY(-50%);color:#000}
+#clab.inv{color:#fff}
+#clab .w{display:block;font-size:7.5pt}
+#clab .c{display:block;font-family:var(--mono);font-size:8pt;font-weight:700;overflow-wrap:anywhere}
+#tip{position:absolute;z-index:5;pointer-events:none;display:none;font-size:8pt;line-height:1.3;background:#000;color:#fff;padding:6px 8px;max-width:70ch}
+#tip.inv{background:#fff;color:#000}
+#tip b{font-weight:900}
+#tip .q{display:block;font-family:var(--mono);font-size:7.5pt;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#err{position:absolute;left:0;bottom:0;font-size:8pt}
+#scrub{grid-column:1 / 2;display:flex;gap:1em;align-items:center;margin:.6em 0 0;font-size:8pt}
+#scrub input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:14px;background:transparent;margin:0;cursor:pointer}
+#scrub input[type=range]::-webkit-slider-runnable-track{height:1px;background:currentColor}
+#scrub input[type=range]::-moz-range-track{height:1px;background:currentColor}
+#scrub input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:currentColor;margin-top:-4px;border:0}
+#scrub input[type=range]::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:currentColor;border:0}
+#readout{grid-column:1 / 2;font-size:8pt;font-variant-numeric:tabular-nums;margin:.3em 0 0;min-height:1.3em}
+#code{grid-column:2;grid-row:1 / span 3;font-size:8pt;line-height:1.3;overflow:hidden}
+#code .h{font-size:7.5pt;margin:0 0 .3em}
+#code pre{margin:0 0 1.4em;font-family:var(--mono);font-size:7.5pt;line-height:1.35;white-space:pre;overflow:hidden}
+#code pre b{font-weight:900}
+#code .src{font-family:var(--mono);font-size:7.5pt;white-space:pre;overflow:hidden;text-overflow:ellipsis;display:block}
+#code .nm{font-weight:900;margin:0 0 .3em}
+#split{position:fixed;top:0;bottom:0;left:var(--a);width:14px;margin-left:-7px;cursor:ew-resize;touch-action:none;z-index:4}
+#split:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #888}
+@media (max-width:1100px){
+  #piece{grid-template-columns:minmax(0,1fr)}
+  #code{grid-column:1;grid-row:auto;margin-top:1.4em}
+}
+@media (max-width:900px){
+  :root{--margin:calc(0.5in + 16px);--notes:20px}
+  html{--a:100vw !important}
+  #split{display:none}
+  .note{position:static;display:block;width:auto;text-align:left;margin:.4em 0 0}
+  #ctl{position:static;width:auto;text-align:left;margin:0 0 1em;display:flex;flex-wrap:wrap;gap:.2em 1.4em}
+  #piece{margin-left:0}
+  #ctl .grp{margin:0}
+  #ctl button{display:inline;margin:0 .8em 0 0}
+  #stage{height:72vh;min-height:420px}
+}
+
+/* ---------- ?present: a self-running 16:9 screen ---------- */
+#pres{display:none}
+html.present,html.present body{height:100%;overflow:hidden;background:#000;color:#fff}   /* noah slides copy: black, like the rest of the deck */
+html.present body{padding:0}
+html.present main,html.present #ctl,html.present #code,html.present #scrub,html.present #readout,html.present #split,html.present #tip{display:none !important}
+html.present #piece{position:fixed;inset:0;margin:0;display:block}
+html.present #stage{position:absolute;inset:0;height:auto;min-height:0}
+html.present #cv{cursor:default}
+html.present #clab{font-size:max(12px,1.1vw);max-width:24vw}
+html.present #clab .w{font-size:max(11px,.95vw)}
+html.present #clab .c{font-size:max(14px,1.35vw)}
+html.present #lead path{stroke-width:1}
+html.present #pres{display:block;position:fixed;inset:0;pointer-events:none;z-index:5}
+#pres .plab{position:absolute;left:4vw;top:4vh;font-size:max(11px,.95vw)}
+#pres .plab b{font-weight:900}
+#pres .cbox{position:absolute;left:4vw;bottom:9vh;width:34vw;transition:opacity .8s ease}
+#pres .cap{font-size:max(20px,2.25vw);line-height:1.15;letter-spacing:-.01em;margin:0 0 .7em}
+#pres .run{font-family:var(--mono);font-size:max(12px,1.05vw);line-height:1.35}
+#pres .run span{display:block;font-family:var(--sans);font-size:max(11px,.9vw);margin-bottom:.2em}
+#pres .pnum{position:absolute;right:3vw;bottom:4vh;font-size:max(11px,.95vw);font-variant-numeric:tabular-nums;text-align:right}
+html.present.idle,html.present.idle *{cursor:none !important}
+@media (max-aspect-ratio:6/5){
+  #pres .cbox{left:5vw;right:5vw;width:auto;bottom:5vh}
+  #pres .cap{font-size:max(18px,4vw)}
+}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<main>
+  <p class="kicker ink">Plate 12 · Angels Knoll · Henry's tower generator, run again and drawn in the order its code made each piece</p>
+  <p class="sec ink"><span class="note ink" id="n-counts">loading…</span><span class="lead">The Tower Draws Itself.</span> Henry's <code>tower_v11.py</code> builds the whole portal tower with rhino3dm, outside Rhino, in one run. A copy of it was run again under a line tracer that also catches every piece of geometry the code makes, with the line that made it and the moment it was made. Nothing here is modelled or placed by hand: each line on the screen is a curve or an extrusion the script built, at the event it was built. Grey is what the code drew and threw away: the outline of every piece, the points it measured on the ellipse and the distances it took. Colour is what it kept, steel for the first piece and brick for the last. On the right is the line that is running.</p>
+</main>
+
+<div id="piece">
+  <div id="ctl" class="ink">
+    <div class="grp"><div class="h">run</div>
+      <button id="b-play" type="button" aria-pressed="false">play</button>
+      <button id="b-follow" type="button" aria-pressed="true">follow the code</button>
+      <button id="b-reset" type="button">reset view</button></div>
+    <div class="grp"><div class="h">show</div>
+      <button id="b-built" type="button" aria-pressed="true">pieces kept</button>
+      <button id="b-con" type="button" aria-pressed="true">construction</button></div>
+    <div class="grp"><a href="?present" title="A self-running version for a projector or TV">present</a></div>
+  </div>
+  <div id="stage">
+    <canvas id="cv" aria-label="The tower built in three dimensions, piece by piece, in the order the generator made them"></canvas>
+    <svg id="lead"><path d=""></path></svg>
+    <div id="clab"><span class="w"></span><span class="c"></span></div>
+    <div id="tip"></div>
+    <div id="err"></div>
+  </div>
+  <div id="scrub" class="ink"><input id="t" type="range" min="0" max="2000" step="1" value="2000" aria-label="Moment in the run"></div>
+  <div id="readout" class="ink"></div>
+  <div id="code" class="ink">
+    <div class="h">running now</div>
+    <pre id="c-run"></pre>
+    <div class="h">newest piece</div>
+    <div id="c-new"></div>
+  </div>
+</div>
+
+<main>
+  <p class="sec ink" style="margin-top:3.2em"><span class="note ink">Drag to orbit, scroll to zoom, right-drag to pan. Drag the right edge of the window for the black panel.</span><span class="lead">How to read it.</span> The slider is the run, 4.2 million executed lines from left to right. Press play and the tower rebuilds in the order the script made it; the black lines are the pieces made in the last moment, and the label beside them is the line of <code>tower_v11.py</code> that made them, with how many pieces that line has made so far. Point at a piece to read the chain of calls that made it, from the loop down to <code>f.Objects.AddExtrusion</code>. The panel on the right follows the line that is executing, which is a different thing: most of the time it is inside <code>ep()</code>, the function that finds a point on the ellipse.</p>
+  <p class="sec ink"><span class="lead">What the code does.</span> Every piece goes through one function, <code>solid()</code>: a list of <code>Point3d</code> becomes a <code>PolylineCurve</code> (line 129), <code>Extrusion.Create</code> pushes it up (line 130) and <code>AddExtrusion</code> puts the result in the model (line 141). The curve itself is never added. The plan points come from <code>plan_core.py</code>, where <code>ep()</code> turns a fraction of the way round into a point on one of the ellipses, and <code>dist()</code> measures between two of them to size walls and frontages. Before the first piece, <code>plan_core</code> walks the ring 3,600 times to build an area table, so that each home can be cut to its floor area.</p>
+  <p class="sec ink"><span class="lead">Made by.</span> <code>build3d/run_build.py</code> copies <code>tower_v11.py</code>, <code>plan_core.py</code> and <code>standards.py</code> from Henry's folder into <code>build3d/henry_copy</code> and runs the copy under <code>build3d/trace_build.py</code>. That tracer grew out of Plate 10's <code>trace4/trace_any.py</code>. It sends every write to a sandbox and maps Henry's paths onto this laptop, as Plate 10's does. On top of that it records every rhino3dm curve, extrusion and object added, with its points, its event and its call stack, and it records the return value of every <code>ep()</code> call and the two points of every <code>dist()</code> call. <code>build3d/prep_build.py</code> writes this page's <code>data.json</code>. <span id="made-num"></span></p>
+  <p class="sec ink"><span class="lead">Limits.</span> <span id="limits"></span></p>
+</main>
+
+<div id="pres" aria-live="polite">
+  <div class="plab"><b>Plate 12</b> · The Tower Draws Itself · Henry's tower_v11.py</div>
+  <div class="cbox"><p class="cap"></p><div class="run"></div></div>
+  <div class="pnum"></div>
+</div>
+
+<div id="split" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Drag to slide the inverted panel across the piece"></div>
+
+<script src="data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const PRESENT = document.documentElement.classList.contains('present');
+const NARROW = matchMedia('(max-width:900px)');
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = f => Math.round(f * 100) + '%';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+
+let D = window.BUILD3D_DATA;
+if (!D) {
+  try { D = await (await fetch('data.json')).json(); }
+  catch (e) { $('err').textContent = 'Could not load data.js or data.json.'; throw e; }
+}
+const M = D.meta, NE = M.n_events, Q = D.q, FILES = D.files;
+const TV = M.files.indexOf('tower_v11.py');
+
+// ------------------------------------------------------------------ decode
+const O = D.obj, NO = O.n.length;
+const OEV = new Float64Array(NO), PEV = new Float64Array(NO), Z0 = new Float32Array(NO), Z1 = new Float32Array(NO);
+const PST = new Int32Array(NO + 1);
+let NP = 0; for (let i = 0; i < NO; i++) NP += O.n[i];
+const PX = new Float32Array(NP), PY = new Float32Array(NP), CX = new Float32Array(NO), CY = new Float32Array(NO);
+{
+  let acc = 0, k = 0, p = 0;
+  for (let i = 0; i < NO; i++) {
+    acc += O.ev[i]; OEV[i] = acc; PEV[i] = acc - O.pev[i];
+    Z0[i] = O.z0[i] / Q; Z1[i] = O.z1[i] / Q;
+    PST[i] = p;
+    let x = 0, y = 0, sx = 0, sy = 0;
+    for (let j = 0; j < O.n[i]; j++) { x += O.xy[k++]; y += O.xy[k++]; PX[p] = x / Q; PY[p] = y / Q; sx += PX[p]; sy += PY[p]; p++; }
+    CX[i] = sx / O.n[i]; CY[i] = sy / O.n[i];
+  }
+  PST[NO] = p;
+}
+const H = Math.max(...Z1), ZMIN = Math.min(...Z0);
+// the source line in tower_v11.py that made each piece (outermost in its call stack), and its running tally
+const OUTER = new Int32Array(NO), RANK = new Int32Array(NO), PER = {};
+for (let i = 0; i < NO; i++) {
+  const st = D.stacks[O.st[i]].filter(s => s[0] === TV);
+  OUTER[i] = st.length ? st[st.length - 1][1] : -1;
+  PER[OUTER[i]] = (PER[OUTER[i]] || 0) + 1; RANK[i] = PER[OUTER[i]];
+}
+const LAYER = D.layers;
+const layerId = name => +Object.keys(LAYER).find(k => LAYER[k] === name);
+const L_FLARE = layerId('Canopy flare'), L_BRACKET = layerId('Canopy bracket');
+
+// z of the next profile curve made at or after event e (2D construction is drawn at the level of the piece that used it)
+function zNext(e) {
+  let lo = 0, hi = NO;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (PEV[m] < e) lo = m + 1; else hi = m; }
+  return lo < NO ? Z0[lo] : Z0[NO - 1];
+}
+// ep points
+const EPN = D.ep.ev.length, EPE = new Float64Array(EPN), EPX = new Float32Array(EPN), EPY = new Float32Array(EPN), EPZ = new Float32Array(EPN);
+{ let e = 0, x = 0, y = 0; for (let i = 0; i < EPN; i++) { e += D.ep.ev[i]; x += D.ep.xy[2*i]; y += D.ep.xy[2*i+1]; EPE[i] = e; EPX[i] = x / Q; EPY[i] = y / Q; EPZ[i] = zNext(e); } }
+// dist segments
+const DSN = D.dist.ev.length, DSE = new Float64Array(DSN);
+{ let e = 0; for (let i = 0; i < DSN; i++) { e += D.dist.ev[i]; DSE[i] = e; } }
+
+// objects with ev <= e
+function countUpTo(e) { let lo = 0, hi = NO; while (lo < hi) { const m = (lo + hi) >> 1; if (OEV[m] <= e) lo = m + 1; else hi = m; } return lo; }
+function epUpTo(e) { let lo = 0, hi = EPN; while (lo < hi) { const m = (lo + hi) >> 1; if (EPE[m] <= e) lo = m + 1; else hi = m; } return lo; }
+// clock: Plate 10's ticks for the same run
+const TK = D.ticks;
+function secs(e) {
+  let lo = 0, hi = TK.length - 1;
+  while (lo < hi - 1) { const m = (lo + hi) >> 1; if (TK[m][0] <= e) lo = m; else hi = m; }
+  const [e0, s0] = TK[lo], [e1, s1] = TK[hi];
+  return e1 > e0 ? s0 + (s1 - s0) * clamp((e - e0) / (e1 - e0), 0, 1) : s0;
+}
+const floorOf = i => (i >= 0 && i < NO) ? O.fl[i] : 0;
+
+// ------------------------------------------------------------------ geometry
+// kept pieces: bottom outline, top outline, and verticals at the corners (or four, round a smooth outline)
+function creases(i) {
+  const s = PST[i], n = O.n[i], out = [];
+  for (let j = 0; j < n; j++) {
+    const a = s + (j - 1 + n) % n, b = s + j, c = s + (j + 1) % n;
+    const ux = PX[b] - PX[a], uy = PY[b] - PY[a], vx = PX[c] - PX[b], vy = PY[c] - PY[b];
+    const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+    if (lu < 1e-4 || lv < 1e-4) continue;
+    if ((ux * vx + uy * vy) / (lu * lv) < Math.cos(25 * Math.PI / 180)) out.push(j);
+  }
+  if (!out.length) for (let q = 0; q < 4; q++) out.push(Math.floor(q * n / 4));
+  return out;
+}
+const CR = []; let nObjSeg = 0, nConSeg = 0;
+for (let i = 0; i < NO; i++) { const c = creases(i); CR.push(c); nObjSeg += 2 * O.n[i] + c.length; nConSeg += O.n[i]; }
+nConSeg += DSN;
+const oPos = new Float32Array(nObjSeg * 6), oE = new Float32Array(nObjSeg * 2), oL = new Float32Array(nObjSeg * 2);
+const cPos = new Float32Array(nConSeg * 6), cE = new Float32Array(nConSeg * 2);
+{
+  let w = 0, v = 0;
+  const put = (x, y, z, e, l) => { oPos[w*3] = x; oPos[w*3+1] = y; oPos[w*3+2] = z; oE[w] = e; oL[w] = l; w++; };
+  const putC = (x, y, z, e) => { cPos[v*3] = x; cPos[v*3+1] = y; cPos[v*3+2] = z; cE[v] = e; v++; };
+  for (let i = 0; i < NO; i++) {
+    const s = PST[i], n = O.n[i], e = OEV[i], l = O.ly[i], z0 = Z0[i], z1 = Z1[i], pe = PEV[i];
+    for (let j = 0; j < n; j++) {
+      const a = s + j, b = s + (j + 1) % n;
+      put(PX[a], PY[a], z0, e, l); put(PX[b], PY[b], z0, e, l);
+      put(PX[a], PY[a], z1, e, l); put(PX[b], PY[b], z1, e, l);
+      putC(PX[a], PY[a], z0, pe); putC(PX[b], PY[b], z0, pe);
+    }
+    for (const j of CR[i]) { put(PX[s + j], PY[s + j], z0, e, l); put(PX[s + j], PY[s + j], z1, e, l); }
+  }
+  let e = 0;
+  for (let i = 0; i < DSN; i++) {
+    const z = zNext(DSE[i]), xy = D.dist.xy;
+    putC(xy[4*i] / Q, xy[4*i+1] / Q, z, DSE[i]); putC(xy[4*i+2] / Q, xy[4*i+3] / Q, z, DSE[i]);
+  }
+}
+const sphere = new THREE.Sphere(new THREE.Vector3(0, 0, H / 2), H);
+function bgeo(pos, attrs) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  for (const [k, a] of Object.entries(attrs)) g.setAttribute(k, new THREE.BufferAttribute(a, 1));
+  g.boundingSphere = sphere; return g;
+}
+const objGeo = bgeo(oPos, { e: oE, l: oL });
+const conGeo = bgeo(cPos, { e: cE });
+const epPos = new Float32Array(EPN * 3), epE = new Float32Array(EPN);
+for (let i = 0; i < EPN; i++) { epPos[i*3] = EPX[i]; epPos[i*3+1] = EPY[i]; epPos[i*3+2] = EPZ[i]; epE[i] = EPE[i]; }
+const epGeo = bgeo(epPos, { e: epE });
+
+// steel -> brick, the ramp of Plates 05-11
+const RAMP_GLSL = `
+vec3 ramp(float t){
+  vec3 c0 = vec3(86.,104.,128.)/255., c1 = vec3(60.,120.,140.)/255., c2 = vec3(176.,140.,64.)/255., c3 = vec3(160.,60.,52.)/255., c4 = vec3(138.,28.,40.)/255.;
+  t = clamp(t, 0., 1.) * 4.;
+  if (t < 1.) return mix(c0, c1, t);
+  if (t < 2.) return mix(c1, c2, t - 1.);
+  if (t < 3.) return mix(c2, c3, t - 2.);
+  return mix(c3, c4, t - 3.);
+}`;
+const U = { uNow: { value: NE }, uWin: { value: 3000 }, uInv: { value: 0 } };
+const objMat = new THREE.ShaderMaterial({
+  uniforms: { ...U, uE0: { value: OEV[0] }, uE1: { value: NE }, uAlpha: { value: PRESENT ? 0.22 : 0.15 }, uFade: { value: 1 },
+              uHiL0: { value: -9 }, uHiL1: { value: -9 }, uHiMix: { value: 0 } },
+  vertexShader: `attribute float e; attribute float l;
+    uniform float uNow, uWin, uE0, uE1, uHiL0, uHiL1, uHiMix;
+    varying float vVis, vT, vHot, vHi;
+    void main(){
+      vVis = e <= uNow ? 1.0 : 0.0;
+      vT = (e - uE0) / (uE1 - uE0);
+      vHot = (uNow - e) < uWin ? 1.0 : 0.0;
+      float hi = (abs(l - uHiL0) < 0.5 || abs(l - uHiL1) < 0.5) ? 1.0 : 0.0;
+      vHi = mix(1.0, hi, uHiMix);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `uniform float uInv, uAlpha, uFade, uHiMix;
+    varying float vVis, vT, vHot, vHi;
+    ${RAMP_GLSL}
+    void main(){
+      if (vVis < 0.5) discard;
+      vec3 c = ramp(vT);
+      if (uInv > 0.5) c = mix(c, vec3(1.0), 0.35);
+      float a = uAlpha * uFade * mix(0.07, 1.0, vHi);
+      if (vHi > 0.5 && uHiMix > 0.5) a = min(1.0, a * 2.2);
+      if (vHot > 0.5) { c = vec3(uInv); a = 0.95; }
+      gl_FragColor = vec4(c, a);
+    }`,
+  transparent: true, depthTest: false, depthWrite: false });
+const conVS = `attribute float e; uniform float uNow, uWin, uPs; varying float vVis, vHot;
+  void main(){ vVis = e <= uNow ? 1.0 : 0.0; vHot = (uNow - e) < uWin ? 1.0 : 0.0;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = uPs; }`;
+const conFS = `uniform float uInv, uAlpha; varying float vVis, vHot;
+  void main(){ if (vVis < 0.5) discard;
+    vec3 c = vec3(uInv > 0.5 ? 0.68 : 0.46); float a = uAlpha;
+    if (vHot > 0.5) { c = vec3(uInv); a = 0.9; }
+    gl_FragColor = vec4(c, a); }`;
+const conMat = new THREE.ShaderMaterial({ uniforms: { ...U, uAlpha: { value: 0.16 }, uPs: { value: 1 } }, vertexShader: conVS, fragmentShader: conFS, transparent: true, depthTest: false, depthWrite: false });
+const epMat = new THREE.ShaderMaterial({ uniforms: { ...U, uAlpha: { value: 0.32 }, uPs: { value: 1.6 } }, vertexShader: conVS, fragmentShader: conFS, transparent: true, depthTest: false, depthWrite: false });
+const scene = new THREE.Scene();
+const conObj = new THREE.LineSegments(conGeo, conMat), epObj = new THREE.Points(epGeo, epMat), obj = new THREE.LineSegments(objGeo, objMat);
+conObj.renderOrder = 0; epObj.renderOrder = 1; obj.renderOrder = 2;
+for (const o of [conObj, epObj, obj]) { o.frustumCulled = false; scene.add(o); }
+// ground: the plaza, a thin cross under the tower
+{
+  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-110, 0, 0), new THREE.Vector3(110, 0, 0), new THREE.Vector3(0, -110, 0), new THREE.Vector3(0, 110, 0)]);
+  const gm = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthTest: false });
+  const gl = new THREE.LineSegments(g, gm); gl.renderOrder = 0; scene.add(gl); U.groundMat = gm;
+}
+
+// ------------------------------------------------------------------ renderer, camera
+const canvas = $('cv'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.autoClear = false;
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -20000, 20000);
+cam.up.set(0, 0, 1);
+const controls = new OrbitControls(cam, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = true;
+controls.minZoom = 0.3; controls.maxZoom = 60;
+if (PRESENT) controls.enabled = false;
+let VW = 1, VH = 1, viewH = H * 1.12;
+const AZ0 = 32 * Math.PI / 180, deg = Math.PI / 180;
+function frustum(vh) {
+  const asp = VW / VH; viewH = vh;
+  cam.top = vh / 2; cam.bottom = -vh / 2; cam.left = -vh * asp / 2; cam.right = vh * asp / 2;
+  cam.updateProjectionMatrix();
+}
+function placeCam(az, el, tx, ty, tz) {
+  const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el));
+  cam.position.set(tx, ty, tz).addScaledVector(dir, 5000); cam.up.set(0, 0, 1); cam.lookAt(tx, ty, tz);
+}
+function resetView() {
+  const tz = (H + ZMIN) / 2 - 10;
+  frustum((H - ZMIN) * 1.1); cam.zoom = 1; cam.updateProjectionMatrix();
+  controls.target.set(0, 0, tz); placeCam(AZ0, 16 * deg, 0, 0, tz); controls.update();
+}
+function resize() {
+  const r = stage.getBoundingClientRect();
+  VW = Math.max(1, r.width); VH = Math.max(1, r.height);
+  renderer.setSize(VW, VH, false);
+  frustum(viewH);
+}
+
+// ------------------------------------------------------------------ state
+let now = NE, playing = false, follow = true, showBuilt = true, showCon = true, panelX = 1e9;
+const PLAY_S = 36;
+const slider = $('t');
+function lineText(f, l) { const s = (FILES[f].lines[l - 1] || '').trim(); return s; }
+function binAt(e) { const b = Math.min(D.bins.n - 1, Math.max(0, Math.floor(Math.max(0, e - 1) / D.bins.size))); return b; }
+function runningLine(e) {           // the line that ran most in the moment around e, and its count so far
+  const b = binAt(e), k = D.bins.lines[D.bins.dom[b]].split(':').map(Number);
+  return { f: k[0], l: k[1], so: D.bins.cum[b], tot: D.counts[k[0] + ':' + k[1]] || 0 };
+}
+function setNow(e, fromSlider) {
+  now = clamp(e, 0, NE);
+  U.uNow.value = now;
+  if (PRESENT) return;
+  if (!fromSlider) slider.value = Math.round(now / NE * 2000);
+  const n = countUpTo(now), fl = floorOf(n - 1);
+  $('readout').textContent = `event ${fmt(now)} of ${fmt(NE)} · ${secs(now).toFixed(2)} s · ${fmt(n)} of ${fmt(NO)} pieces` +
+    (n === 0 ? ' · solving the plate' : fl ? ` · floor ${fl} of ${M.home_floors}` : n > M.lift.first ? (n > M.spire.first ? ' · spire' : ' · lifts') : '');
+  updateCode();
+}
+let lastCodeKey = '';
+function updateCode() {
+  const r = runningLine(now), n = countUpTo(now);
+  const key = r.f + ':' + r.l + ':' + r.so + ':' + n;
+  if (key === lastCodeKey) return; lastCodeKey = key;
+  const lines = FILES[r.f].lines, out = [];
+  out.push(`${FILES[r.f].name}, line ${r.l}`);
+  out.push(`run ${fmt(r.so)} of ${fmt(r.tot)} times so far`);
+  out.push('');
+  for (let l = Math.max(1, r.l - 5); l <= Math.min(lines.length, r.l + 5); l++) {
+    const c = D.counts[r.f + ':' + l];
+    const g = (c ? fmt(c) : '').padStart(9) + ' ' + String(l).padStart(4) + '  ';
+    const t = esc(lines[l - 1].replace(/\t/g, '    ').slice(0, 58));
+    out.push(l === r.l ? `<b>${g}${t}</b>` : g + t);
+  }
+  $('c-run').innerHTML = out.join('\n');
+  if (!n) { $('c-new').innerHTML = 'none yet: the plate is still being solved'; return; }
+  const i = n - 1;
+  $('c-new').innerHTML = pieceHTML(i);
+}
+function pieceHTML(i) {
+  const st = D.stacks[O.st[i]];
+  let h = `<div class="nm">${esc(O.name[i])}</div>piece ${fmt(i + 1)} of ${fmt(NO)} · event ${fmt(OEV[i])} · ${secs(OEV[i]).toFixed(3)} s<br>layer ${esc(LAYER[O.ly[i]] || '')}<br><br>`;
+  for (let k = st.length - 1; k >= 0; k--) {
+    const [f, l] = st[k];
+    h += `<span class="src">${esc(FILES[f].name)}:${l}  ${esc(lineText(f, l).slice(0, 70))}</span>`;
+  }
+  return h;
+}
+
+// ------------------------------------------------------------------ the code label beside the geometry
+const clab = $('clab'), leadSvg = $('lead'), leadPath = leadSvg.querySelector('path');
+const v3 = new THREE.Vector3();
+function proj(x, y, z) { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * VW, (1 - v3.y) / 2 * VH]; }
+let labMode = 'piece', labLine = -1;   // 'piece' (newest piece), 'plate' (newest ep point), 'line' (newest piece from labLine)
+function placeLabel() {
+  const n = countUpTo(now);
+  if (!showBuilt && !PRESENT) { clab.style.display = 'none'; leadPath.setAttribute('d', ''); return; }
+  let ax, ay, who, what;
+  if (n === 0 || labMode === 'plate') {
+    const k = epUpTo(now) - 1;
+    if (k < 0) { clab.style.display = 'none'; leadPath.setAttribute('d', ''); return; }
+    [ax, ay] = proj(EPX[k], EPY[k], EPZ[k]);
+    const r = runningLine(now);
+    who = `${FILES[r.f].name} · line ${r.l} · run ${fmt(r.so)} times so far`;
+    what = lineText(r.f, r.l);
+  } else {
+    let i = n - 1;
+    if (labMode === 'line') while (i > 0 && OUTER[i] !== labLine) i--;
+    [ax, ay] = proj(CX[i], CY[i], (Z0[i] + Z1[i]) / 2);
+    who = `tower_v11.py · line ${OUTER[i]} · piece ${fmt(RANK[i])} of ${fmt(PER[OUTER[i]])} from this line`;
+    what = lineText(TV, OUTER[i]);
+  }
+  clab.style.display = '';
+  clab.firstChild.textContent = who;
+  const cap = PRESENT ? 70 : 90;
+  clab.lastChild.textContent = what.length > cap ? what.slice(0, cap - 2) + '…' : what;
+  // to the right of the tower's silhouette, level with the piece
+  const right = Math.max(...[[-80, -80], [80, -80], [80, 80], [-80, 80]].map(([x, y]) => proj(x, y, Z0[Math.max(0, n - 1)])[0]));
+  let lx = Math.max(ax + 24, right + 18), ly = clamp(ay, 30, VH - 30);
+  const w = clab.offsetWidth || 300;
+  if (lx + w > VW - 8) lx = Math.max(8, VW - 8 - w);
+  clab.style.left = lx + 'px'; clab.style.top = ly + 'px';
+  leadPath.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)}L${(lx - 6).toFixed(1)} ${ly.toFixed(1)}`);
+  const inv = PRESENT || lx > panelX - stage.getBoundingClientRect().left;
+  clab.classList.toggle('inv', inv); leadSvg.classList.toggle('inv', inv);
+}
+
+// ------------------------------------------------------------------ picking (normal mode)
+const tip = $('tip'), pm = new THREE.Matrix4();
+function pick(sx, sy) {
+  if (!showBuilt) return -1;
+  cam.updateMatrixWorld();
+  const E = pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+  const n = countUpTo(now);
+  let best = -1, bd = 8 * 8;
+  for (let i = 0; i < n; i++) {
+    for (let p = PST[i]; p < PST[i + 1]; p++) {
+      const x = PX[p], y = PY[p];
+      for (const z of [Z0[i], Z1[i]]) {
+        const qx = ((E[0]*x + E[4]*y + E[8]*z + E[12]) + 1) / 2 * VW, qy = (1 - (E[1]*x + E[5]*y + E[9]*z + E[13])) / 2 * VH;
+        const d2 = (qx - sx) ** 2 + (qy - sy) ** 2;
+        if (d2 <= bd) { bd = d2; best = i; }
+      }
+    }
+  }
+  return best;
+}
+const hiMat = new THREE.LineBasicMaterial({ color: 0x000000, depthTest: false });
+const hiObj = new THREE.LineSegments(new THREE.BufferGeometry(), hiMat); hiObj.renderOrder = 5; hiObj.frustumCulled = false; hiObj.visible = false; scene.add(hiObj);
+function showPick(i, sx, sy) {
+  if (i < 0) { tip.style.display = 'none'; hiObj.visible = false; return; }
+  const pts = [], s = PST[i], n = O.n[i];
+  for (let j = 0; j < n; j++) { const a = s + j, b = s + (j + 1) % n;
+    for (const z of [Z0[i], Z1[i]]) pts.push(new THREE.Vector3(PX[a], PY[a], z), new THREE.Vector3(PX[b], PY[b], z)); }
+  for (const j of CR[i]) pts.push(new THREE.Vector3(PX[s + j], PY[s + j], Z0[i]), new THREE.Vector3(PX[s + j], PY[s + j], Z1[i]));
+  hiObj.geometry.dispose(); hiObj.geometry = new THREE.BufferGeometry().setFromPoints(pts); hiObj.visible = true;
+  tip.innerHTML = pieceHTML(i).replace(/class="src"/g, 'class="q"').replace('<div class="nm">', '<b>').replace('</div>', '</b><br>');
+  tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  let x = sx + 14, y = sy + 14;
+  if (x + r.width > VW - 6) x = Math.max(6, sx - 14 - r.width);
+  if (y + r.height > VH - 6) y = Math.max(6, sy - 14 - r.height);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  const inv = sx > panelX - stage.getBoundingClientRect().left;
+  tip.classList.toggle('inv', inv); hiMat.color.setScalar(inv ? 1 : 0);
+}
+
+// ------------------------------------------------------------------ normal mode wiring
+function press(id, on) { $(id).setAttribute('aria-pressed', on ? 'true' : 'false'); }
+let pending = null, userMoved = 0;
+if (!PRESENT) {
+  $('n-counts').innerHTML = `tower_v11.py + plan_core.py + standards.py<br>${fmt(NE)} lines in ${M.seconds.toFixed(1)} s<br>${fmt(NO)} pieces kept<br>${fmt(M.profiles)} profile curves made, none kept<br>${fmt(M.ep_calls)} ep() points<br>${fmt(M.dist_calls)} dist() measurements<br><a href="?present">present</a>`;
+  $('made-num').textContent = `The run gives the same ${fmt(NE)} line events as Plate 10's trace. Its .3dm went to the sandbox: ${fmt(M.model_objects_after)} objects (${fmt(M.base_objects)} from the site file it opens plus the ${fmt(NO)} new pieces) and ${fmt(M.written_bytes)} bytes, against ${fmt(M.henry_bytes)} for Henry's own v11 file. That .3dm was measured and then deleted.`;
+  $('limits').textContent = `Only the ep() points are thinned: a seeded random one call in ${M.ep_every} is drawn, ${fmt(M.ep_kept)} of ${fmt(M.ep_calls)}. All ${fmt(NO)} pieces and all ${fmt(M.dist_calls)} measurements are drawn. Pieces are drawn as edges: the outline at the bottom and at the top, and a vertical line at each corner sharper than 25° (four for a smooth outline). Each profile curve is the same outline as the bottom of its extrusion, made a few events earlier, so with both shown the grey sits under the colour; turn the pieces off to see the construction alone. ep() and dist() work in plan (x, y): each point and segment is drawn at the level of the next piece the code made after it. Coordinates are rounded to 0.1 ft. The seconds are Plate 10's clock for the same run (${M.seconds.toFixed(1)} s, ${M.write_s.toFixed(1)} s of it writing the file, after the last line); this run took ${M.seconds_this_run.toFixed(1)} s because catching the geometry slows it. The running line is the line that ran most often in each slice of about ${fmt(D.bins.size)} events. Tracer counts are line events, so a call that spans two lines can count twice.`;
+  slider.addEventListener('input', () => { playing = false; press('b-play', false); $('b-play').textContent = 'play'; setNow(slider.value / 2000 * NE, true); });
+  $('b-play').onclick = () => { playing = !playing; if (playing && now >= NE) setNow(0); press('b-play', playing); $('b-play').textContent = playing ? 'pause' : 'play'; };
+  $('b-follow').onclick = () => { follow = !follow; press('b-follow', follow); };
+  $('b-reset').onclick = () => resetView();
+  $('b-built').onclick = () => { showBuilt = !showBuilt; press('b-built', showBuilt); obj.visible = showBuilt; };
+  $('b-con').onclick = () => { showCon = !showCon; press('b-con', showCon); conObj.visible = epObj.visible = showCon; };
+  canvas.addEventListener('pointermove', e => { if (e.buttons) { userMoved = performance.now(); return; } const r = stage.getBoundingClientRect(); pending = [e.clientX - r.left, e.clientY - r.top]; });
+  canvas.addEventListener('pointerleave', () => { pending = null; showPick(-1); });
+  canvas.addEventListener('wheel', () => { userMoved = performance.now(); }, { passive: true });
+  // the inverting panel
+  const split = $('split'); let dragging = false;
+  const setPanel = x => { panelX = clamp(x, stage.getBoundingClientRect().left, window.innerWidth); if (!NARROW.matches) document.documentElement.style.setProperty('--a', panelX + 'px'); };
+  split.addEventListener('pointerdown', e => { dragging = true; split.setPointerCapture(e.pointerId); e.preventDefault(); });
+  split.addEventListener('pointermove', e => { if (dragging) setPanel(e.clientX); });
+  split.addEventListener('pointerup', () => { dragging = false; });
+  split.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { setPanel(panelX - 24); e.preventDefault(); } if (e.key === 'ArrowRight') { setPanel(panelX + 24); e.preventDefault(); } });
+  addEventListener('resize', () => setPanel(Math.min(panelX, window.innerWidth)));
+  const cr = $('code').getBoundingClientRect();
+  setPanel(innerWidth > 1100 ? cr.left - 14 : document.documentElement.clientWidth);
+}
+
+// ------------------------------------------------------------------ present mode: scripted scenes
+const E_SET = OEV[0], E_FL = OEV[M.floors.last], E_LIFT = OEV[M.lift.first] - 1;
+const SCENES = [
+  { name: 'the plate', dur: 8, e: [0, PEV[0] - 1], ease: 6.5, lab: 'plate',
+    cam: { el: 62, vh: 250, tz: () => 0 }, con: 2.6, fade: 1, ps: 2.6,
+    cap: `First the plate is solved. Before any piece exists, ep() finds ${fmt(M.ep_setup)} points on the ellipse: the first ${pct(M.setup_share)} of the run.` },
+  { name: 'the floors', dur: 15, e: [E_SET, E_FL], ease: 14.2, lab: 'piece',
+    cam: { el: 14, vh: 330, tz: 'follow' }, con: 1, fade: 1,
+    cap: `Then the floors climb: ${M.home_floors} home floors, ${M.svc_floors} service floors, ${fmt(M.floors.n)} pieces. ${pct(M.ep_share)} of the ${fmt(NE)} lines run inside ep().` },
+  { name: 'canopies', dur: 6, e: [E_FL, E_FL], lab: 'line', line: 306, hi: [L_FLARE, L_BRACKET],
+    cam: { el: 10, vh: (H - ZMIN) * 1.1, tz: () => (H + ZMIN) / 2 - 10 }, con: 0.5, fade: 1,
+    cap: `Every ${M.flare_floors[0]}th floor the balcony becomes a canopy on nine tapered brackets: ${M.flares} canopies, ${fmt(M.brackets)} brackets.` },
+  { name: 'lifts and spire', dur: 6, e: [E_LIFT, NE], ease: 5, lab: 'piece',
+    cam: { el: 16, vh: 420, tz: 'follow' }, con: 1, fade: 1,
+    cap: `Last come the two lifts, ${M.lift.n} pieces the full height, then a spire in 14 steps and a mast, up to EL ${fmt(M.top_el)} ft.` },
+  { name: 'every construction line', dur: 10, e: [NE, NE], lab: 'none',
+    cam: { el: 22, vh: (H - ZMIN) * 1.1, tz: () => (H + ZMIN) / 2 - 10 }, con: 3.4, fade: 0.09, ps: 2,
+    cap: `None of the grey went into the model: ${fmt(M.profiles)} profile curves, ${fmt(M.ep_calls)} ep() points and ${fmt(M.dist_calls)} dist() measurements.` },
+];
+let T_ALL = 0; for (const s of SCENES) { s.t0 = T_ALL; T_ALL += s.dur; }
+const pres = $('pres'), capEl = pres.querySelector('.cap'), runEl = pres.querySelector('.run'), pnum = pres.querySelector('.pnum'), cbox = pres.querySelector('.cbox');
+let clock = 0, curScene = -1, paused = false;
+const camCur = { az: AZ0, el: 60 * deg, tz: 0, vh: 250 };
+let followZ = 0;
+function sceneAt(t) { for (let i = SCENES.length - 1; i >= 0; i--) if (t >= SCENES[i].t0) return i; return 0; }
+function enterScene(i) {
+  const s = SCENES[i]; curScene = i;
+  cbox.style.opacity = 0;
+  setTimeout(() => { capEl.textContent = s.cap; cbox.style.opacity = 1; }, 450 / Math.sqrt(SPEED));
+  pnum.textContent = `${i + 1} / ${SCENES.length} · ${s.name}`;
+}
+function presentStep(dt, instant) {
+  if (!paused) clock = Math.min(clock + dt * SPEED, T_ALL - 1e-3);   // noah slides copy: plays once and holds on every construction line
+  const i = sceneAt(clock), s = SCENES[i], tau = clock - s.t0;
+  if (i !== curScene) enterScene(i);
+  const f = s.ease ? clamp(tau / s.ease, 0, 1) : 1;
+  const e = s.e[0] + (s.e[1] - s.e[0]) * f;
+  setNow(e);
+  // the "newest" window: about a third of a second of building, at the scene's pace
+  const rate = s.ease ? (s.e[1] - s.e[0]) / s.ease : 0;
+  U.uWin.value = (s.lab === 'none' || !s.ease) ? -1 : Math.max(1500, rate * 0.12);
+  labMode = s.lab; labLine = s.line || -1;
+  // highlight and fades, eased in over 1.2 s
+  const k = instant ? 1 : smooth(tau / 1.2);
+  const prev = SCENES[(i - 1 + SCENES.length) % SCENES.length];
+  if (s.hi) { objMat.uniforms.uHiL0.value = s.hi[0]; objMat.uniforms.uHiL1.value = s.hi[1]; objMat.uniforms.uHiMix.value = k; }
+  else objMat.uniforms.uHiMix.value = prev.hi ? 1 - k : 0;
+  objMat.uniforms.uFade.value = prev.fade + (s.fade - prev.fade) * k;
+  const con = prev.con + (s.con - prev.con) * k;
+  conMat.uniforms.uAlpha.value = clamp(0.13 * con, 0, 0.5); epMat.uniforms.uAlpha.value = clamp(0.3 * con, 0, 0.8);
+  epMat.uniforms.uPs.value = (prev.ps || 1.6) + ((s.ps || 1.6) - (prev.ps || 1.6)) * k;
+  // fade everything out over the last second of the loop, so it starts clean
+  const end = clock > T_ALL - 1 ? 1 - smooth(clock - (T_ALL - 1)) : 1;
+  objMat.uniforms.uFade.value *= end; conMat.uniforms.uAlpha.value *= end; epMat.uniforms.uAlpha.value *= end;
+  // the running line, under the caption
+  const r = runningLine(now);
+  runEl.innerHTML = s.lab === 'none' ? '' : `<span>running now · ${esc(FILES[r.f].name)} line ${r.l} · ${fmt(r.so)} runs so far</span>${esc(lineText(r.f, r.l).slice(0, 60))}`;
+  // camera: follow the newest piece's height, eased between scenes, slow turn over the loop
+  const n = countUpTo(now);
+  const zN = n ? (Z0[n - 1] + Z1[n - 1]) / 2 : 0;
+  followZ += (zN - followZ) * (instant ? 1 : 1 - Math.exp(-dt * SPEED / 0.5));
+  const tzOf = sc => sc.cam.tz === 'follow' ? followZ : sc.cam.tz();
+  const kc = instant ? 1 : smooth(tau / 3);
+  const tgt = { az: AZ0 + 2 * Math.PI * clock / T_ALL * 0.75, el: (prev.cam.el + (s.cam.el - prev.cam.el) * kc) * deg,
+                tz: tzOf(prev) + (tzOf(s) - tzOf(prev)) * kc, vh: prev.cam.vh + (s.cam.vh - prev.cam.vh) * kc };
+  const c = instant ? 1 : 1 - Math.exp(-dt * SPEED / 0.6);
+  let da = tgt.az - camCur.az; da = Math.atan2(Math.sin(da), Math.cos(da));
+  camCur.az += da * c; camCur.el += (tgt.el - camCur.el) * c; camCur.tz += (tgt.tz - camCur.tz) * c; camCur.vh += (tgt.vh - camCur.vh) * c;
+  frustum(camCur.vh);
+  // the tower sits right of centre on a wide screen, so the caption has the left
+  const wide = VW / VH >= 1.2, worldW = camCur.vh * VW / VH;
+  const ox = wide ? -0.09 * worldW : 0, oy = wide ? 0 : 0.12 * camCur.vh;
+  const az = camCur.az, el = camCur.el;
+  const rx = Math.cos(az), ry = Math.sin(az);
+  const ux = -Math.sin(el) * Math.sin(az), uy = Math.sin(el) * Math.cos(az), uz = Math.cos(el);
+  placeCam(az, el, rx * ox + ux * oy, ry * ox + uy * oy, camCur.tz + uz * oy);
+}
+if (PRESENT) {
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { paused = !paused; e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const i = sceneAt(clock), n = SCENES.length;
+      const j = e.key === 'ArrowRight' ? (i + 1) % n : (clock - SCENES[i].t0 > 1.5 ? i : (i - 1 + n) % n);
+      clock = SCENES[j].t0 + 0.001; e.preventDefault();
+    }
+    else if (e.key === 'f' || e.key === 'F') {
+      const pr = !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.();
+      if (pr && pr.catch) pr.catch(() => {});
+    }
+  });
+  let idleT = 0;
+  const wake = () => { document.documentElement.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.documentElement.classList.add('idle'), 2000); };
+  addEventListener('pointermove', wake); wake();
+  const m0 = /[?&]scene=(\d+)/.exec(location.search);
+  if (m0) { const j = clamp(parseInt(m0[1], 10) - 1, 0, SCENES.length - 1); clock = SCENES[j].t0 + (j === SCENES.length - 1 || !SCENES[j].ease ? 0.001 : SCENES[j].ease); }
+}
+
+// ------------------------------------------------------------------ render
+function pass(x0, x1, inv) {
+  if (x1 - x0 < 1) return;
+  renderer.setScissor(x0, 0, x1 - x0, VH);
+  renderer.setClearColor(inv ? 0x000000 : 0xffffff, 1);
+  renderer.clear();
+  U.uInv.value = inv;
+  U.groundMat.color.setScalar(inv);
+  renderer.render(scene, cam);
+}
+function draw() {
+  const split = PRESENT ? 0 : NARROW.matches ? VW : clamp(panelX - stage.getBoundingClientRect().left, 0, VW);
+  renderer.setViewport(0, 0, VW, VH);
+  renderer.setScissorTest(true);
+  pass(0, split, 0); pass(split, VW, 1);
+  renderer.setScissorTest(false);
+  if (labMode !== 'none') placeLabel(); else { clab.style.display = 'none'; leadPath.setAttribute('d', ''); }
+}
+let lastT = 0;
+function tick(t) {
+  requestAnimationFrame(tick);
+  const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
+  if (PRESENT) presentStep(dt);
+  else {
+    if (playing) {
+      setNow(now + dt / PLAY_S * NE);
+      U.uWin.value = Math.max(1500, NE / PLAY_S * 0.35);
+      if (now >= NE) { playing = false; press('b-play', false); $('b-play').textContent = 'play'; }
+      // follow: slide the orbit target to the newest piece's height (the user's own orbit and zoom are kept)
+      if (follow && performance.now() - userMoved > 1500) {
+        const n = countUpTo(now), z = n ? (Z0[n - 1] + Z1[n - 1]) / 2 : 0, dz = (z - controls.target.z) * (1 - Math.exp(-dt / 0.5));
+        controls.target.z += dz; cam.position.z += dz;
+      }
+    } else U.uWin.value = now < NE ? 2500 : -1;
+    controls.update();
+    if (pending) { const [sx, sy] = pending; pending = null; showPick(pick(sx, sy), sx, sy); }
+  }
+  draw();
+}
+new ResizeObserver(() => { resize(); if (PRESENT) presentStep(0, true); draw(); }).observe(stage);   // setSize clears the canvas: draw again at once
+resize();
+if (PRESENT) { presentStep(0, true); enterScene(sceneAt(clock)); capEl.textContent = SCENES[sceneAt(clock)].cap; cbox.style.opacity = 1; }
+else { resetView(); const at = /[?&]at=([\d.]+)/.exec(location.search); setNow(at ? clamp(+at[1], 0, 1) * NE : NE); U.uWin.value = now < NE ? 2500 : -1; }   // ?at=0.4 opens 40% of the way through the run
+draw();                                  // first frame at once (headless screenshots never get a second)
+if (!/[?&]freeze\b/.test(location.search)) requestAnimationFrame(tick);   // &freeze: first frame only, for static checks
+</script>
+</body>
+</html>

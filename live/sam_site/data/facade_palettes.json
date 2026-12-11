@@ -1,0 +1,246 @@
+{
+ "source": "SAMS EXPERIMENT grand_avenue/facade_side_colors.csv + imagery/facade_colors.csv: colours measured from Wikimedia Commons photos (licences per photo in _build/sams/photo_index.csv, photo_credits.csv)",
+ "buildings": {
+  "w23973401": {
+   "slug": "us_bank_tower",
+   "source_name": "U.S. Bank Tower (633 W 5th St)",
+   "note": "light granite piers and spandrels with grey-blue glass; setback circular crown in glass",
+   "mat": "granite",
+   "wall": "#e0e0d8",
+   "glass": "#2f3b43",
+   "sides": {
+    "N": "#fbf9df",
+    "NE": "#d9c6a8",
+    "SE": "#f0f6f3",
+    "S": "#e9eaea",
+    "SW": "#edeeeb",
+    "W": "#a3abae"
+   },
+   "photos": 16,
+   "match_m": 0.0
+  },
+  "w427532202": {
+   "slug": "wells_fargo_north",
+   "source_name": "Wells Fargo Center North Tower / Wells Fargo Tower (333 S Grand Ave)",
+   "note": "red Taivassalo (Finnish) granite with bronze-tinted reflective glass bands; faceted parallelogram plan",
+   "mat": "granite",
+   "wall": "#cc9c8e",
+   "glass": "#454043",
+   "sides": {
+    "SE": "#bc9479",
+    "W": "#dcb480",
+    "NW": "#dcb38e"
+   },
+   "photos": 8,
+   "match_m": 0.0
+  },
+  "w427532194": {
+   "slug": "wells_fargo_south",
+   "source_name": "Wells Fargo Center South Tower (355 S Grand Ave, ex-KPMG Tower)",
+   "note": "same red granite and bronze glass as the north tower",
+   "mat": "granite",
+   "wall": "#877c76",
+   "glass": "#3d3937",
+   "sides": {
+    "S": "#cda395",
+    "W": "#f5e0b1"
+   },
+   "photos": 6,
+   "match_m": 0.0
+  },
+  "w449567378": {
+   "slug": "bank_of_america_plaza",
+   "source_name": "Bank of America Plaza (333 S Hope St)",
+   "note": "beige granite verticals + dark bronze glass",
+   "mat": "granite",
+   "wall": "#d5cbb4",
+   "glass": "#33312f",
+   "sides": {},
+   "photos": 5,
+   "match_m": 0.0
+  },
+  "w27475230": {
+   "slug": "one_california_plaza",
+   "source_name": "One California Plaza (300 S Grand Ave)",
+   "note": "pink/red polished granite base, blue-grey reflective glass and aluminium curtain wall",
+   "mat": "granite",
+   "wall": "#565f66",
+   "glass": "#475e7a",
+   "sides": {
+    "SE": "#dfe1dd"
+   },
+   "photos": 8,
+   "match_m": 0.0
+  },
+  "w48847807": {
+   "slug": "two_california_plaza",
+   "source_name": "Two California Plaza (350 S Grand Ave)",
+   "note": "blue-grey reflective glass and aluminium curtain wall, rounded corners, stepped top",
+   "mat": "glass",
+   "wall": "#666867",
+   "glass": "#31373d",
+   "sides": {
+    "NW": "#888c96"
+   },
+   "photos": 9,
+   "match_m": 0.0
+  },
+  "w427532195": {
+   "slug": "omni_hotel",
+   "source_name": "Omni Los Angeles Hotel at California Plaza (251 S Olive St)",
+   "note": "buff / pink precast and glass (hotel slab at Olive St)",
+   "mat": "precast",
+   "wall": "#cecdc8",
+   "glass": "#a8b6bc",
+   "sides": {
+    "SE": "#f5f5f4"
+   },
+   "photos": 4,
+   "match_m": 0.0
+  },
+  "w206463626": {
+   "slug": "moca_grand",
+   "source_name": "MOCA Grand Avenue (250 S Grand Ave)",
+   "note": "red Indian sandstone blocks, green-painted metal / copper barrel vault, glass pyramid skylights; sunken courtyard",
+   "mat": "sandstone",
+   "wall": "#937067",
+   "glass": "#3e3631",
+   "sides": {},
+   "photos": 7,
+   "match_m": 9.3
+  },
+  "w427532197": {
+   "slug": "the_broad",
+   "source_name": "The Broad (221 S Grand Ave)",
+   "note": "white GFRC 'veil' (~2,500 panels) lifted at the Grand Ave corners; glass lobby at the base; grey concrete 'vault' visible only through the oculus/lobby",
+   "mat": "gfrc",
+   "wall": "#e1e1df",
+   "glass": "#48484a",
+   "sides": {
+    "SE": "#ebebec",
+    "S": "#e0e0df",
+    "NW": "#c0c8c6"
+   },
+   "photos": 18,
+   "match_m": 0.0
+  },
+  "w1106947212": {
+   "slug": "the_grand_la",
+   "source_name": "The Grand LA / Conrad Los Angeles (100 S Grand Ave)",
+   "note": "Gehry towers: white/cream and warm metal panel cladding with glass; terraced podium",
+   "mat": null,
+   "wall": "#e5e2e4",
+   "glass": "#8a9eaf",
+   "sides": {
+    "NW": "#e5e2e4"
+   },
+   "photos": 12,
+   "match_m": 0.0
+  },
+  "w427532190": {
+   "slug": "400_s_hope",
+   "source_name": "400 South Hope Street",
+   "note": "bronze-brown glass + brown granite bands",
+   "mat": "granite",
+   "wall": "#83756b",
+   "glass": "#3d3538",
+   "sides": {},
+   "photos": 1,
+   "match_m": 0.0
+  },
+  "w427532192": {
+   "slug": "gas_company_tower",
+   "source_name": "Gas Company Tower / Deloitte (555 W 5th St)",
+   "note": "blue-grey glass curtain wall + grey granite",
+   "mat": "glass",
+   "wall": null,
+   "glass": "#555c6c",
+   "sides": {},
+   "photos": 4,
+   "match_m": 0.0
+  },
+  "w285886057": {
+   "slug": "fourfortyfour_south_flower",
+   "source_name": "FourFortyFour South Flower / ex-Citigroup Center (444 S Flower St)",
+   "note": "blue-grey glass + white/silver aluminium bands (striped)",
+   "mat": null,
+   "wall": null,
+   "glass": "#243440",
+   "sides": {},
+   "photos": 4,
+   "match_m": 0.0
+  },
+  "w495115490": {
+   "slug": "att_switching_center",
+   "source_name": "AT&T Madison Complex / ex-PacBell tower (420 S Grand Ave)",
+   "note": "white/cream tile and concrete, near-windowless switching floors; antenna mast",
+   "mat": "precast",
+   "wall": "#dad8ba",
+   "glass": "#373834",
+   "sides": {
+    "NE": "#a3a5a4",
+    "SE": "#f5f5eb",
+    "W": "#d8ba8f"
+   },
+   "photos": 5,
+   "match_m": 0.0
+  },
+  "w427532191": {
+   "slug": "cal_edison",
+   "source_name": "The CalEdison / One Bunker Hill (601 W 5th St)",
+   "note": "pale warm grey/pink Art Deco stone + granite base",
+   "mat": "stone",
+   "wall": "#908685",
+   "glass": "#3b383a",
+   "sides": {},
+   "photos": 4,
+   "match_m": 0.0
+  },
+  "w1497502910": {
+   "slug": "metro_417",
+   "source_name": "Metro 417 / Subway Terminal Building (417 S Hill St)",
+   "note": "cream/buff terracotta-brick + grey granite base",
+   "mat": "terracotta",
+   "wall": "#e6e1dc",
+   "glass": "#3e3e45",
+   "sides": {},
+   "photos": 4,
+   "match_m": 0.0
+  },
+  "w27475188": {
+   "slug": "grand_promenade_255",
+   "source_name": "255 Grand / Grand Promenade Tower (255 S Grand Ave)",
+   "note": "buff/grey concrete + dark balconies",
+   "mat": "precast",
+   "wall": "#a59e9a",
+   "glass": "#3f3d40",
+   "sides": {},
+   "photos": 1,
+   "match_m": 0.0
+  },
+  "w319508591": {
+   "slug": "colburn_school",
+   "source_name": "Colburn School (200 S Grand Ave)",
+   "note": "Grand Building (1998): horizontally banded tan/ochre panels, glass bays, grey standing-seam metal roofs (the grey clusters) - 2007 orange-red tower behind on Olive is not in these crops",
+   "mat": null,
+   "wall": "#b09673",
+   "glass": "#34312f",
+   "sides": {
+    "NW": "#acadab"
+   },
+   "photos": 5,
+   "match_m": 6.2
+  },
+  "w428021732": {
+   "slug": "la_central_library",
+   "source_name": "LA Central Library (630 W 5th St) -- OUTSIDE (south of 5th St)",
+   "note": "buff concrete/stucco + tiled pyramid",
+   "mat": "precast",
+   "wall": "#a39e88",
+   "glass": "#3a3c39",
+   "sides": {},
+   "photos": 3,
+   "match_m": 0.0
+  }
+ }
+}

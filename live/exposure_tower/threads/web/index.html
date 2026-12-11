@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<script>window.SPEED = Math.max(.25, Math.min(8, parseFloat((/[?&]speed=([\d.]+)/.exec(location.search) || [, "1"])[1]) || 1)); /* ?present&speed=3 plays the loop three times as fast */</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate 11 · Threads</title>
+<style>
+/* Plain text on white, black ink, 2in left margin. A black panel dragged in from the right inverts ground and ink. */
+:root{
+  --bg:#fff; --fg:#000;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --margin:2in; --notes:11em;
+}
+html{--a:100vw;background:linear-gradient(to right,var(--bg) var(--a),var(--fg) var(--a)) fixed;color:var(--fg)}
+body{margin:0;position:relative;font-family:var(--sans);font-size:9pt;line-height:1.3;padding:48px var(--notes) 96px var(--margin);background:transparent;overflow-x:hidden}
+.ink{color:transparent;background:linear-gradient(to right,var(--fg) var(--a),var(--bg) var(--a)) fixed;-webkit-background-clip:text;background-clip:text}
+main{max-width:80ch;margin-left:-0.5in;padding-left:0.5in}
+p{margin:0 0 .9em}
+p.sec{margin-top:2.4em;text-indent:-0.5in;margin-left:-0.5in;padding-left:0.5in}   /* the box takes in the outdent, so the panel-painted text is not clipped */
+.kicker + p.sec{margin-top:0}
+.lead{font-weight:900;-webkit-text-stroke:.25px currentColor}
+.kicker{font-size:7.5pt;margin:0 0 1.4em}
+code,.mono{font-family:var(--mono);font-size:8pt}
+.note{position:absolute;right:20px;width:calc(var(--notes) - 32px);font-size:8pt;line-height:1.25;text-align:right;text-indent:0;font-weight:400}
+#piece{position:relative;margin:3.2em 0 0}
+#ctl{position:absolute;top:0;right:calc(100% + 12px);width:calc(var(--margin) - 44px);text-align:right;font-size:8pt;line-height:1.3}
+#ctl .grp{margin:0 0 .9em}
+#ctl .h{font-size:7.5pt;margin:0 0 .15em}
+#ctl button{display:block;margin:0 0 0 auto;font:inherit;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;white-space:nowrap}
+#ctl button[aria-pressed="true"]{font-weight:900}
+#ctl button:focus-visible{outline:1px solid var(--fg);outline-offset:2px}
+#ctl a{color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em;white-space:nowrap}
+#readout{font-size:8pt;line-height:1.3;min-height:3.9em;margin:0 0 .9em;max-width:120ch}
+#readout b{font-weight:900}
+#stage{position:relative}
+#cv{display:block;width:100%;touch-action:manipulation;cursor:crosshair}
+#tip{position:fixed;z-index:5;pointer-events:none;display:none;font-size:8pt;line-height:1.3;background:#000;color:#fff;padding:6px 8px;max-width:64ch}
+#tip.inv{background:#fff;color:#000}
+#tip b{font-weight:900}
+#tip .r{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tip .q{display:block;font-family:var(--mono);font-size:7.5pt;opacity:.85;margin:.1em 0 .35em 1.2em;white-space:normal}
+#split{position:fixed;top:0;bottom:0;left:var(--a);width:14px;margin-left:-7px;cursor:ew-resize;touch-action:none;z-index:4}
+#split:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #888}
+table.d{border-collapse:collapse;font-size:8pt;margin:.2em 0 1em}
+table.d td{padding:.1em 1.2em .1em 0;vertical-align:top}
+.strike{text-decoration:line-through}
+@media (max-width:900px){
+  :root{--margin:calc(0.5in + 16px);--notes:20px}
+  html{--a:100vw !important}
+  #split{display:none}
+  .note{position:static;display:block;width:auto;text-align:left;margin:.4em 0 0}
+  #ctl{position:static;width:auto;text-align:left;margin:0 0 1em;display:flex;flex-wrap:wrap;gap:.2em 1.4em}
+  #ctl .grp{margin:0}
+  #ctl button{display:inline;margin:0 .8em 0 0}
+}
+/* ?present: a self-running screen. Only the piece, one caption block and a tiny plate label. */
+#present{display:none}
+html.present,html.present body{height:100%;overflow:hidden;background:#000}
+html.present body{padding:0}
+html.present body > :not(#present):not(#tip):not(script){display:none !important}
+html.present #tip{font-size:max(12px,.95vw);max-width:42vw;padding:.6em .8em;border:1px solid rgba(255,255,255,.55)}
+html.present #tip .q{font-size:max(11px,.85vw)}
+html.present #tip.open{pointer-events:auto;max-height:84vh;overflow:auto}
+html.present #tip.open .r{white-space:normal}
+html.present #present{display:grid;grid-template-rows:minmax(0,1fr) auto;width:100vw;height:100vh;box-sizing:border-box;padding:2vh 2.2vw 2.6vh;color:#fff}
+#p-stage{position:relative;min-height:0}
+#p-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#p-band{padding-top:1.4vh;display:flex;flex-direction:column;gap:.9vh;min-height:21vh;overflow:hidden}
+#p-label{font-size:max(11px,1.1vw);line-height:1.2}
+#p-label b{font-weight:900}
+#p-who{float:right;font-family:var(--mono);font-size:max(11px,1vw);letter-spacing:.02em}
+#p-who i{font-style:normal;margin-left:1.6em}
+#p-who i::before{content:"";display:inline-block;width:1.6em;height:2px;margin:0 .5em .3em 0;vertical-align:middle;background:currentColor}
+#p-cap,#p-q{transition:opacity .9s ease}
+#p-cap{font-size:max(18px,2.2vw);line-height:1.2;max-width:92vw;margin:0}
+#p-q{font-family:var(--mono);font-size:max(12px,1.15vw);line-height:1.3;max-width:92vw;max-height:4em;overflow:hidden}
+#p-q .w{font-family:var(--sans);font-size:max(11px,1.1vw);margin-right:1em}
+html.present.nocursor,html.present.nocursor *{cursor:none !important}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker ink">Plate 11 · Angels Knoll · research, brief and building, read against each other</p>
+  <p class="sec ink"><span class="note ink" id="n-counts">loading…</span><span class="lead">Threads.</span> Every text file the team wrote or kept was read for the things that travel: figures with a unit (975 sf, $45.7M, 25%, 840 ft, L25), names (Metro, Pershing Square, ground lease, Angels Flight) and runs of seven or more words copied from one file to another. Each match is a line. It starts where the claim was first seen and ends where it turns up later in another band: in the research, in the brief, or in the scripts and plan files that build the tower. Nothing here is drawn by hand. The position of every dot is a file's date; the position of every landing in the brief is the sentence that holds the claim.</p>
+</main>
+
+<div id="piece">
+  <div id="ctl">
+    <div class="grp"><div class="h ink">brief</div>
+      <button id="b-both" type="button" aria-pressed="true">both</button>
+      <button id="b-old" type="button" aria-pressed="false">older brief</button>
+      <button id="b-new" type="button" aria-pressed="false">Henry's new brief</button></div>
+    <div class="grp"><div class="h ink">threads from</div>
+      <button id="f-all" type="button" aria-pressed="true">everywhere</button>
+      <button id="f-R" type="button" aria-pressed="false">research</button>
+      <button id="f-D" type="button" aria-pressed="false">building</button></div>
+    <div class="grp"><a id="b-present" href="?present" title="A self-running version for a projector or TV">present</a></div>
+  </div>
+  <div id="readout" class="ink" aria-live="off">Hover a thread (tap on a phone) to read the claim and every place it was seen.</div>
+  <div id="stage"><canvas id="cv" aria-label="Three bands, research, brief and building, with time left to right. Coloured lines join each claim's first sighting to its later sightings."></canvas></div>
+</div>
+
+<main>
+  <p class="sec ink" style="margin-top:3.2em"><span class="note ink">Colour is the date of the first sighting, steel in September to brick in December. Dashed: a figure with no unit in a code comment, or a figure the brief says it measured off the v26 model.</span><span class="lead">How to read it.</span> Top band: research, one dot per file, in lanes by folder. Middle band: the thirteen brief documents, each a column of its own sentences, one hairline per sentence, as long as the sentence. Bottom band: the building, one dot per script or plan file, in lanes by author. Steel lines falling from the top left are research figures that the brief and the scripts pick up later. Brick lines rising from the bottom right are figures that first appear in a script and then enter Henry's December notes.</p>
+  <p class="sec ink"><span class="lead">Older brief, newer brief.</span> <span id="diff-text">…</span></p>
+  <div id="diff-table" class="ink"></div>
+  <p class="sec ink"><span class="note ink">A shared figure is a match, not proof of use. 840 ft can mean two different things in two files. Where the brief names its source (a file, [MEASURED], [TEAM], v26) the hover says so.</span><span class="lead">Limits.</span> Dates are file save times, so a research note edited in December sits in December. Copies with the same bytes are folded into the earliest. Spreadsheets, PDFs and Rhino models are not read: many money figures come from the team's budget workbook and many building figures were measured off v26, so they appear with no earlier match. Unitless numbers in code are matched only in comments and only for distinctive figures, and are dashed. Generic values such as 10 ft or 25% thread everywhere and are drawn faint.</p>
+  <p class="sec ink"><span class="lead">Made by.</span> <code>threads/extract.py</code> reads 3,253 files (research: <code>01_Research</code> and Henry's MTA route papers; brief: the 8 Oct, 2 Nov and 7 Dec versions, Henry's 8–9 Dec notes, his 9 Dec editable brief and white paper; building: Noah's <code>sam_v14</code> scripts and plan JSONs, Henry's tower generators, Sam's schematic-design scripts, Nicole's tools), extracts the claims and writes every match to <code>claims.json</code>. <code>threads/render.py</code> lays out the bands, draws <code>threads.png</code> and writes this page's <code>data.json</code>. The present link opens a version that plays by itself.</p>
+</main>
+
+<div id="present" aria-live="polite">
+  <div id="p-stage"><canvas id="p-cv" aria-label="Threads between research, brief and building, playing by itself."></canvas></div>
+  <div id="p-band">
+    <div id="p-label"><b>Plate 11 · Threads</b> · <span id="p-scene"></span><span id="p-who"></span></div>
+    <p id="p-cap"></p>
+    <div id="p-q"></div>
+  </div>
+</div>
+
+<div id="split" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Drag to slide the inverted panel across the piece"></div>
+<div id="tip"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+"use strict";
+const PRESENT = new URLSearchParams(location.search).has("present");
+if (PRESENT) document.documentElement.classList.add("present");
+const $ = id => document.getElementById(id);
+const mqMobile = window.matchMedia("(max-width:900px)");
+let DATA = null, CL = [], EDGES = [], DOCS = {}, OLD = new Set(), NEW = new Set();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const fmtD = s => { const d = new Date(s.replace(" ", "T")); return d.getDate() + " " + d.toLocaleString("en-GB", {month: "short"}); };
+
+// ------------------------------------------------------------------ geometry
+function bez(ax, ay, bx, by, t) {
+  let c0x, c0y, c1x, c1y;
+  if (Math.abs(by - ay) < 0.02) { const h = 0.03 + 0.15 * Math.abs(bx - ax); c0x = ax; c0y = ay - h; c1x = bx; c1y = by - h; }
+  else { const dy = (by - ay) * 0.55; c0x = ax; c0y = ay + dy; c1x = bx; c1y = by - dy; }
+  const u = 1 - t;
+  return [u*u*u*ax + 3*u*u*t*c0x + 3*u*t*t*c1x + t*t*t*bx, u*u*u*ay + 3*u*u*t*c0y + 3*u*t*t*c1y + t*t*t*by];
+}
+function edgePath(g, e, W, H, upto) {
+  const n = 22, m = Math.max(1, Math.round(n * upto));
+  g.moveTo(e.ax * W, e.ay * H);
+  for (let i = 1; i <= m; i++) { const p = bez(e.ax, e.ay, e.bx, e.by, i / n); g.lineTo(p[0] * W, p[1] * H); }
+}
+// noah slides copy (2026-12-10): threads coloured by WHO in the group made the file each one starts in (data: files[f][2])
+const WHO = {Sam: "#6fa8dc", Henry: "#e8a64e", Noah: "#ef6f5e", Nicole: "#93cf7c"}, WHO_ELSE = "#8a8a8a";
+function whoOf(fid) { const a = (DATA.files[fid] || [])[2] || ""; for (const k in WHO) if (a.startsWith(k)) return k; return ""; }
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+
+// ------------------------------------------------------------------ data
+function prep(d) {
+  DATA = d;
+  d.docs.forEach(x => { DOCS[x.f] = x; if (x.role === "old") OLD.add(x.f); if (x.role === "new" || x.role === "note") NEW.add(x.f); });
+  CL = d.claims;
+  CL.forEach((c, ci) => {
+    c.ci = ci;
+    c.e.forEach(([a, b]) => {
+      const A = c.s[a], B = c.s[b];
+      const ca = DOCS[A[0]] ? "B" : corp(A[0]), cb = DOCS[B[0]] ? "B" : corp(B[0]);
+      EDGES.push({c, a, b, ax: A[1], ay: A[2], bx: B[1], by: B[2], k: ca + cb, src: ca, dst: cb, who: whoOf(A[0]),
+                  dash: !!(A[3] || B[3]), dstDoc: DOCS[B[0]] ? B[0] : -1, w: 0.4 + 0.07 * Math.min(c.sc, 14),
+                  al: clamp(0.05 + 0.05 * c.sc, 0.08, 0.85)});
+    });
+    if (c.st) {  // a figure the brief says it measured off v26, with no script match: a stub up from the building band
+      const s = c.s.find(s => DOCS[s[0]]);
+      if (s) EDGES.push({c, a: -1, b: c.s.indexOf(s), ax: s[1], ay: d.bands.building[0], bx: s[1], by: s[2], k: "DB", src: "D", dst: "B",
+                          dash: true, stub: true, dstDoc: s[0], w: 0.9, al: 0.7});
+    }
+  });
+  EDGES.sort((x, y) => x.c.sc - y.c.sc);
+}
+function corp(fid) { const f = DATA.files[fid]; return f ? f[1] : "?"; }   // "R" research, "B" brief, "D" building
+
+// ------------------------------------------------------------------ drawing
+function drawBase(g, W, H, opt) {
+  // opt: {dimAll, big}
+  const d = DATA, big = !!opt.big, dark = !!opt.dark, INK = dark ? "255,255,255" : "0,0,0";
+  g.fillStyle = dark ? "#000" : "#fff"; g.fillRect(0, 0, W, H);
+  // dots
+  for (const [x, y, u, c] of d.dots) {
+    g.fillStyle = u ? `rgba(${INK},.85)` : `rgba(${INK},.16)`;
+    const r = (u ? 1.25 : 0.8) * (big ? 1.4 : 1);
+    g.fillRect(x * W - r / 2, y * H - r / 2, r, r);
+  }
+  // brief columns: one hairline per sentence
+  const [y0, y1] = d.bands.brief, cw = d.colw * W;
+  g.strokeStyle = `rgba(${INK},.6)`; g.lineWidth = big ? 0.8 : 0.5;
+  g.beginPath();
+  for (const doc of d.docs) {
+    const x0 = doc.x * W - cw / 2;
+    for (const [p, n] of doc.sil) {
+      const y = (y0 + (y1 - y0) * (0.02 + 0.96 * p)) * H;
+      g.moveTo(x0, Math.round(y) + .5); g.lineTo(x0 + cw * Math.min(1, 0.08 + n / 260), Math.round(y) + .5);
+    }
+  }
+  g.stroke();
+  // labels
+  const fs = big ? Math.max(11, W * 0.0085) : Math.max(9, Math.min(11, W * 0.0085));
+  g.fillStyle = `rgb(${INK})`; g.textBaseline = "top";
+  g.font = `900 ${fs * 1.15}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+  g.textBaseline = "bottom";
+  for (const [k, [a]] of Object.entries(d.bands)) g.fillText(k, 0, (a - 0.008) * H);
+  if (W > 700 && !big) {
+    g.font = `400 ${fs * 0.82}px "Helvetica Neue",Helvetica,Arial,sans-serif`; g.textAlign = "right"; g.textBaseline = "middle";
+    for (const l of d.lanes) if ((l.y1 - l.y0) * H >= fs * 0.95) g.fillText(l.name.replace(" (with Claude)", ""), 0.079 * W, (l.y0 + l.y1) / 2 * H);
+    g.textAlign = "left";
+  }
+  if (W > 700) {
+    // brief document labels, written down each column's foot
+    g.save(); g.font = `400 ${fs * 0.78}px "Helvetica Neue",Helvetica,Arial,sans-serif`; g.textBaseline = "middle";
+    for (const doc of d.docs) { g.save(); g.translate(doc.x * W - cw / 2 + fs * 0.35, (y1 + 0.008) * H); g.rotate(Math.PI / 2); g.fillText(doc.label.split(" · ")[0], 0, 0); g.restore(); }
+    g.restore();
+  }
+  // date ticks
+  g.font = `400 ${fs * 0.82}px "Helvetica Neue",Helvetica,Arial,sans-serif`; g.textAlign = "center"; g.textBaseline = "top";
+  g.strokeStyle = `rgb(${INK})`; g.lineWidth = 1; g.beginPath();
+  for (const [x, lab] of d.ticks) { g.moveTo(x * W, 0.958 * H); g.lineTo(x * W, 0.966 * H); }
+  g.stroke();
+  // a date is written only where it clears the last one written
+  let lastR = -1e9; const gapT = fs * 0.6;
+  for (const [x, lab] of d.ticks) { const w = g.measureText(lab).width, l = x * W - w / 2; if (l < lastR + gapT) continue; g.fillText(lab, x * W, 0.972 * H); lastR = l + w; }
+  g.textAlign = "left";
+}
+function drawEdges(g, W, H, list, opts) {
+  const {alphaMul = 1, widthMul = 1, upto = 1, ink = null, who = false, white = false} = opts || {};
+  for (const e of list) {
+    g.beginPath(); edgePath(g, e, W, H, upto);
+    g.strokeStyle = ink || (white ? `rgba(255,255,255,${Math.min(1, e.al * alphaMul)})` : rgba(who ? (WHO[e.who] || WHO_ELSE) : e.c.col, Math.min(1, e.al * alphaMul)));
+    g.lineWidth = e.w * widthMul;
+    g.setLineDash(e.dash ? [3, 3] : []);
+    g.stroke();
+  }
+  g.setLineDash([]);
+}
+function ringSightings(g, W, H, c, big, ink) {
+  g.strokeStyle = ink || "#000"; g.lineWidth = big ? 2 : 1.2;
+  for (const s of c.s) { g.beginPath(); g.arc(s[1] * W, s[2] * H, big ? 6 : 3.5, 0, 7); g.stroke(); }
+}
+
+// ------------------------------------------------------------------ normal mode
+let cv, ctx, W = 0, H = 0, dpr = 1, base = null, baseDark = null, panelX = null, hover = null, grid = null;
+let fBrief = "both", fFrom = "all";
+function visible(e) {
+  if (fFrom === "R" && e.src !== "R") return false;
+  if (fFrom === "D" && e.src !== "D") return false;
+  if (fBrief === "old" && !OLD.has(e.dstDoc)) return false;
+  if (fBrief === "new" && !NEW.has(e.dstDoc)) return false;
+  return true;
+}
+function sizeNormal() {
+  const rect = $("stage").getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(200, rect.width); H = Math.round(W * (mqMobile.matches ? 0.95 : 0.5625));
+  cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  base = document.createElement("canvas"); base.width = cv.width; base.height = cv.height;
+  const g = base.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawBase(g, W, H, {});
+  baseDark = document.createElement("canvas"); baseDark.width = cv.width; baseDark.height = cv.height;
+  const gd = baseDark.getContext("2d"); gd.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawBase(gd, W, H, {dark: true});
+  buildGrid(); drawNormal();
+}
+function buildGrid() {
+  grid = new Map(); const S = 14;
+  EDGES.forEach((e, i) => {
+    if (!visible(e)) return;
+    for (let k = 0; k <= 16; k++) {
+      const p = bez(e.ax, e.ay, e.bx, e.by, k / 16), x = p[0] * W, y = p[1] * H;
+      const key = Math.floor(x / S) + "," + Math.floor(y / S);
+      let a = grid.get(key); if (!a) grid.set(key, a = []); a.push([i, x, y]);
+    }
+  });
+}
+function pick(mx, my) {
+  const S = 14, cx = Math.floor(mx / S), cy = Math.floor(my / S); let best = null, bd = 12 * 12;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const a = grid.get((cx + i) + "," + (cy + j)); if (!a) continue;
+    for (const [ei, x, y] of a) { const dd = (x - mx) ** 2 + (y - my) ** 2; if (dd < bd || (dd === bd && best !== null && EDGES[ei].c.sc > EDGES[best].c.sc)) { bd = dd; best = ei; } }
+  }
+  return best === null ? null : EDGES[best].c;
+}
+function drawNormal() {
+  // under the panel the ground and ink swap; the threads keep their colours, so the time ramp still reads
+  const rect = cv.getBoundingClientRect();
+  const px = mqMobile.matches ? W : clamp(panelX - rect.left, 0, W);
+  const vis = EDGES.filter(visible), hl = hover ? EDGES.filter(e => e.c === hover) : [];
+  for (const side of [0, 1]) {
+    if (side === 1 && px >= W) break;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath(); side ? ctx.rect(px * dpr, 0, (W - px) * dpr, H * dpr) : ctx.rect(0, 0, px * dpr, H * dpr); ctx.clip();
+    ctx.drawImage(side ? baseDark : base, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawEdges(ctx, W, H, vis, {alphaMul: (hover ? 0.35 : 1) * (side ? 1.25 : 1)});
+    if (hover) { drawEdges(ctx, W, H, hl, {alphaMul: 3, widthMul: 2.4}); ringSightings(ctx, W, H, hover, false, side ? "#fff" : "#000"); }
+    ctx.restore();
+  }
+}
+function claimText(c, rows) {
+  const first = c.s[c.o], f0 = DATA.files[first[0]];
+  const ordWords = c.ord.split(">").map(x => ({R: "research", B: "brief", D: "building"}[x])).join(" → ");
+  const nf = c.s.length;
+  let h = `<b>${esc(c.l.length > 120 ? c.l.slice(0, 118) + "…" : c.l)}</b> · ${c.t} · ${ordWords} · ${nf} file${nf > 1 ? "s" : ""}<br>first seen ${fmtD(f0[3])} in ${esc(f0[0].split("/").pop())} (${esc(f0[2])})`;
+  if (!rows) return h;
+  const S = c.s.slice().sort((a, b) => (DATA.files[a[0]][3] < DATA.files[b[0]][3] ? -1 : 1));
+  let out = "", n = 0;
+  for (const s of S) {
+    if (n >= rows) { out += `<span class="r">+ ${S.length - n} more</span>`; break; }
+    const f = DATA.files[s[0]], doc = DOCS[s[0]];
+    const tag = {R: "research", B: "brief", D: "building"}[f[1]];
+    out += `<span class="r">${tag} · ${fmtD(f[3])} · ${esc(f[2].replace(" (with Claude)", ""))} · ${esc(doc ? doc.label.split(" · ")[0] : f[0].split("/").pop())}${s[3] ? " · unitless, in a comment" : ""}</span>`;
+    const q = doc ? (doc.sents[s[4]] || "") : (s[5] || "");
+    if (q) out += `<span class="q">${esc(q.slice(0, rows > 50 ? 600 : 220))}</span>`;
+    n++;
+  }
+  return h + "<br>" + out;
+}
+function showTip(e) {
+  const tip = $("tip");
+  if (!hover) { tip.style.display = "none"; $("readout").innerHTML = "Hover a thread (tap on a phone) to read the claim and every place it was seen."; return; }
+  $("readout").innerHTML = claimText(hover, 0);
+  tip.innerHTML = claimText(hover, mqMobile.matches ? 6 : 12);
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = Math.max(8, e.clientX - r.width - 14);
+  if (y + r.height > innerHeight - 8) y = Math.max(8, innerHeight - r.height - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+  tip.classList.toggle("inv", e.clientX >= panelX);
+}
+function setPanel(x) {
+  const rect = $("stage").getBoundingClientRect();
+  panelX = clamp(x, rect.left, window.innerWidth);
+  if (!mqMobile.matches) document.documentElement.style.setProperty("--a", panelX + "px");
+  if (base) drawNormal();
+}
+function press(ids, on) { ids.forEach(id => $(id).setAttribute("aria-pressed", id === on ? "true" : "false")); }
+function initNormal() {
+  cv = $("cv"); ctx = cv.getContext("2d");
+  const c = DATA.meta.counts;
+  $("n-counts").innerHTML = `${c.files.research.toLocaleString()} research files<br>${c.files.brief} brief documents<br>${c.files.building.toLocaleString()} building files<br>${CL.length} claims cross bands<br>${EDGES.length.toLocaleString()} threads`;
+  // the old vs new brief, from the data
+  const df = DATA.diff, sd = df.sentence_diff, ao = df.added_origin;
+  const moved = df.changed.map(x => `${esc(x.old_disp)} → ${esc(x.new_disp)}`).join(", ");
+  $("diff-text").innerHTML = `Henry's editable brief of 9 December against the print brief of 7 December: ${sd.kept} of the old ${sd.old_sentences} sentences survive word for word, ${sd.added} are new. Matched sentence by sentence, the scheme itself moved: ${moved}. The new sentence ends "(measured, v26)": the figures were read off Sam's model. Of the ${df.n_added} figures the new brief adds, ${ao["research"] || 0} were already in the research, ${(ao["research and building (research first)"] || 0)} in both research and building, ${ao["building"] || 0} only in the building, ${ao["Henry's December notes only"] || 0} first in Henry's 8–9 December notes and ${ao["no earlier match"] || 0} nowhere earlier (most of those are budget figures from the workbook, which is not read here).`;
+  let t = `<table class="d">`;
+  for (const x of df.changed) t += `<tr><td class="strike">${esc(x.old_disp)}</td><td><b>${esc(x.new_disp)}</b></td><td>new figure first matched in: ${esc(x.new_origin)}</td></tr>`;
+  t += `</table>`;
+  $("diff-table").innerHTML = t;
+  $("b-both").onclick = () => { fBrief = "both"; press(["b-both", "b-old", "b-new"], "b-both"); buildGrid(); drawNormal(); };
+  $("b-old").onclick = () => { fBrief = "old"; press(["b-both", "b-old", "b-new"], "b-old"); buildGrid(); drawNormal(); };
+  $("b-new").onclick = () => { fBrief = "new"; press(["b-both", "b-old", "b-new"], "b-new"); buildGrid(); drawNormal(); };
+  $("f-all").onclick = () => { fFrom = "all"; press(["f-all", "f-R", "f-D"], "f-all"); buildGrid(); drawNormal(); };
+  $("f-R").onclick = () => { fFrom = "R"; press(["f-all", "f-R", "f-D"], "f-R"); buildGrid(); drawNormal(); };
+  $("f-D").onclick = () => { fFrom = "D"; press(["f-all", "f-R", "f-D"], "f-D"); buildGrid(); drawNormal(); };
+  const at = e => { const r = cv.getBoundingClientRect(); return pick(e.clientX - r.left, e.clientY - r.top); };
+  let raf = 0;
+  cv.addEventListener("pointermove", e => { const h = at(e); if (h !== hover) { hover = h; if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawNormal(); }); } showTip(e); });
+  cv.addEventListener("pointerleave", () => { hover = null; drawNormal(); showTip({}); });
+  cv.addEventListener("pointerdown", e => { hover = at(e); drawNormal(); showTip(e); });
+  const split = $("split"); let dragging = false;
+  split.addEventListener("pointerdown", e => { dragging = true; split.setPointerCapture(e.pointerId); e.preventDefault(); });
+  split.addEventListener("pointermove", e => { if (dragging) setPanel(e.clientX); });
+  split.addEventListener("pointerup", () => { dragging = false; });
+  split.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { setPanel(panelX - 24); e.preventDefault(); }
+    if (e.key === "ArrowRight") { setPanel(panelX + 24); e.preventDefault(); }
+  });
+  let rt = 0;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { sizeNormal(); setPanel(panelX); }, 120); });
+  sizeNormal();
+  { const r = $("stage").getBoundingClientRect(); panelX = mqMobile.matches ? window.innerWidth : r.left + r.width * 0.86; } setPanel(panelX);
+}
+
+// ------------------------------------------------------------------ present mode
+const SCENE_S = 15 / SPEED, REVEAL_S = 5 / Math.sqrt(SPEED), FADE_MS = 900 / Math.sqrt(SPEED);
+let P = null;
+function sceneEdges(sc) {
+  const df = DATA.diff;
+  switch (sc.filt) {
+    case "R": return EDGES.filter(e => e.src === "R");
+    case "RB": return EDGES.filter(e => e.src === "R" && e.dst === "B");
+    case "xD": return EDGES.filter(e => e.dst === "D" && e.src !== "D");
+    case "DB": return EDGES.filter(e => e.src === "D" && e.dst === "B");
+    case "ON": {
+      const added = new Set(df.added.map(x => x.k)), changedNew = new Set(df.changed.map(x => x.new));
+      return EDGES.filter(e => e.dstDoc === df.new_main && (changedNew.has(e.c.k) || (added.has(e.c.k) && !e.c.io)));
+    }
+    default: return EDGES;
+  }
+}
+function oldEdges(sc) {
+  if (sc.filt !== "ON") return [];
+  const df = DATA.diff, gone = new Set(df.changed.map(x => x.old).concat(df.dropped.map(x => x.k)));
+  return EDGES.filter(e => e.dstDoc === df.old_main && gone.has(e.c.k));
+}
+function initPresent() {
+  const pc = $("p-cv"), g = pc.getContext("2d");
+  P = {pc, g, W: 0, H: 0, dpr: 1, base: null, dim: null, i: 0, t0: performance.now(), paused: false, pauseAt: 0, raf: 0, hl: [], old: [], focus: null};
+  const sz = () => {
+    const r = $("p-stage").getBoundingClientRect();
+    P.dpr = Math.min(window.devicePixelRatio || 1, 2); P.W = Math.max(320, r.width); P.H = Math.max(180, r.height);
+    pc.width = Math.round(P.W * P.dpr); pc.height = Math.round(P.H * P.dpr);
+    P.base = P.base || document.createElement("canvas"); P.base.width = pc.width; P.base.height = pc.height;
+    const b = P.base.getContext("2d"); b.setTransform(P.dpr, 0, 0, P.dpr, 0, 0);
+    drawBase(b, P.W, P.H, {big: true, dark: true});
+    drawEdges(b, P.W, P.H, EDGES, {alphaMul: 0.3, white: true});   // noah slides: every thread as a white line; highlights are colour over it, same weight                 // everything, faint: the ground of every scene
+    P.dim = P.dim || document.createElement("canvas"); P.dim.width = pc.width; P.dim.height = pc.height;
+    const dctx = P.dim.getContext("2d"); dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, pc.width, pc.height);
+    dctx.drawImage(P.base, 0, 0);
+    P.layer = null; buildGridP(); frame(1);
+  };
+  P.size = sz;
+  let rt = 0; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(sz, 150); });
+  { const n = {}; EDGES.forEach(e => { if (!e.stub) n[e.who] = (n[e.who] || 0) + 1; });
+    $("p-who").innerHTML = ["Sam", "Henry", "Noah", "Nicole"].map(k => `<i style="color:${WHO[k]}">${k.toLowerCase()} ${n[k] || 0}</i>`).join("") + `<i style="color:${WHO_ELSE}">unsigned ${n[""] || 0}</i>`; }
+  const s0 = parseInt(new URLSearchParams(location.search).get("scene") || "1", 10);   // ?present&scene=4 starts at scene 4
+  setScene((isNaN(s0) ? 1 : s0) - 1, true);
+  sz();
+  { let pend = null; pc.addEventListener("pointermove", e => { pend = e; }); pc.addEventListener("pointerleave", () => { pend = null; hoverP(null); });
+    setInterval(() => { if (pend) { const e = pend; pend = null; hoverP(e); } }, 60);
+    // click a thread: its whole caption opens, every file it was seen in with the quoted lines; click empty space to close
+    pc.addEventListener("click", e => {
+      const tip = $("tip"), r = pc.getBoundingClientRect(), c = pickP(e.clientX - r.left, e.clientY - r.top);
+      if (!c) { if (P.open) { P.open = false; tip.classList.remove("open"); hoverP(null); } return; }
+      P.open = false; hoverP(e);                     // highlight it and pause, as hover does
+      P.open = true; tip.innerHTML = claimText(c, 999); tip.classList.add("open"); tip.scrollTop = 0;
+      const tr = tip.getBoundingClientRect(); let x = e.clientX + 18, y = e.clientY + 16;
+      if (x + tr.width > innerWidth - 12) x = e.clientX - tr.width - 18;
+      if (y + tr.height > innerHeight - 12) y = Math.max(12, innerHeight - tr.height - 12);
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    addEventListener("keydown", e => { if (e.key === "Escape" && P.open) { P.open = false; $("tip").classList.remove("open"); hoverP(null); } }); }
+  // speaker keys (optional)
+  window.addEventListener("keydown", e => {
+    if (e.key === " ") { e.preventDefault(); P.paused = !P.paused; if (P.paused) P.pauseAt = performance.now(); else { P.t0 += performance.now() - P.pauseAt; loop(); } }
+    else if (e.key === "ArrowRight") { if (/[?&]once\b/.test(location.search) && P.i >= DATA.scenes.length - 1) parent.postMessage({threadsDone: true}, "*"); else setScene(P.i + 1); }   // noah slides: past the last flat scene, turn into 3D
+    else if (e.key === "ArrowLeft") setScene(P.i - 1);
+    else if (e.key === "f" || e.key === "F") { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+  });
+  let ct = 0; const wake = () => { document.documentElement.classList.remove("nocursor"); clearTimeout(ct); ct = setTimeout(() => document.documentElement.classList.add("nocursor"), 2000); };
+  window.addEventListener("pointermove", wake); wake();
+  // noah slides copy: plays the six scenes once, holds on the last, then tells the page around it (threadsplay) to turn into 3D
+  const ONCE = /[?&]once\b/.test(location.search); let told = false;
+  setInterval(() => { if (P.paused || performance.now() - P.t0 <= SCENE_S * 1000) return;
+    if (!ONCE || P.i < DATA.scenes.length - 1) setScene(P.i + 1);
+    else if (!told) { told = true; parent.postMessage({threadsDone: true}, "*"); } }, 250);
+  loop();
+}
+function setScene(i, instant) {
+  const S = DATA.scenes; P.i = (i + S.length) % S.length; P.t0 = performance.now();
+  const sc = S[P.i];
+  P.hl = sceneEdges(sc); P.old = oldEdges(sc);
+  P.focus = sc.focus ? CL.find(c => c.k === sc.focus) : null;
+  P.layer = null;                                   // the scene's threads are drawn once, then revealed (smooth)
+  const cap = $("p-cap"), q = $("p-q");
+  const put = () => {
+    $("p-scene").textContent = `${P.i + 1}/${S.length} · ${sc.name}`;
+    cap.textContent = sc.cap;
+    if (sc.oldq) q.innerHTML = `<span class="w">7 Dec</span><span class="strike">${esc(sc.oldq.slice(0, 160))}</span><br><span class="w">9 Dec</span>${esc(sc.quote.slice(0, 160))}`;
+    else if (sc.quote) q.innerHTML = `<span class="w">${esc(sc.qsrc || "")}</span>${esc(sc.quote.slice(0, 200))}`;
+    else q.innerHTML = "";
+    cap.style.opacity = 1; q.style.opacity = 1;
+  };
+  if (instant) put();
+  else { cap.style.opacity = 0; q.style.opacity = 0; setTimeout(put, FADE_MS * 0.7); }
+  loop();
+}
+// deck copy (2026-12-10): smoother and clearer. Each scene's threads are drawn ONCE into an offscreen layer; every frame
+// only copies it through a soft left-to-right sweep (the plate's x axis is time), instead of re-stroking ~1,300 paths.
+const FOCUS_NOTE = {"$45.7M": "$45.7M · 2017 appraisal"};
+function buildLayer() {
+  const L = P.layer = P.layer || document.createElement("canvas");
+  L.width = P.pc.width; L.height = P.pc.height;
+  const g = L.getContext("2d"), {W, H, dpr} = P;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const all = DATA.scenes[P.i].filt === "*";
+  if (P.old.length) drawEdges(g, W, H, P.old, {alphaMul: 2.2, white: true});
+  drawEdges(g, W, H, P.hl, {alphaMul: all ? 2.5 : 3.5, who: true});
+  if (P.focus) {
+    drawEdges(g, W, H, EDGES.filter(e => e.c === P.focus), {alphaMul: 6, who: true});
+    ringSightings(g, W, H, P.focus, true, "#fff");
+    const s = P.focus.s[P.focus.o], fs = Math.max(16, W * 0.019), lab = FOCUS_NOTE[P.focus.l] || P.focus.l;
+    g.font = `900 ${fs}px "Helvetica Neue",Helvetica,Arial,sans-serif`; g.textBaseline = "bottom";
+    const x = clamp(s[1] * W + 10, 0, W - g.measureText(lab).width - 4), y = Math.max(fs + 6, s[2] * H - 8);
+    // noah slides (Noah 10 Dec): "get rid of that appraisal heading": the focus thread stays coloured, no big label
+  }
+  P.tmp = P.tmp || document.createElement("canvas"); P.tmp.width = L.width; P.tmp.height = L.height;
+}
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+// noah slides (Noah 10 Dec): hover a thread to read its caption, as on the normal page; the plate waits while you read
+function buildGridP() {
+  P.grid = new Map(); const S = 14;
+  EDGES.forEach((e, i) => { for (let k = 0; k <= 16; k++) {
+    const p = bez(e.ax, e.ay, e.bx, e.by, k / 16), x = p[0] * P.W, y = p[1] * P.H, key = Math.floor(x / S) + "," + Math.floor(y / S);
+    let a = P.grid.get(key); if (!a) P.grid.set(key, a = []); a.push([i, x, y]); } });
+}
+function pickP(mx, my) {
+  if (!P.grid) return null;
+  const S = 14, cx = Math.floor(mx / S), cy = Math.floor(my / S); let best = null, bd = 12 * 12;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = P.grid.get((cx + i) + "," + (cy + j)); if (!a) continue;
+    for (const [ei, x, y] of a) { const dd = (x - mx) ** 2 + (y - my) ** 2; if (dd < bd || (dd === bd && best !== null && EDGES[ei].c.sc > EDGES[best].c.sc)) { bd = dd; best = ei; } } }
+  return best === null ? null : EDGES[best].c;
+}
+function frame(force) {
+  const r = frameCore(force);
+  if (P.hover) { const {g} = P; g.setTransform(P.dpr, 0, 0, P.dpr, 0, 0); drawEdges(g, P.W, P.H, EDGES.filter(e => e.c === P.hover), {alphaMul: 6, who: true}); ringSightings(g, P.W, P.H, P.hover, true, "#fff"); g.setTransform(1, 0, 0, 1, 0, 0); }
+  return r;
+}
+function hoverP(e) {
+  if (P.open) return;                              // a clicked caption stays open until you click again
+  const tip = $("tip"), r = P.pc.getBoundingClientRect(), c = e ? pickP(e.clientX - r.left, e.clientY - r.top) : null, now = performance.now();
+  if (c !== P.hover) {
+    P.hover = c;
+    if (c && !P.paused) { P.paused = true; P.pauseAt = now; P.hoverPaused = true; }
+    if (!c && P.hoverPaused) { P.hoverPaused = false; P.paused = false; P.t0 += now - P.pauseAt; loop(); }
+    if (c) { tip.innerHTML = claimText(c, 8); tip.style.display = "block"; } else tip.style.display = "none";
+    frame(2);
+  }
+  if (c) { const tr = tip.getBoundingClientRect(); let x = e.clientX + 18, y = e.clientY + 16;
+    if (x + tr.width > innerWidth - 12) x = e.clientX - tr.width - 18;
+    if (y + tr.height > innerHeight - 12) y = Math.max(12, innerHeight - tr.height - 12);
+    tip.style.left = x + "px"; tip.style.top = y + "px"; }
+}
+function frameCore(force) {
+  const {g, pc} = P;
+  if (!P.layer || P.layer.width !== pc.width) buildLayer();
+  const t = (performance.now() - P.t0) / 1000;
+  const first = force === 1 && !P.started;
+  const upto = first ? 1 : ease(clamp(t / REVEAL_S, 0, 1)), fade = first ? 1 : ease(clamp(t / 1.2, 0, 1));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  g.drawImage(P.dim, 0, 0);
+  if (upto >= 1) { g.globalAlpha = fade; g.drawImage(P.layer, 0, 0); g.globalAlpha = 1; return fade < 1; }
+  const w = pc.width, band = w * 0.18, edge = -band + upto * (w + band);
+  const tg = P.tmp.getContext("2d");
+  tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, w, pc.height); tg.drawImage(P.layer, 0, 0);
+  const gr = tg.createLinearGradient(edge, 0, edge + band, 0); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  tg.globalCompositeOperation = "destination-in"; tg.fillStyle = gr; tg.fillRect(0, 0, w, pc.height);
+  tg.globalCompositeOperation = "source-over";
+  g.globalAlpha = fade; g.drawImage(P.tmp, 0, 0); g.globalAlpha = 1;
+  return true;
+}
+function loop() {
+  if (P.raf) return;
+  const step = () => {
+    P.raf = 0; P.started = true;
+    const more = frame();
+    if (more && !P.paused) P.raf = requestAnimationFrame(step);
+  };
+  P.raf = requestAnimationFrame(step);
+}
+
+// ------------------------------------------------------------------ boot
+const boot = d => { prep(d); if (PRESENT) initPresent(); else initNormal(); };
+if (window.THREADS_DATA) boot(window.THREADS_DATA);
+else fetch("data.json").then(r => r.json()).then(boot)
+  .catch(err => { $("readout").textContent = "Could not load data.json: " + err; if (PRESENT) $("p-cap").textContent = "Could not load data.json."; });
+})();
+</script>
+</body>
+</html>

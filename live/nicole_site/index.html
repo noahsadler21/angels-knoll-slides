@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angels Knoll Site Map</title>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Cesium.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+:root { --ink:#111; --paper:#fafaf8; --mid:#6d6d6d; --line:#d8d8d4; }
+html,body { margin:0; height:100%; overflow:hidden; background:#000; font:12.5px/1.4 "Helvetica Neue",Arial,sans-serif; color:var(--ink); }
+#map { position:absolute; inset:0; }
+#leg { position:absolute; top:10px; left:10px; width:270px; font-size:11.5px; max-height:calc(100% - 24px); overflow:auto; background:rgba(250,250,248,.94);
+  border:1px solid var(--line); padding:10px 12px; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+h1 { margin:0 0 2px; font-size:14px; letter-spacing:.04em; text-transform:uppercase; }
+h3 { margin:9px 0 3px; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--mid); }
+.r { display:flex; gap:7px; align-items:flex-start; margin:2px 0; }
+.sw { width:10px; height:10px; flex:none; margin-top:3px; border:1px solid #0003; } .pt { border-radius:50%; }
+.k { color:var(--mid); font-size:11px; }
+#key { display:none; margin-top:8px; } #key input { width:100%; box-sizing:border-box; padding:4px; font:inherit; border:1px solid var(--line); }
+#key button { margin-top:4px; font:inherit; padding:3px 8px; border:1px solid var(--ink); background:#fff; cursor:pointer; }
+.cesium-viewer-bottom { display:none; }
+#meters { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; width:min(680px, calc(100% - 20px)); background:rgba(250,250,248,.94);
+  border:1px solid var(--line); padding:6px 12px; box-shadow:0 2px 10px rgba(0,0,0,.25); font-size:11.5px; }
+#meters .m { display:flex; align-items:center; gap:8px; margin:2px 0; }
+#meters input { flex:1; } #meters .lab { font-weight:600; width:38px; letter-spacing:.04em; } #meters b { width:56px; text-align:right; }
+@media (max-width:640px) { #leg { width:calc(100% - 24px); max-height:40%; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="meters">
+  <div class="m"><span class="lab">X cut</span><span class="k">4th St</span>
+    <input type="range" id="rx" min="-1400" max="1400" step="10" value="-40"><span class="k">3rd St</span><b id="vx">-40 ft</b></div>
+  <div class="m"><span class="lab">Y cut</span><span class="k">Olive St</span>
+    <input type="range" id="ry" min="-1400" max="1400" step="10" value="-1400"><span class="k">Hill St</span><b id="vy">off</b></div>
+</div>
+<details id="leg"><summary style="cursor:pointer"><h1 style="display:inline">Angels Knoll</h1> <span class="k">legend</span></summary>
+  <div class="k">Bunker Hill Parcel Y-1, 4th &amp; Hill St, Los Angeles. Existing conditions. Use the two meters at the bottom to cut the ground open (drag to the end to switch a cut off).
+    Built from the same data as the Houdini model. D documented, I inferred, G guess.</div>
+  <h3>Below ground: solid</h3>
+  <div class="r"><span class="sw" style="background:#705e52"></span>artificial fill [D at borings / I]</div>
+  <div class="r"><span class="sw" style="background:#c4a470"></span>native alluvium, Hill St wedge [D/I]</div>
+  <div class="r"><span class="sw" style="background:#927046"></span>Fernando Fm siltstone, weathered [I]</div>
+  <div class="r"><span class="sw" style="background:#4e5a54"></span>Fernando Fm siltstone, fresh [D/I]</div>
+  <div class="r"><span class="sw" style="background:#288cd2"></span>perched groundwater, 17&ndash;24 ft down [D/I]</div>
+  <div class="r"><span class="sw" style="background:#e63c3c"></span>10 borings 1968&ndash;2018 [D]</div>
+  <div class="r"><span class="sw" style="background:#964632"></span>possible Hill St basements, fuel tanks [I/G]</div>
+  <div class="r"><span class="sw" style="background:#b0aea8"></span>walls; California Plaza deck + garage [D/G]</div>
+  <div class="r"><span class="sw" style="background:#8a877e"></span>Metro B/D bores, Pershing Sq station, tunnels [D/I]</div>
+  <div class="r"><span class="sw" style="background:#d6a000"></span>utilities: sewer, storm, water, gas, power [D/G]</div>
+  <div id="imgnote" class="k" style="margin-top:8px"></div>
+  <div id="key"><div class="k">Paste your Google Maps Platform key (Map Tiles API) for Google's 3D city. Kept only in this browser.</div>
+    <input id="gkey" type="password" autocomplete="off"><button id="gbtn">Use Google 3D</button></div>
+</details>
+
+<script>
+const ROOT = location.href.replace(/[^/]*$/, "");
+const FT = 0.3048006096, BEARING = (37 + 48/60 + 49/3600) * Math.PI / 180;
+const SHADERS = [];      // every solid gets its own shader; the bottom meters set their cut uniform
+const viewer = new Cesium.Viewer("map", {
+  baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false,
+  timeline: false, animation: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
+  terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+  contextOptions: { webgl: { preserveDrawingBuffer: new URLSearchParams(location.search).has("shot") } },   // review pictures only
+});
+const scene = viewer.scene;
+scene.fog.enabled = false; scene.globe.showGroundAtmosphere = false;
+scene.globe.baseColor = Cesium.Color.fromCssColorString("#3a3936");     // shown only until the imagery tiles arrive scene.globe.depthTestAgainstTerrain = false;
+scene.screenSpaceCameraController.enableCollisionDetection = false;
+// deck copy (2026-12-10, Noah): no Esri globe, sky or Cesium credits; the site alone on black
+scene.globe.show = false; scene.skyBox.show = false; scene.skyAtmosphere.show = false; scene.sun.show = false; scene.moon.show = false;
+scene.backgroundColor = Cesium.Color.BLACK;
+viewer.clock.currentTime = Cesium.JulianDate.fromIso8601("2026-06-21T21:00:00Z"); viewer.clock.shouldAnimate = false;
+
+let meta, vol, ENU, DZ = 0, GOOGLE = null;
+const UNDER = ["strata_fill", "strata_alluvium", "strata_weathered", "strata_fresh", "water", "borings", "walls", "remains",
+               "deck_garage", "tunnels", "utilities"];
+const enuAt = (dz) => Cesium.Transforms.eastNorthUpToFixedFrame(Cesium.Cartesian3.fromDegrees(meta.center[0], meta.center[1], meta.center[2] + dz));
+
+// one fixed shader: section cut at x = -40 (keep the 4th St side), soft light, flat cut faces
+function shader(outsideBlock) {
+  const b = BEARING, xg = [Math.sin(b), 0, -Math.cos(b)], zg = [Math.sin(b + Math.PI/2), 0, -Math.cos(b + Math.PI/2)], c = vol.center_site;
+  const sh = new Cesium.CustomShader({ lightingModel: Cesium.LightingModel.UNLIT,
+    uniforms: { u_cut: { type: Cesium.UniformType.VEC4, value: new Cesium.Cartesian4(CUT.xOn, CUT.x, CUT.yOn, CUT.y) } },
+    fragmentShaderText: `
+    void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+      vec3 p = fsInput.attributes.positionMC;
+      float sx = ${c[0].toFixed(3)} + dot(p, vec3(${xg.join(",")})) / ${FT};
+      float sz = ${c[1].toFixed(3)} + dot(p, vec3(${zg.join(",")})) / ${FT};
+      ${outsideBlock ? "if (sx > -301.0 && sx < 261.0 && sz > -301.0 && sz < 341.0) discard;" : ""}
+      if (u_cut.x > 0.5 && sx > u_cut.y) discard; if (u_cut.z > 0.5 && sz < u_cut.w) discard;
+      vec4 col = fsInput.attributes.color_0;
+      vec3 n = normalize(fsInput.attributes.normalEC + vec3(1e-6));
+      float s = gl_FrontFacing ? 0.6 + 0.4 * max(dot(n, czm_lightDirectionEC), 0.0) : 0.86;
+      material.diffuse = pow(col.rgb, vec3(1.0 / 1.8)) * s;
+      material.alpha = col.a;
+    }` });
+  SHADERS.push(sh);
+  return sh;
+}
+// Google's 3D city: the same cuts as clipping planes. Planes are expressed in the tileset's clipping-origin frame.
+function clipTileset(ts) {
+  const b = BEARING, xd = new Cesium.Cartesian3(Math.sin(b), Math.cos(b), 0), zd = new Cesium.Cartesian3(Math.sin(b + Math.PI / 2), Math.cos(b + Math.PI / 2), 0);
+  const c = vol.center_site, planes = [];
+  // (tested: Cesium clips the side the normal points to, so the normals point into the removed part)
+  if (CUT.xOn) planes.push(new Cesium.ClippingPlane(xd, -(CUT.x - c[0]) * FT));
+  if (CUT.yOn) planes.push(new Cesium.ClippingPlane(Cesium.Cartesian3.negate(zd, new Cesium.Cartesian3()), (CUT.y - c[1]) * FT));
+  const enu = enuAt(0);
+  const m = Cesium.Matrix4.multiply(Cesium.Matrix4.inverse(ts.clippingPlanesOriginMatrix, new Cesium.Matrix4()), enu, new Cesium.Matrix4());
+  ts.clippingPlanes = new Cesium.ClippingPlaneCollection({ planes, modelMatrix: m, unionClippingRegions: true, edgeWidth: 0 });
+}
+// clipping planes, driven by the meters at the bottom of the screen (site frame ft)
+const CUT = { xOn: 1, x: -40, yOn: 0, y: -1400 };
+function setCut() {
+  const v = new Cesium.Cartesian4(CUT.xOn, CUT.x, CUT.yOn, CUT.y);
+  for (const s of SHADERS) s.setUniform("u_cut", v);
+  if (GOOGLE) clipTileset(GOOGLE);
+  document.getElementById("vx").textContent = CUT.xOn ? CUT.x + " ft" : "off";
+  document.getElementById("vy").textContent = CUT.yOn ? CUT.y + " ft" : "off";
+}
+async function addModel(n, sh) {
+  const m = await Cesium.Model.fromGltfAsync({ url: ROOT + "models/" + n + ".glb", modelMatrix: enuAt(DZ), backFaceCulling: false,
+                                               shadows: Cesium.ShadowMode.DISABLED, customShader: sh });
+  scene.primitives.add(m); return m;
+}
+async function addPoints(n, style) {
+  const t = await Cesium.Cesium3DTileset.fromUrl(ROOT + "tiles/" + n + "/tileset.json");
+  t.style = new Cesium.Cesium3DTileStyle(style);
+  const up = Cesium.Matrix4.multiplyByPointAsVector(enuAt(0), new Cesium.Cartesian3(0, 0, DZ), new Cesium.Cartesian3());
+  t.modelMatrix = Cesium.Matrix4.fromTranslation(up);
+  scene.primitives.add(t); return t;
+}
+
+// movement: points sliding along the motion paths
+async function movement() {
+  const mj = await (await fetch(ROOT + "data/motion.json")).json();
+  const pc = scene.primitives.add(new Cesium.PointPrimitiveCollection({ modelMatrix: enuAt(DZ) }));
+  const COL = { car: "#3f7fe0", bus: "#1b4fb0", ped: "#a8d4ff", ped_metro: "#d0e8ff", metro: "#78b4ff", funicular: "#ffd166" };
+  const SZ = { car: 5, bus: 8, ped: 3, ped_metro: 3, metro: 9, funicular: 8 };
+  const mv = [];
+  for (const p of mj.paths) {
+    const P = p.p.map(q => new Cesium.Cartesian3(q[0], q[1], q[2])), cum = [0];
+    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Cesium.Cartesian3.distance(P[i - 1], P[i]));
+    const L = cum[cum.length - 1]; if (L < 1) continue;
+    for (let j = 0; j < p.n; j++) mv.push({ pt: pc.add({ position: P[0], pixelSize: SZ[p.k] || 4, color: Cesium.Color.fromCssColorString(COL[p.k] || "#4a8ae6") }),
+                                            P, cum, L, v: Math.max(p.v, 0.5) * (0.8 + Math.random() * 0.4), s: Math.random() * L, pp: p.k === "funicular", d: 1 });
+  }
+  let last = performance.now(); const tmp = new Cesium.Cartesian3();
+  scene.preUpdate.addEventListener(() => {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    for (const m of mv) {
+      m.s += m.v * dt * m.d;
+      if (m.pp) { if (m.s > m.L) { m.s = m.L; m.d = -1; } if (m.s < 0) { m.s = 0; m.d = 1; } } else m.s = ((m.s % m.L) + m.L) % m.L;
+      let i = 1; while (i < m.cum.length - 1 && m.cum[i] < m.s) i++;
+      m.pt.position = Cesium.Cartesian3.lerp(m.P[i - 1], m.P[i], (m.s - m.cum[i - 1]) / Math.max(1e-6, m.cum[i] - m.cum[i - 1]), tmp);
+    }
+  });
+}
+
+async function main() {
+  meta = await (await fetch(ROOT + "data/meta.json")).json();
+  vol = await (await fetch(ROOT + "data/volumes.json")).json();
+  ENU = enuAt(0);
+  scene.light = new Cesium.DirectionalLight({ direction: Cesium.Matrix4.multiplyByPointAsVector(ENU,
+    Cesium.Cartesian3.normalize(new Cesium.Cartesian3(0.45, 0.55, -0.7), new Cesium.Cartesian3()), new Cesium.Cartesian3()), intensity: 2.2 });
+  let key = ""; try { key = localStorage.getItem("ak_gkey") || ""; } catch (e) {}
+  const block = Cesium.Cartesian3.fromDegreesArray(meta.block.flat());
+  let google = false;
+  if (false && key) {        // Google 3D city off for now (it shows buildings)
+    try {
+      Cesium.GoogleMaps.defaultApiKey = key;
+      const g = await Cesium.createGooglePhotorealistic3DTileset(key);
+      g.clippingPolygons = new Cesium.ClippingPolygonCollection({ polygons: [new Cesium.ClippingPolygon({ positions: block })] });
+      scene.primitives.add(g); scene.globe.show = false; google = true; GOOGLE = g;
+      document.getElementById("imgnote").textContent = "Google Photorealistic 3D Tiles; the site block is cut out of Google's city.";
+    } catch (e) { document.getElementById("imgnote").textContent = "Google tiles failed (" + e.message + "); showing Esri."; }
+  }
+  DZ = -meta.geoid_n_m;                                // deck copy: same height as with the Esri ground, but no ground is loaded
+  if (!google && false) {
+    DZ = -meta.geoid_n_m;                              // Esri terrain is orthometric: sit the data on it
+    viewer.imageryLayers.addImageryProvider(await Cesium.ArcGisMapServerImageryProvider.fromUrl(
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"));
+    viewer.terrainProvider = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
+      "https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer");
+    // open the ground exactly over the site block (its rotated outline), so the solids show through
+    scene.globe.clippingPolygons = new Cesium.ClippingPolygonCollection({ polygons: [new Cesium.ClippingPolygon({ positions: block })] });
+    document.getElementById("imgnote").textContent = "Ground: Esri World Imagery on Esri World Elevation (Esri, Maxar, Earthstar Geographics). No buildings shown.";
+
+    document.getElementById("gbtn").onclick = () => { try { localStorage.setItem("ak_gkey", document.getElementById("gkey").value.trim()); } catch (e) {} location.reload(); };
+  }
+  ENU = enuAt(DZ);
+  // camera first, so the city starts streaming while the layers load
+  // camera: framed on the site from the 3rd St side (the cut removes x > -40), looking SW into the section face
+  // views can be set from the address, e.g. ?view=aerial&x=-40&y=-1400 (used for the review pictures)
+  const Q = new URLSearchParams(location.search);
+  const VIEWS = { cut: [48, -12, BEARING + Math.PI - 0.35, -22, 340, -30],   // deck copy: centred on the cut block at 1920x1080 (was [0, -15, ..., -16, 240]) aerial: [0, 0, BEARING + Math.PI / 2 + 0.5, -32, 700],
+                  park: [0, 0, BEARING + Math.PI / 2 + 0.3, -38, 330], olive: [-60, 10, BEARING - 0.4, -18, 300],
+                  hill: [60, -10, BEARING + Math.PI / 2 + 1.6, -14, 320], downtown: [0, 0, BEARING + 2.2, -28, 1400] };
+  const vw = VIEWS[Q.get("view")] || VIEWS.cut;
+  const centre = Cesium.Matrix4.multiplyByPoint(ENU, new Cesium.Cartesian3(vw[0], vw[1], vw[5] ?? -15), new Cesium.Cartesian3());
+  viewer.camera.lookAt(centre, new Cesium.HeadingPitchRange(vw[2], Cesium.Math.toRadians(vw[3]), vw[4]));
+  if (Q.has("x")) { CUT.x = +Q.get("x"); CUT.xOn = CUT.x < 1400 ? 1 : 0; document.getElementById("rx").value = CUT.x; }
+  if (Q.has("y")) { CUT.y = +Q.get("y"); CUT.yOn = CUT.y > -1400 ? 1 : 0; document.getElementById("ry").value = CUT.y; }
+  setCut();
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);  const jobs = UNDER.filter(n => vol.layers[n]).map(n => addModel(n, shader(false)));   // one shader per model
+  // buildings off: ground plane + ground conditions only
+  // points off for now (buildings first): jobs.push(addPoints("trees", { pointSize: "2.5" }));
+  // climate off for now: jobs.push(addPoints("climate", { pointSize: "2", show: "${kind} === 2 || ${kind} === 3 || ${kind} === 5 || ${kind} === 6" }));   // sun paths, wind rose, temperature + rain
+  if (false) jobs.push(addPoints("noise", { pointSize: "2", show: "${day} >= 700",
+    color: { conditions: [["${day} < 750", "rgba(235,70,90,0.55)"], ["true", "rgba(255,200,80,0.75)"]] } }));
+  // jobs.push(movement());
+  for (const l of meta.labels) if (l.kind === "boring")
+    viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(l.lon, l.lat, l.h + DZ),
+      label: { text: l.name.replace("boring AL-", ""), font: "11px Helvetica", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK,
+               outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+               disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 1200) } });
+  window._ak = { viewer, meta };
+  await Promise.allSettled(jobs);
+}
+// meters: drag to the far end to switch a cut off
+document.getElementById("rx").addEventListener("input", e => { CUT.x = +e.target.value; CUT.xOn = CUT.x < 1400 ? 1 : 0; setCut(); });
+document.getElementById("ry").addEventListener("input", e => { CUT.y = +e.target.value; CUT.yOn = CUT.y > -1400 ? 1 : 0; setCut(); });
+main();
+if (innerWidth > 700) document.getElementById("leg").open = true;
+</script>
+</body>
+</html>

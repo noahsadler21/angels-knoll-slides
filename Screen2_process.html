@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Angels Knoll: screen 2, our process</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"><style>section{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden}aside{display:none}:root{--dark:#121619;--dark2:#1B2124;--light:#EEF0EA;--soft:#B9C2BE;--accent:#E8763A;}
+section{padding:128px;background:var(--dark);color:var(--light);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;color:var(--light);}
+h1{font-size:120px;font-weight:600;line-height:1.02;letter-spacing:-2px;}
+h2{font-size:56px;font-weight:600;line-height:1.1;}
+p{margin:0;font-size:24px;line-height:1.4;color:var(--soft);}
+.eyebrow{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent);}
+.head{display:flex;flex-direction:column;gap:12px;margin-bottom:36px;}
+.cap{font-size:24px;color:var(--soft);}
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--soft);}
+.withfoot{padding:128px 128px 160px;}
+.cover{padding:0;justify-content:flex-end;}
+.cover .bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
+.cover .shade{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#121619;opacity:0.55;}
+.cover .title{position:absolute;left:128px;bottom:128px;width:1500px;display:flex;flex-direction:column;gap:24px;}
+.cover .sub{font-size:32px;color:var(--light);}
+.pair{display:flex;gap:32px;align-items:flex-start;flex:1;}
+.paper{background:#F6F6F2;border-radius:6px;object-fit:contain;}
+.feature{display:flex;gap:24px;flex:1;}
+.feature .big{width:1100px;height:600px;object-fit:cover;border-radius:6px;}
+.feature .stack{display:flex;flex-direction:column;gap:24px;width:540px;}
+.feature .stack img{width:540px;height:184px;object-fit:cover;border-radius:6px;}
+.mosaic{display:grid;grid-template-columns:repeat(4,404px);grid-auto-rows:196px;gap:16px;}
+.mosaic img{width:404px;height:196px;object-fit:cover;border-radius:4px;}
+.alt{background:var(--dark2);}
+.strips{display:flex;gap:24px;}
+.strips img{width:538px;height:210px;object-fit:contain;background:#0C0F11;border-radius:4px;}
+.wide{width:1664px;height:351px;object-fit:contain;border-radius:4px;margin-top:24px;}
+section > *{animation:rise 0.6s ease-out both;}
+section > *:nth-child(2){animation-delay:0.15s;}
+section > *:nth-child(3){animation-delay:0.3s;}
+@keyframes rise{from{opacity:0;transform:translateY(16px);}}
+.cover > *{animation:none;}
+.cover .title{animation:rise 0.8s ease-out both;}
+.quote{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:300;line-height:1.3;color:var(--light);max-width:1600px;}
+.byline{margin-top:40px;font-size:24px;color:var(--accent);}
+h2.said{font-weight:500;}
+.shotrow{display:flex;gap:40px;align-items:flex-start;}
+.shotrow .shot{width:1102px;height:620px;object-fit:cover;object-position:top left;border-radius:6px;}
+.side{display:flex;flex-direction:column;gap:20px;width:522px;}
+.side p{font-size:24px;}
+.stat,.side .stat{font-family:'Space Grotesk',Arial,sans-serif;font-size:72px;font-weight:600;line-height:1;color:var(--light);}
+.statlabel,.side .statlabel{font-size:24px;color:var(--soft);}
+.row{display:flex;gap:24px;align-items:flex-start;}
+.fit{object-fit:contain;border-radius:6px;}
+.pale{background:#F6F6F2;}
+.ink{background:#0C0F11;}
+.cover-img{object-fit:cover;border-radius:6px;}
+.lbl{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;font-weight:600;color:var(--light);margin:0 0 8px;}
+.lbl span{color:var(--soft);font-weight:400;}
+.src{margin:0;padding-left:28px;font-size:24px;line-height:1.5;color:var(--soft);}
+.statement{background:var(--accent);}
+.statement h2,.statement .stat,.statement p,.statement .eyebrow{color:#121619;}
+.statement .big{font-family:'Space Grotesk',Arial,sans-serif;font-size:120px;font-weight:700;line-height:1;color:#121619;}
+.tools{border-collapse:collapse;width:1664px;}
+.tools th,.tools td{font-size:24px;text-align:left;padding:10px 16px;border-bottom:1px solid #2E373B;color:var(--soft);vertical-align:top;}
+.tools th{font-family:'Space Grotesk',Arial,sans-serif;color:var(--accent);font-weight:600;}
+.tools td:first-child{color:var(--light);font-weight:600;white-space:nowrap;}
+/* 2026-12-10 ~4:20 pm: black ground, one image per slide, full screen, no headers (Noah) */
+:root{--dark:#000;--dark2:#000;}
+section.full{padding:0;background:#000;}
+section.full>img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain;animation:none;}
+section.full .credit{position:absolute;left:20px;bottom:14px;margin:0;font-size:14px;line-height:1;color:#777;animation:none;}
+/* splat on one page: 2x2 of 4:3 views */
+section.grid2{display:grid;grid-template-columns:720px 720px;grid-template-rows:540px 540px;justify-content:center;gap:0;}
+section.grid2>img{position:static;width:720px;height:540px;object-fit:cover;}
+/* LightGlue on one page: two match strips, the overlay strip, the overlay detail */
+section.lggrid{display:grid;grid-template-columns:952px 952px;grid-template-rows:318px 405px 333px;gap:12px 16px;justify-content:center;align-content:center;}
+section.lggrid>img{position:static;width:100%;height:100%;object-fit:contain;}
+section.lggrid>.lgC,section.lggrid>.lgD{grid-column:1 / span 2;}
+#stage>section.grid2.on,#stage>section.lggrid.on{display:grid;}
+/* the 12 site photographs on one page: 4 x 3, cropped to fill each cell, credit strip below */
+section.photogrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,344px);gap:6px;padding:0 0 30px;align-content:start;}
+section.photogrid>img{position:static;width:100%;height:100%;object-fit:cover;}
+section.photogrid .credit{bottom:8px;}
+#stage>section.photogrid.on{display:grid;}
+/* Photos to Splats (splatingreformation.cargo.site), 6 slides after the splat grid: the site's SVG diagrams on black,
+   framed like the redrawn atlas slides (run-in lead, count top right, one footer line). deck_source/p2s_slides.py */
+section.p2sl{padding:0;background:#000;font-family:Arial,Helvetica,sans-serif;color:#fff;}
+section.p2sl>*{position:absolute;animation:none;margin:0;}
+.p2sl .lead{left:60px;top:52px;width:1380px;font-size:20px;line-height:1.35;color:#9a9a9a;}
+.p2sl .lead b{color:#fff;}
+.p2sl .pg{right:60px;top:55px;font-size:14px;color:#5c5c5c;}
+.p2sl .pg span{margin-right:22px;}
+.p2sl .pg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0;}
+.p2sl .ko::before{background:#E8763A;}.p2sl .kt::before{background:#3FB8AC;}
+.p2sl .ft{left:60px;bottom:35px;font-size:12px;color:#5c5c5c;}
+.p2sl .two{left:60px;right:60px;top:130px;bottom:80px;display:flex;gap:120px;align-items:center;}
+.p2sl .two .col{width:840px;}
+.p2sl .one{left:60px;right:60px;top:130px;bottom:80px;display:flex;flex-direction:column;justify-content:center;}
+.p2sl .one .col{width:1500px;margin:0 auto;}
+.p2sl .one .cap{width:1000px;}
+.p2sl svg{display:block;width:100%;height:auto;color:rgba(255,255,255,.86);overflow:visible;}
+.p2sl svg text{font-family:Arial,Helvetica,sans-serif;font-size:13.5px;fill:currentColor;}
+.p2sl svg text.s{font-size:12px;fill:#8c8c8c;}
+.p2sl svg text.mono{font-family:Consolas,monospace;font-size:12.5px;}
+.p2sl svg .o{stroke:#E8763A;}.p2sl svg .t{stroke:#3FB8AC;}
+.p2sl svg .fo,.p2sl svg .to{fill:#E8763A;}.p2sl svg .ft,.p2sl svg .tt{fill:#3FB8AC;}
+.p2sl svg .fos{fill:rgba(232,118,58,.18);}.p2sl svg .fts{fill:rgba(63,184,172,.18);}
+.p2sl svg .fsoft{fill:#0f0f0f;}.p2sl svg .fsurf{fill:#000;}
+.p2sl .cap{margin-top:34px;}
+.p2sl .cap p{margin:0;}
+.p2sl .ct{font-size:22px;font-weight:700;color:#fff;line-height:1.3;}
+.p2sl .cn{font-family:Consolas,monospace;font-weight:400;font-size:17px;color:#5c5c5c;margin-right:14px;}
+.p2sl .cb{margin-top:8px;font-size:18px;line-height:1.42;color:#9a9a9a;}
+.p2sl .fx{display:block;margin-top:12px;font-family:Consolas,monospace;font-size:17px;color:#cfcfcf;}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;left:0;top:0;margin:0;display:none}
+#stage>section.on{display:flex}
+#stage>section.pre{display:flex;visibility:hidden;pointer-events:none;z-index:-1}
+.live iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;background:#000}
+.livechip{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;margin:0;padding:6px 14px;border-radius:20px;background:#121619;color:#EEF0EA;font-size:20px;opacity:.85;pointer-events:none}
+.edge{position:fixed;top:0;bottom:0;width:7vw;z-index:4;cursor:pointer}
+body.onlive .edge{width:14px}
+#prevz{left:0}#nextz{right:0}
+#count{position:fixed;right:16px;bottom:12px;font:14px Inter,Arial,sans-serif;color:#444;z-index:5;pointer-events:none}
+</style></head><body><div id="stage"><section id="fs-atlas1" class="full">
+<img src="06_atlas_1_cloud.png?v=2" alt="Pipeline point cloud: every file as a point, date x kind of work x folder, strands where pipelines cross">
+<aside>06_atlas_1_cloud.png · redrawn 11 Dec from the atlas data (deck_source/atlas_slides.py); was 06_ai_fig-pointcloud.jpg · Pipeline Atlas: 24,208 files as points, date x kind of work x folder</aside>
+</section>
+
+<section id="fs-atlas2" class="full">
+<img src="06_atlas_2_matrix.png" alt="Process matrix: 78 stages of eight folders by kind of work, with flows and crossings">
+<aside>06_atlas_2_matrix.png · redrawn 11 Dec from the atlas data (deck_source/atlas_slides.py); was 06_ai_fig-matrix.jpg · Pipeline Atlas: process matrix</aside>
+</section>
+
+<section id="fs-atlas3" class="full">
+<img src="06_atlas_3_timeline.png" alt="Timeline: each stage's file dates, 17 to 29 September">
+<aside>06_atlas_3_timeline.png · redrawn 11 Dec from the atlas data (deck_source/atlas_slides.py); was 06_ai_fig-timeline.jpg · Pipeline Atlas: timeline</aside>
+</section>
+
+<section id="fs-atlas4" class="full">
+<img src="06_atlas_4_outputs.png" alt="Outputs: what each folder produced, by kind of file">
+<aside>06_atlas_4_outputs.png · redrawn 11 Dec from the atlas data (deck_source/atlas_slides.py); was 06_ai_fig-outputs.jpg · Pipeline Atlas: outputs by folder</aside>
+</section>
+
+<section id="p2s" class="live" style="padding:0;background:#000"><iframe data-src="live/photos_to_splats/index.html?v=5" data-lead="0" title="Photos to Splats" allow="fullscreen"></iframe></section>
+<section id="infofield" class="live" style="padding:0;background:#000"><iframe data-src="live/infofield_orbit/index.html?cap=0" data-lead="2" title="Information field, 1880–2026 integrated" allow="fullscreen"></iframe></section>
+<section id="groove" class="live" style="padding:0;background:#000"><iframe data-src="live/exposure_tower/groove/web/index.html?present&v=np1" data-lead="0" title="The record" allow="fullscreen"></iframe></section>
+<section id="threads" class="live" style="padding:0;background:#000"><iframe data-src="live/exposure_tower/threads3d/web/index.html?present&v=orbit2" data-lead="0" title="Threads on the Building" allow="fullscreen"></iframe></section>
+<section id="towerdraws" class="live" style="padding:0;background:#000"><iframe data-src="live/exposure_tower/complete/index.html?v=lv1" data-lead="0" title="The complete model draws itself" allow="fullscreen"></iframe></section>
+<section id="wordstower" class="live" style="padding:0;background:#000"><iframe data-src="live/exposure_tower/wordstower/web/index.html?present&v=hd3" data-lead="0" title="Words on the Tower" allow="fullscreen"></iframe></section>
+</div><div class="edge" id="prevz" title="Previous"></div><div class="edge" id="nextz" title="Next"></div><div id="count"></div>
+<script>
+const st=document.getElementById('stage'),S=[...st.children],c=document.getElementById('count');let i=0;
+// autoplay is OFF by default here (Noah 2026-12-10: "get rid of the timed slides"); each live plate plays fully.
+// Keys still work: any move restarts that slide's timer. P pauses / resumes. Add ?manual to the address to start paused.
+const DUR=[33.0, 33.0, 33.0, 33.0, 8, 8, 8, 8, 8, 8];let auto=/[?&]auto/.test(location.search),tm=null;   // noah slides (2026-12-10): no timed slides; you advance by hand. ?auto brings the 3-min timer back
+function sched(){clearTimeout(tm);if(auto&&i<S.length-1)tm=setTimeout(()=>show(i+1),(DUR[i]||6)*1000);}
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`scale(${k}) translate(-50%,-50%)`;}
+function show(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  // live pages: the current one runs; a live slide coming up starts loading in the background LEAD slides early
+  // (laid out full size but invisible, class pre), so it is ready when you arrive. Passed or far-off ones are unloaded.
+  S.forEach((s,j)=>{const on=j===i;const f=s.querySelector('iframe[data-src]');const lead=f?(f.dataset.lead!=null?+f.dataset.lead:2):0;   /* lead 0 = load only when shown */
+    const pre=!!f&&j>i&&j-i<=lead;s.classList.toggle('on',on);s.classList.toggle('pre',pre);
+    if(f){ const want=on||pre; if(want&&!f.getAttribute('src')) f.setAttribute('src',f.dataset.src); if(!want&&f.getAttribute('src')) f.removeAttribute('src'); }});
+  c.textContent=(i+1)+' / '+S.length;
+  sched();
+  const lv=S[i].querySelector('iframe');document.body.classList.toggle('onlive',!!lv);
+  if(lv){lv.onload=()=>{try{lv.focus();lv.contentWindow.focus();}catch(e){}};lv.focus();} else window.focus();
+}
+// a live page sends {deckNav:+1|-1} when Shift+Space / Down / Up is pressed inside it (deck_source/patch_live.py)
+addEventListener('message',e=>{const d=e.data;if(d&&typeof d.deckNav==='number')show(i+d.deckNav);});
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();show(i+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);else if(e.key==='f')document.documentElement.requestFullscreen?.();else if(e.key==='p'||e.key==='P'){auto=!auto;sched();}});
+let sx=null;addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){show(dx<0?i+1:i-1);}},{passive:true});
+st.addEventListener('click',e=>{if(S[i].classList.contains('live'))return;show(e.clientX<innerWidth*0.25?i-1:i+1)});
+document.getElementById('prevz').onclick=()=>show(i-1);document.getElementById('nextz').onclick=()=>show(i+1);
+fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>

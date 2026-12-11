@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<script>window.SPEED = Math.max(.25, Math.min(8, parseFloat((/[?&]speed=([\d.]+)/.exec(location.search) || [, "1"])[1]) || 1)); /* ?present&speed=3 plays the loop three times as fast */</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate 07 · Computation Tower</title>
+<style>
+:root{
+  --bg:#fff; --fg:#000; --mid:#777;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --margin:2in;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg);margin:0}
+body{font-family:var(--sans);font-size:9pt;line-height:1.3;padding:48px 5em 96px var(--margin);position:relative;overflow-x:hidden}
+main{max-width:80ch}
+p{margin:0 0 .9em}
+.lead{font-weight:900;-webkit-text-stroke:.25px currentColor}
+p.sec{margin-top:2.4em;text-indent:-0.5in}
+main > p.sec:first-child,main > p.kick + p.sec{margin-top:0}
+p.kick{font-size:7.5pt;margin-bottom:.6em}
+code,.mono{font-family:var(--mono);font-size:8pt}
+a{color:inherit;text-underline-offset:2px}
+.mid{color:var(--mid)}
+
+/* side notes: right edge, level with the lines they belong to */
+.side{position:absolute;right:20px;width:26ch;font-size:8pt;line-height:1.3;text-align:right}
+#meta{top:48px}
+
+/* the piece: from the outdent line to the right edge */
+#piece{position:relative;margin:2.4em calc(-5em + 20px) 0 -0.5in;height:min(88vh,1000px);min-height:520px;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#piece canvas{display:block;width:100%;height:100%;cursor:grab}
+#piece canvas:active{cursor:grabbing}
+.lay{position:absolute;inset:0;pointer-events:none;font-size:7.5pt;line-height:1}
+.lay svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lay path{fill:none;stroke:currentColor;stroke-width:.6}
+.lay .lb{position:absolute;white-space:nowrap;transform:translateY(-50%);transition:opacity 1.4s ease}
+.lay .lb.r{transform:translate(-100%,-50%);text-align:right}
+.lay .lb i{font-style:normal;opacity:.55;margin-left:.4em}
+.lay .lb.on{font-weight:900}
+.lay .lb.ring{opacity:.8}
+.lay .lb.dim{opacity:.18}
+.lay .cap{position:absolute;top:10px;font-size:7.5pt}
+.lay .cap.l{left:12px}.lay .cap.rt{right:12px;text-align:right}
+#layB{color:#fff}
+#split{position:absolute;top:0;bottom:0;width:14px;margin-left:-7px;cursor:ew-resize;touch-action:none;z-index:3}
+#split::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:1px;background:#000}
+#split:focus-visible{outline:none}
+#split:focus-visible::after{width:2px}
+#tip{position:absolute;z-index:4;pointer-events:none;font-family:var(--mono);font-size:8pt;line-height:1.35;max-width:min(62ch,90%);padding:4px 6px;background:rgba(255,255,255,.92);color:#000;display:none;white-space:pre-wrap;word-break:break-word}
+#tip.inv{background:rgba(0,0,0,.9);color:#fff}
+#tip b{font-weight:700}
+#err{position:absolute;left:12px;bottom:12px;font-size:8pt}
+
+/* controls: small underlined text */
+#ctl{margin:.8em 0 0 -0.5in;display:flex;flex-wrap:wrap;gap:.4em 1.4em;align-items:center;font-size:8pt}
+#ctl button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+#ctl a{text-decoration-thickness:1px;text-underline-offset:.15em}
+#ctl button.on{font-weight:900}
+#ctl button:focus-visible,#ctl a:focus-visible{outline:1px solid #000;outline-offset:2px}
+#ctl .grp{display:flex;gap:.6em;align-items:center}
+#ctl #read{font-variant-numeric:tabular-nums;color:var(--mid)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:min(320px,60vw);height:14px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:#000}
+input[type=range]::-moz-range-track{height:1px;background:#000}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:#000;margin-top:-4px;border:0}
+input[type=range]::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:#000;border:0}
+input[type=range]:focus-visible{outline:1px solid #000;outline-offset:2px}
+
+#bands{font-size:8pt;font-variant-numeric:tabular-nums;margin:.4em 0 0}
+#bands div{display:grid;grid-template-columns:12ch 9ch 10ch 8ch 1fr;gap:0 1ch}
+#bands div.h{color:var(--mid)}
+
+@media (max-width:900px){
+  :root{--margin:calc(0.5in + 16px)}
+  body{padding:28px 20px 72px var(--margin)}
+  .side{position:static;width:auto;text-align:left;margin:0 0 1.2em}
+  #piece{margin:1.6em -20px 0 calc(-1 * var(--margin));height:72vh;min-height:440px}
+  #ctl{margin-left:0}
+  #bands div{grid-template-columns:11ch 8ch 1fr;}
+  #bands div span:nth-child(3),#bands div span:nth-child(4){display:none}
+}
+@media (max-width:600px){.lay .lb i{display:none}}
+
+/* ---------- presentation mode (?present): the piece fills the screen, scenes run by themselves ---------- */
+#pres{display:none}
+body.present{padding:0;margin:0;height:100vh;overflow:hidden}
+body.present main,body.present #meta,body.present #ctl,body.present #split,body.present #tip,body.present #layB,body.present .lay .cap{display:none}
+body.present #piece{position:fixed;inset:0;margin:0;width:100vw;height:100vh;min-height:0}
+body.present #piece canvas{cursor:default}
+body.present .lay{font-size:max(12px,1.15vw);line-height:1}
+body.present .lay .lb i{display:none}
+body.present .lay path{stroke-width:1}
+body.present #pres{display:block;position:fixed;inset:0;pointer-events:none;z-index:5}
+#pres .plab{position:absolute;left:4vw;top:4vh;font-size:max(11px,.85vw)}
+#pres .plab b{font-weight:900}
+#pres .cbox{position:absolute;left:4vw;bottom:8vh;width:30vw;opacity:0;transition:opacity 1.8s ease}
+#pres .cbox.on{opacity:1}
+#pres .cstep{font-size:max(12px,1vw);margin:0 0 .8em;font-weight:900;min-height:1.2em;transition:opacity .7s ease}
+#pres .cmain{font-size:max(22px,2.4vw);line-height:1.12;letter-spacing:-.01em;margin:0 0 .6em}
+#pres .csub{font-size:max(14px,1.2vw);line-height:1.3;margin:0 0 1.1em}
+#pres .ccode{font-family:var(--mono);font-size:max(13px,1.3vw);line-height:1.3;word-break:break-word}
+#pres .ccode span{display:block;font-family:var(--sans);font-size:max(11px,.85vw);margin-bottom:.35em;color:#555}
+#pres .pnum{position:absolute;right:3vw;bottom:4vh;font-size:max(11px,.85vw);font-variant-numeric:tabular-nums}
+body.present.idle,body.present.idle *{cursor:none !important}
+@media (max-aspect-ratio:6/5){
+  #pres .cbox{left:5vw;right:5vw;width:auto;bottom:5vh}
+  #pres .cmain{font-size:max(20px,4.2vw)}
+  #pres .csub{font-size:max(13px,2.3vw)}
+  #pres .ccode{font-size:max(12px,2.2vw)}
+  body.present .lay{font-size:max(11px,2vw)}
+}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<script>if (new URLSearchParams(location.search).has('present')) document.body.classList.add('present');</script>
+<main>
+  <p class="kick">Plate 07 · Sam v14 typical floor, iteration 9 · the run as a tower</p>
+  <p class="sec"><span class="lead">Computation Tower.</span> One run of the floor generator <code>sam_v14_unit_plans.py</code> took one second and 331,813 line events. Every shape the code built by hand, 2,268 of them, is lifted to the height of the moment it was made. One second becomes 800 feet. The design shapes crowd the base: 90% of them are made in the first fifth of the run. Above that, the four drawing passes and the 3D export run for most of the second and make few shapes, so the tower thins out into long, nearly empty storeys. It is a tower of the run's own effort.</p>
+</main>
+<div id="meta" class="side">
+  sam_v14_unit_plans.py, iteration 9<br>
+  3 files · 2,136 lines<br>
+  331,813 events in 1.0 s<br>
+  2,268 shapes from 74 lines<br>
+  1 s = 800 ft · plan about 128 ft across<br>
+  prep_tower.py → index.html
+</div>
+
+<div id="piece">
+  <canvas id="cv" aria-label="The run as a tower: shapes stacked by the moment the code made them"></canvas>
+  <div id="layA" class="lay"><svg></svg><div class="labs"></div>
+    <div class="cap l" data-cap="a"></div><div class="cap rt">◂ drag this edge: the other reading</div></div>
+  <div id="layB" class="lay"><svg></svg><div class="labs"></div>
+    <div class="cap rt" data-cap="b"></div></div>
+  <div id="split" tabindex="0" role="slider" aria-label="Drag to reveal the other reading" aria-valuemin="0" aria-valuemax="100"></div>
+  <div id="tip"></div>
+  <div id="err"></div>
+</div>
+<div id="ctl">
+  <div class="grp"><button id="play" type="button">play</button>
+    <input id="t" type="range" min="0" max="1000" step="1" value="1000" aria-label="Time in the run"></div>
+  <span id="read"></span>
+  <div class="grp">height: <button id="mT" type="button" class="on">true time</button><button id="mO" type="button">shape order</button></div>
+  <button id="reset" type="button">reset view</button>
+  <a href="?present">present</a>
+</div>
+
+<div id="pres" aria-live="polite">
+  <div class="plab"><b>Plate 07</b> · Computation Tower · Sam v14, iteration 9</div>
+  <div class="cbox"><div class="cstep"></div><div class="cmain"></div><div class="csub"></div><div class="ccode"></div></div>
+  <div class="cbox"><div class="cstep"></div><div class="cmain"></div><div class="csub"></div><div class="ccode"></div></div>
+  <div class="pnum"></div>
+</div>
+
+<main>
+  <p class="sec"><span class="lead">How to read it.</span> Height is time. A shape at 400 ft was made halfway through the run. Colour is time as well: steel at the start, brick at the end. The bands on the left say where the script was: setup, the homes, build, geometry, checks, core, the four drawing passes, then the 3D export. The thin line on the right marks the three times the ring core file runs. The grey plan on the ground is every shape at once, the finished floor and all its construction lines. Press play to build the tower in the order the code ran; the thin square is now. Point at a line, or tap it, to see the line of code that made it. Drag the right edge of the piece to slide in the other reading on black: height by shape order, one equal step per shape. That spreads the design phase out and squeezes drawing and export to a sliver. The <span class="lead">present</span> link plays the same piece full screen as a self-running sequence with captions.</p>
+  <p class="sec"><span class="lead">The bands.</span> Each band is where the script's top level had got to: the furthest line of the main file reached so far. Counting only which line ran most would get this wrong, because helpers written in the setup section run all through the run. The export's hottest line, <code>r2 = lambda v: round(v, 3)</code>, is one of them. The drawing section is cut into its four passes where the sheet routine (line 1132) starts again.</p>
+  <div id="bands"></div>
+  <p class="sec"><span class="lead">Made by.</span> <code>trace_run.py</code> ran the generator under a line tracer and kept every line event and every hand-built shape. <code>draw_trace.py</code> made Plate 06 and its data, <code>trace/web/trace.json</code>. <code>prep_tower.py</code> turns that file and the raw event stream, <code>it9_trace.npz</code>, into <code>tower_data.json</code>. This page draws it with three.js.</p>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const PRESENT = document.body.classList.contains('present');
+const RAMP = [[86,104,128],[60,120,140],[176,140,64],[160,60,52],[138,28,40]];
+function ramp(t){
+  t = Math.min(1, Math.max(0, t)) * 4;
+  const i = Math.min(3, Math.floor(t)), f = t - i;
+  return RAMP[i].map((c, k) => (c + (RAMP[i+1][k] - c) * f) / 255);
+}
+const fmt = n => n.toLocaleString('en-US');
+const piece = document.getElementById('piece');
+const errBox = document.getElementById('err');
+
+let D;
+try { D = await (await fetch('tower_data.json')).json(); }
+catch (e) { errBox.textContent = 'Could not load tower_data.json (open the page from a web server).'; throw e; }
+
+const NE = D.n_events, H = D.H, SH = D.shapes, N = SH.length;
+const KIND = D.kinds;
+const EVS = new Float64Array(N); SH.forEach((s, i) => EVS[i] = s[0]);
+// shapes with ev <= e
+function countUpTo(e){ let lo = 0, hi = N; while (lo < hi){ const m = (lo + hi) >> 1; if (EVS[m] <= e) lo = m + 1; else hi = m; } return lo; }
+function countBelow(e){ let lo = 0, hi = N; while (lo < hi){ const m = (lo + hi) >> 1; if (EVS[m] < e) lo = m + 1; else hi = m; } return lo; }
+const zoOfShape = i => i / (N - 1);
+const zoOfEvent = e => Math.min(1, countBelow(e) / (N - 1));
+const zoNow = e => Math.max(0, countUpTo(e) - 1) / (N - 1);
+
+// ---------- geometry: every shape as line segments ----------
+let nseg = 0; for (const s of SH) nseg += s[4].length / 2 - 1;
+const pos = new Float32Array(nseg * 6), att = new Float32Array(nseg * 6), col = new Float32Array(nseg * 6), gat = new Float32Array(nseg * 2);
+const PX = [], START = new Int32Array(N), CNT = new Int32Array(N);
+let w = 0, pp = 0;
+SH.forEach((s, i) => {
+  const xy = s[4], m = xy.length / 2, zt = s[0] / NE, zo = zoOfShape(i), et = s[0] / NE, c = ramp(et);
+  START[i] = pp / 2; CNT[i] = m;
+  for (let j = 0; j < xy.length; j++) PX.push(xy[j]);
+  pp += xy.length;
+  for (let j = 0; j < m - 1; j++){
+    for (const q of [j, j + 1]){
+      pos[w*3] = xy[q*2]; pos[w*3+1] = xy[q*2+1]; pos[w*3+2] = 0;
+      att[w*3] = zt; att[w*3+1] = zo; att[w*3+2] = et;
+      col[w*3] = c[0]; col[w*3+1] = c[1]; col[w*3+2] = c[2];
+      gat[w] = s[1];
+      w++;
+    }
+  }
+});
+const PXA = new Float32Array(PX);
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('a', new THREE.BufferAttribute(att, 3));
+geo.setAttribute('c', new THREE.BufferAttribute(col, 3));
+geo.setAttribute('gg', new THREE.BufferAttribute(gat, 1));
+geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, H/2), H);
+
+// highlight sets (present mode): A = previous scene, B = current, cross-faded by uHBlend.
+// A set is up to 4 event ranges (as fractions of the run) plus one source line g. "All" = (-1, 2).
+const ALL = () => [new THREE.Vector2(-1, 2), new THREE.Vector2(2, 2), new THREE.Vector2(2, 2), new THREE.Vector2(2, 2)];
+const U = { uMix:{value:0}, uH:{value:H}, uNow:{value:1}, uInv:{value:0} };
+const HU = { uHA:{value:ALL()}, uHB:{value:ALL()}, uGA:{value:-1}, uGB:{value:-1}, uHBlend:{value:1}, uFade:{value:1} };
+const VS = `
+attribute vec3 a; attribute vec3 c; attribute float gg;
+uniform float uMix, uH, uNow, uGhost;
+uniform vec2 uHA[4]; uniform vec2 uHB[4]; uniform float uGA, uGB, uHBlend;
+varying vec3 vC; varying float vA; varying float vH;
+float inSet(vec2 R0, vec2 R1, vec2 R2, vec2 R3, float G){
+  float e = a.z;
+  float h = 0.0;
+  if (e >= R0.x && e < R0.y) h = 1.0;
+  if (e >= R1.x && e < R1.y) h = 1.0;
+  if (e >= R2.x && e < R2.y) h = 1.0;
+  if (e >= R3.x && e < R3.y) h = 1.0;
+  if (G >= 0.0 && abs(gg - G) < 0.5) h = 1.0;
+  return h;
+}
+void main(){
+  float z = uGhost > 0.5 ? 0.0 : mix(a.x, a.y, uMix) * uH;
+  vA = (uGhost > 0.5 || a.z <= uNow + 1e-7) ? 1.0 : 0.0;
+  vC = c;
+  vH = mix(inSet(uHA[0], uHA[1], uHA[2], uHA[3], uGA), inSet(uHB[0], uHB[1], uHB[2], uHB[3], uGB), uHBlend);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, z, 1.0);
+}`;
+const FS = `
+uniform float uInv, uGhost, uAlpha, uFade;
+varying vec3 vC; varying float vA; varying float vH;
+void main(){
+  if (vA < 0.5) discard;
+  vec3 col = vC;
+  float al = uAlpha;
+  if (uGhost > 0.5) col = uInv > 0.5 ? vec3(0.62) : vec3(0.42);
+  else {
+    if (uInv > 0.5) col = mix(vC, vec3(1.0), 0.38);
+    col = mix(vec3(0.62), col, vH);
+    al = uAlpha * uFade * mix(0.12, 1.0, vH);
+  }
+  gl_FragColor = vec4(col, al);
+}`;
+const lineMat = (ghost, alpha) => new THREE.ShaderMaterial({
+  uniforms: { ...U, ...HU, uGhost:{value:ghost}, uAlpha:{value:alpha} },
+  vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false });
+const scene = new THREE.Scene();
+const ghost = new THREE.LineSegments(geo, lineMat(1, PRESENT ? 0.2 : 0.16)); ghost.renderOrder = 0; ghost.frustumCulled = false;
+const tower = new THREE.LineSegments(geo, lineMat(0, PRESENT ? 0.85 : 0.62)); tower.renderOrder = 2; tower.frustumCulled = false;
+scene.add(ghost, tower);
+
+// ---------- ruler (bands), ring core line, axis ----------
+// The ruler and the ring line turn with the camera's azimuth, so they stay on the screen's left and right.
+const AZ = 30 * Math.PI / 180, EL = 24 * Math.PI / 180;
+const RIGHT = new THREE.Vector2(Math.cos(AZ), Math.sin(AZ));
+const RR = 128;                                   // ruler distance from the axis, ft (shapes reach ~99 ft)
+const RUL = RIGHT.clone().multiplyScalar(-RR), RNG = RIGHT.clone().multiplyScalar(RR);
+const TK = RIGHT.clone().multiplyScalar(6);
+const BANDS = D.bands.map(b => ({...b, zt0: b.e0 / NE, zt1: b.e1 / NE, zo0: zoOfEvent(b.e0), zo1: zoOfEvent(b.e1)}));
+const RINGS = D.ring.map(b => ({...b, zt0: b.e0 / NE, zt1: b.e1 / NE, zo0: zoOfEvent(b.e0), zo1: zoOfEvent(b.e1)}));
+
+const AVS = `
+attribute vec2 zz; uniform float uMix, uH;
+void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, mix(zz.x, zz.y, uMix) * uH, 1.0); }`;
+const AFS = `uniform float uInv, uAlpha; void main(){ gl_FragColor = vec4(vec3(uInv), uAlpha); }`;
+function auxLines(segs, alpha){           // segs: [x,y,zt,zo, x,y,zt,zo] per segment
+  const p = [], z = [];
+  for (const s of segs) for (let k = 0; k < 2; k++){ p.push(s[k*4], s[k*4+1], 0); z.push(s[k*4+2], s[k*4+3]); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('zz', new THREE.Float32BufferAttribute(z, 2));
+  const o = new THREE.LineSegments(g, new THREE.ShaderMaterial({ uniforms: {...U, uAlpha:{value:alpha}},
+    vertexShader: AVS, fragmentShader: AFS, transparent: true, depthTest: false, depthWrite: false }));
+  o.frustumCulled = false; o.renderOrder = 3; return o;
+}
+const rulerSegs = [[RUL.x, RUL.y, 0, 0, RUL.x, RUL.y, 1, 1]];
+for (const b of BANDS) rulerSegs.push([RUL.x - TK.x, RUL.y - TK.y, b.zt0, b.zo0, RUL.x + TK.x, RUL.y + TK.y, b.zt0, b.zo0]);
+rulerSegs.push([RUL.x - TK.x, RUL.y - TK.y, 1, 1, RUL.x + TK.x, RUL.y + TK.y, 1, 1]);
+const ringSegs = [];
+for (const r of RINGS){
+  ringSegs.push([RNG.x, RNG.y, r.zt0, r.zo0, RNG.x, RNG.y, r.zt1, r.zo1]);
+  for (const [a, b] of [[r.zt0, r.zo0], [r.zt1, r.zo1]]) ringSegs.push([RNG.x - TK.x, RNG.y - TK.y, a, b, RNG.x, RNG.y, a, b]);
+}
+const axisSegs = [[0, 0, 0, 0, 0, 0, 1, 1]];
+const rulerObj = auxLines(rulerSegs, 0.7), ringObj = auxLines(ringSegs, 0.7);
+scene.add(rulerObj, ringObj, auxLines(axisSegs, 0.22));
+
+// now plane: a thin square, z set per pass
+const S = 140;
+const nowGeo = new THREE.BufferGeometry().setFromPoints([[-S,-S],[S,-S],[S,S],[-S,S]].map(p => new THREE.Vector3(p[0]/2, p[1]/2, 0)));
+const nowMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.8, depthTest: false });
+const nowLoop = new THREE.LineLoop(nowGeo, nowMat); nowLoop.renderOrder = 4; nowLoop.frustumCulled = false;
+const nowFill = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.035, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+nowFill.renderOrder = 1;
+scene.add(nowLoop, nowFill);
+
+// highlight of the shape under the pointer (at its height and on the ground)
+const hiMat = new THREE.LineBasicMaterial({ color: 0x000000, depthTest: false });
+const hiGeo = new THREE.BufferGeometry();
+const hiTop = new THREE.LineSegments(hiGeo, hiMat), hiGnd = new THREE.LineSegments(hiGeo, hiMat);
+hiTop.renderOrder = hiGnd.renderOrder = 5; hiTop.visible = hiGnd.visible = false;
+hiTop.frustumCulled = hiGnd.frustumCulled = false;
+scene.add(hiTop, hiGnd);
+
+// ---------- renderer, camera, controls ----------
+const canvas = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.autoClear = false;
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
+cam.up.set(0, 0, 1);
+const controls = new OrbitControls(cam, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+controls.minZoom = 0.4; controls.maxZoom = 40; controls.screenSpacePanning = true;
+if (PRESENT) controls.enabled = false;
+let VW = 1, VH = 1, LBH = 11;
+function frame(){            // ortho frustum that fits the whole tower plus the labels
+  const asp = VW / VH;
+  const viewH = H * Math.cos(EL) + 2 * RR * Math.sin(EL) + 120;
+  const viewW = Math.max(viewH * asp, VW < 600 ? 700 : 2 * RR + 360);
+  const vh = viewW / asp;
+  cam.left = -viewW/2; cam.right = viewW/2; cam.top = vh/2; cam.bottom = -vh/2;
+  cam.updateProjectionMatrix();
+}
+function resetView(){
+  const tgt = new THREE.Vector3(0, 0, H * 0.47), dist = 4000;
+  cam.position.set(tgt.x + dist*Math.sin(AZ)*Math.cos(EL), tgt.y - dist*Math.cos(AZ)*Math.cos(EL), tgt.z + dist*Math.sin(EL));
+  cam.zoom = 1; controls.target.copy(tgt); cam.updateProjectionMatrix(); controls.update();
+}
+function resize(){
+  const r = piece.getBoundingClientRect();
+  VW = Math.max(1, r.width); VH = Math.max(1, r.height);
+  renderer.setSize(VW, VH, false);
+  if (split >= oldW - 1) split = VW;      // keep the panel closed if it was closed
+  split = Math.min(split, VW); oldW = VW;
+  LBH = Math.max(11, parseFloat(getComputedStyle(layA).fontSize) * 1.25);   // label spacing follows the label size
+  frame(); placeSplit();
+}
+let split = 1e9, oldW = 1e9;
+resetView();
+
+// ---------- labels: one layer per reading, each clipped to its side of the divider ----------
+const layA = document.getElementById('layA'), layB = document.getElementById('layB');
+const CAPS = { a: layA.querySelector('[data-cap="a"]'), b: layB.querySelector('[data-cap="b"]') };
+function makeLayer(lay){
+  const box = lay.querySelector('.labs'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  lay.querySelector('svg').appendChild(path);
+  const mk = (cls, html) => { const e = document.createElement('div'); e.className = 'lb ' + cls; e.innerHTML = html; box.appendChild(e); return e; };
+  return { lay, path,
+    bands: BANDS.map(b => mk('r', b.label + '<i></i>')),
+    rings: RINGS.map(r => mk('ring', r.label.replace('ring core · ', 'ring core: ').replace(/, run by .*/, '').replace(/, called from .*/, '') + '<i></i>')),
+    top: mk('', ''), bot: mk('', ''), now: mk('', '') };
+}
+const LA = makeLayer(layA), LB = makeLayer(layB);
+const v3 = new THREE.Vector3();
+function proj(x, y, z){ v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * VW, (1 - v3.y) / 2 * VH]; }
+const secs = e => (e / NE * D.seconds).toFixed(3);
+let rotA = 0;                                    // camera azimuth minus the default azimuth
+const rot = (x, y) => [x * Math.cos(rotA) - y * Math.sin(rotA), x * Math.sin(rotA) + y * Math.cos(rotA)];
+let hiBand = null, hiRing = null;                // present mode: which labels stay at full strength
+
+function layout(L, m, planeE){
+  const zf = (a, b) => (a + (b - a) * m) * H;
+  const order = m > 0.5;
+  const [rx, ry] = rot(RUL.x, RUL.y), [gx, gy] = rot(RNG.x, RNG.y);
+  let d = '';
+  // bands, on the ruler, labels to the left; pushed apart from the bottom up
+  const items = BANDS.map((b, i) => {
+    const z0 = zf(b.zt0, b.zo0), z1 = zf(b.zt1, b.zo1);
+    const [x, y] = proj(rx, ry, (z0 + z1) / 2);
+    return { i, x, y };
+  }).sort((p, q) => q.y - p.y);
+  let prev = 1e9;
+  const colX = Math.min(...items.map(p => p.x)) - 22;
+  for (const p of items){
+    const y = Math.min(p.y, prev - LBH); prev = y;
+    const b = BANDS[p.i], el = L.bands[p.i];
+    el.style.left = colX + 'px'; el.style.top = y + 'px';
+    el.lastChild.textContent = order ? (b.shapes + (b.shapes === 1 ? ' shape' : ' shapes')) : (secs(b.e0) + '–' + secs(b.e1) + ' s');
+    el.classList.toggle('on', planeE < NE && planeE >= b.e0 && planeE < b.e1);
+    el.classList.toggle('dim', !!hiBand && !hiBand[p.i]);
+    d += `M${p.x.toFixed(1)} ${p.y.toFixed(1)}H${(p.x - 8).toFixed(1)}L${(colX + 3).toFixed(1)} ${y.toFixed(1)}`;
+  }
+  // ring core spans, on the right-hand line, labels to the right
+  const ri = RINGS.map((r, i) => { const z0 = zf(r.zt0, r.zo0), z1 = zf(r.zt1, r.zo1); const [x, y] = proj(gx, gy, (z0 + z1) / 2); return { i, x, y }; }).sort((p, q) => q.y - p.y);
+  prev = 1e9;
+  const colR = Math.max(...ri.map(p => p.x)) + 22;
+  for (const p of ri){
+    const y = Math.min(p.y, prev - LBH); prev = y;
+    const r = RINGS[p.i], el = L.rings[p.i];
+    el.style.left = colR + 'px'; el.style.top = y + 'px';
+    el.lastChild.textContent = order ? (r.shapes + ' shapes') : (fmt(r.n) + ' events');
+    el.classList.toggle('dim', !!hiRing && !hiRing[p.i]);
+    d += `M${p.x.toFixed(1)} ${p.y.toFixed(1)}H${(p.x + 8).toFixed(1)}L${(colR - 3).toFixed(1)} ${y.toFixed(1)}`;
+  }
+  L.path.setAttribute('d', d);
+  const [tx, ty] = proj(rx, ry, H), [bx, by] = proj(rx, ry, 0);
+  L.top.style.left = (tx + 10) + 'px'; L.top.style.top = ty + 'px';
+  L.top.textContent = order ? 'shape ' + fmt(N) : D.seconds.toFixed(1) + ' s · event ' + fmt(NE);
+  L.bot.style.left = (bx + 10) + 'px'; L.bot.style.top = by + 'px';
+  L.bot.textContent = order ? 'shape 1' : '0 s';
+  // now label at the corner of the now square (the corner on the screen's right)
+  if (planeE < NE){
+    const zn = (planeE / NE + (zoNow(planeE) - planeE / NE) * m) * H;
+    const [cx, cy] = rot(S/2 * RIGHT.x, S/2 * RIGHT.y);
+    const [nx, ny0] = proj(cx, cy, zn);
+    L.now.textContent = 'now · ' + secs(planeE) + ' s';
+    // keep clear of the ring-core labels and the end labels: step away from any label it would touch
+    const nw = L.now.offsetWidth || 90;
+    let ny = ny0;
+    const others = L.rings.map(e => [parseFloat(e.style.left), parseFloat(e.style.top), e.offsetWidth])
+      .concat([[bx + 10, by, L.bot.offsetWidth], [tx + 10, ty, L.top.offsetWidth]]);
+    for (let k = 0; k < 4; k++){
+      const hit = others.find(([ox, oy, ow]) => Math.abs(oy - ny) < LBH && nx + 8 < ox + ow && nx + 8 + nw > ox);
+      if (!hit) break;
+      ny = hit[1] + (ny0 >= hit[1] ? LBH : -LBH);
+    }
+    L.now.style.display = ''; L.now.style.left = (nx + 8) + 'px'; L.now.style.top = ny + 'px';
+  } else L.now.style.display = 'none';
+}
+
+// ---------- state ----------
+let mixA = 0, mixATarget = 0;           // 0 = true time on the white side, 1 = shape order
+let nowE = NE, planeE = NE, playing = false, lastT = 0;
+const PLAY_S = 16;                        // seconds for the whole run
+const slider = document.getElementById('t'), read = document.getElementById('read'), btnPlay = document.getElementById('play');
+const bandAt = e => (BANDS.find(b => e >= b.e0 && e < b.e1) || BANDS[BANDS.length - 1]).label;
+function setNow(e, fromSlider){
+  nowE = Math.max(0, Math.min(NE, e)); planeE = nowE;
+  U.uNow.value = nowE / NE;
+  if (PRESENT) return;
+  if (!fromSlider) slider.value = Math.round(nowE / NE * 1000);
+  read.textContent = 'event ' + fmt(Math.round(nowE)) + ' · ' + secs(nowE) + ' s · ' + bandAt(nowE) + ' · ' + fmt(countUpTo(nowE)) + ' shapes';
+}
+setNow(NE);
+slider.addEventListener('input', () => { playing = false; btnPlay.textContent = 'play'; btnPlay.classList.remove('on'); setNow(slider.value / 1000 * NE, true); });
+btnPlay.addEventListener('click', () => {
+  playing = !playing;
+  if (playing && nowE >= NE) setNow(0);
+  btnPlay.textContent = playing ? 'pause' : 'play'; btnPlay.classList.toggle('on', playing);
+  lastT = performance.now();
+});
+const mT = document.getElementById('mT'), mO = document.getElementById('mO');
+function setMode(order){
+  mixATarget = order ? 1 : 0; mT.classList.toggle('on', !order); mO.classList.toggle('on', order);
+  CAPS.a.textContent = 'height = ' + (order ? 'shape order' : 'true time');
+  CAPS.b.textContent = 'height = ' + (order ? 'true time' : 'shape order');
+}
+mT.addEventListener('click', () => setMode(false));
+mO.addEventListener('click', () => setMode(true));
+setMode(false);
+document.getElementById('reset').addEventListener('click', resetView);
+
+// ---------- divider (the inverted panel) ----------
+const splitEl = document.getElementById('split');
+function placeSplit(){
+  splitEl.style.left = split + 'px';
+  layA.style.clipPath = `inset(0 ${Math.max(0, VW - split)}px 0 0)`;
+  layB.style.clipPath = `inset(0 0 0 ${Math.min(VW, split)}px)`;
+  splitEl.setAttribute('aria-valuenow', Math.round(split / VW * 100));
+}
+let dragging = false;
+splitEl.addEventListener('pointerdown', e => { dragging = true; splitEl.setPointerCapture(e.pointerId); e.preventDefault(); });
+splitEl.addEventListener('pointermove', e => { if (!dragging) return; const r = piece.getBoundingClientRect(); split = Math.max(0, Math.min(VW, e.clientX - r.left)); placeSplit(); });
+splitEl.addEventListener('pointerup', () => { dragging = false; });
+splitEl.addEventListener('dblclick', () => { split = split > VW * 0.9 ? VW * 0.5 : VW; placeSplit(); });
+splitEl.addEventListener('keydown', e => {
+  const step = e.shiftKey ? 80 : 20;
+  if (e.key === 'ArrowLeft') split = Math.max(0, split - step); else if (e.key === 'ArrowRight') split = Math.min(VW, split + step); else return;
+  placeSplit(); e.preventDefault();
+});
+
+// ---------- picking: nearest visible shape in screen space (interactive mode only) ----------
+const tip = document.getElementById('tip');
+let picked = -1, pickSide = 0, pinned = false;
+const pickM = new THREE.Matrix4();
+function pick(sx, sy){
+  const side = sx > split ? 1 : 0;
+  const m = side ? 1 - mixA : mixA;
+  cam.updateMatrixWorld();
+  const M = pickM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+  const nVis = countUpTo(nowE);
+  let best = -1, bd = 7 * 7;
+  for (let i = 0; i < nVis; i++){
+    const z = (SH[i][0] / NE + (zoOfShape(i) - SH[i][0] / NE) * m) * H;
+    const s0 = START[i] * 2, c = CNT[i];
+    let px = 0, py = 0;
+    for (let j = 0; j < c; j++){
+      const x = PXA[s0 + j*2], y = PXA[s0 + j*2 + 1];
+      const cx = M[0]*x + M[4]*y + M[8]*z + M[12], cy = M[1]*x + M[5]*y + M[9]*z + M[13];   // ortho: w = 1
+      const qx = (cx + 1) / 2 * VW, qy = (1 - cy) / 2 * VH;
+      if (j > 0){
+        const dx = qx - px, dy = qy - py, L2 = dx*dx + dy*dy;
+        let t = L2 > 0 ? ((sx - px) * dx + (sy - py) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = px + t*dx - sx, ey = py + t*dy - sy, d2 = ex*ex + ey*ey;
+        if (d2 < bd){ bd = d2; best = i; }
+      }
+      px = qx; py = qy;
+    }
+  }
+  return [best, side];
+}
+function showPick(i, side, sx, sy){
+  picked = i; pickSide = side;
+  if (i < 0){ tip.style.display = 'none'; hiTop.visible = hiGnd.visible = false; return; }
+  const s = SH[i], info = D.code[String(s[1])];
+  const pts = [], xy = s[4];
+  for (let j = 0; j < xy.length / 2 - 1; j++) pts.push(new THREE.Vector3(xy[j*2], xy[j*2+1], 0), new THREE.Vector3(xy[j*2+2], xy[j*2+3], 0));
+  hiGeo.setFromPoints(pts);
+  hiTop.visible = hiGnd.visible = true;
+  tip.className = side ? 'inv' : '';
+  tip.innerHTML = '';
+  const head = document.createElement('b'); head.textContent = info[0] + ' : line ' + info[1];
+  tip.append(head, document.createTextNode(
+    '\n' + KIND[s[2]] + ' · shape ' + fmt(i + 1) + ' of ' + fmt(N) + ' · event ' + fmt(s[0]) + ' · ' + secs(s[0]) + ' s · ' + bandAt(s[0]) +
+    '\n' + info[2]));
+  tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  let x = sx + 14, y = sy + 14;
+  if (x + r.width > VW - 6) x = Math.max(6, sx - 14 - r.width);
+  if (y + r.height > VH - 6) y = Math.max(6, sy - 14 - r.height);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+let pending = null;
+if (!PRESENT){
+  canvas.addEventListener('pointermove', e => {
+    if (e.buttons || pinned || e.pointerType === 'touch') return;
+    const r = piece.getBoundingClientRect();
+    pending = [e.clientX - r.left, e.clientY - r.top];
+  });
+  canvas.addEventListener('pointerleave', () => { if (!pinned) { pending = null; showPick(-1, 0); } });
+  let down = null;
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]), dt = performance.now() - down[2];
+    down = null;
+    if (moved > 5 || dt > 500) return;
+    const r = piece.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+    const [i, side] = pick(sx, sy);
+    pinned = i >= 0; showPick(i, side, sx, sy);
+  });
+}
+
+// ---------- band list in the text ----------
+(function(){
+  const box = document.getElementById('bands');
+  const row = (cells, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; for (const c of cells){ const s = document.createElement('span'); s.textContent = c; d.appendChild(s); } box.appendChild(d); };
+  row(['band', 'height', 'events', 'shapes', 'lines that ran inside it'], 'h');
+  for (const b of BANDS) row([b.label, Math.round(b.zt0 * H) + '–' + Math.round(b.zt1 * H) + ' ft', fmt(b.n), String(b.shapes),
+    b.mix.map(([k, f]) => Math.round(f * 100) + '% ' + k).join(', ')]);
+  for (const r of RINGS) row([r.label.split(',')[0].replace('ring core · ', 'ring core: '), Math.round(r.zt0 * H) + '–' + Math.round(r.zt1 * H) + ' ft', fmt(r.n), String(r.shapes), r.label.split(', ')[1]]);
+})();
+
+// ---------- presentation mode: scripted scenes, synced to the replay ----------
+const bandBy = lab => BANDS.find(b => b.label === lab);
+const PASSES = [1, 2, 3, 4].map(k => bandBy('drawing ' + k));
+const EXPORT = bandBy('3D export'), CHECKS = bandBy('checks'), CORE = bandBy('core');
+const DESIGN_END = CORE ? CORE.e1 : 52154;
+// the line that made the most shapes (in the checks)
+const gCount = {}; for (const s of SH) gCount[s[1]] = (gCount[s[1]] || 0) + 1;
+const TOPG = +Object.keys(gCount).sort((a, b) => gCount[b] - gCount[a])[0];
+const TOPC = D.code[String(TOPG)];
+const nDesign = countBelow(DESIGN_END);
+const ringShapes = RINGS.reduce((s, r) => s + r.shapes, 0);
+const passMid = b => ((b.zt0 + b.zt1) / 2) * H;
+const deg = Math.PI / 180;
+const SCENES = [
+  { grp: 1, dur: 20, cam: { el: 24, tz: H * 0.47, zoom: 1 }, hi: null, build: true,
+    main: 'One second of computation, stacked 800 ft tall.',
+    sub: `Each of the ${fmt(N)} shapes the code built by hand sits at the height of the moment it was made. Colour is time too: steel early, brick late.` },
+  { grp: 2, dur: 13, cam: { el: 30, tz: 112, zoom: 2.6 }, hi: { r: [[0, DESIGN_END]] }, sweep: [0, DESIGN_END],
+    main: '90% of the shapes are made in the first fifth of the run.',
+    sub: `Setup, build, geometry, checks and core: the design itself. ${fmt(nDesign)} shapes in the bottom ${Math.round(DESIGN_END / NE * H)} ft.` },
+  { grp: 3, dur: 11, cam: { el: 40, tz: 100, zoom: 2.8 }, hi: { r: [], g: TOPG }, sweep: [CHECKS.e0, CHECKS.e1],
+    main: `One line in the checks makes ${fmt(gCount[TOPG])} of them.`,
+    sub: 'It tests every pair of fixtures in a home for overlap, and each test builds a shape.',
+    code: { where: `${TOPC[0]} · line ${TOPC[1]}`, text: TOPC[2] } },
+  { grp: 4, dur: 14, cam: { el: 30, tz: 92, zoom: 2.5 }, hi: { r: RINGS.map(r => [r.e0, r.e1]) }, sweep: [RINGS[0].e0, RINGS[RINGS.length - 1].e1],
+    main: 'The ring core file is run three times: for the units, the walls and the core.',
+    sub: `Each time the main script exec's ring_core_it8.py again. Its three runs make ${fmt(ringShapes)} of the shapes.`,
+    code: { where: 'sam_v14_unit_plans.py · lines 100, 470, 1023', text: 'exec(open(RING_PY, encoding="utf-8").read(), globals())' } },
+  ...PASSES.map((b, k) => ({ grp: 5, dur: 6.5, cam: { el: 20, tz: passMid(b), zoom: 1.9 }, hi: { r: [[b.e0, b.e1]] }, sweep: [b.e0, b.e1],
+    step: `drawing pass ${k + 1} of 4 · ${b.shapes} shapes`,
+    main: 'Then the script spends half its time drawing its own presentation sheets.',
+    sub: 'The same sheet routine runs four times, one pass after another, and makes very few shapes.',
+    code: { where: 'sam_v14_unit_plans.py · line 1133 · runs once per pass', text: 'o = [\'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" …' } })),
+  { grp: 6, dur: 14, cam: { el: 22, tz: H - 100, zoom: 2.1 }, hi: { r: [[EXPORT.e0, NE + 1]] }, sweep: [EXPORT.e0, NE - 1],
+    main: 'The busiest line rounds every number: r2 = lambda v: round(v, 3), run 46,259 times.',
+    sub: `It is called by the 3D export, which fills the top ${Math.round((1 - EXPORT.zt0) * H)} ft of the tower but makes only ${EXPORT.shapes} shapes.`,
+    code: { where: 'sam_v14_unit_plans.py · line 134 · run 46,259 times', text: 'r2 = lambda v: round(v, 3)' } },
+  { grp: 7, dur: 18, cam: { el: 24, tz: H * 0.47, zoom: 1 }, hi: null, morph: true,
+    main: 'The same shapes, spaced by order instead of time.',
+    sub: 'Give every shape an equal step and the design phase fills the tower. Drawing and export shrink to a sliver.' },
+];
+let T_ALL = 0; for (const s of SCENES){ s.t0 = T_ALL; T_ALL += s.dur; }
+const NGRP = SCENES[SCENES.length - 1].grp;
+const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+
+function bandOverlap(e0, e1, set){
+  if (!set) return true;
+  for (const [a, b] of set.r) if (a < e1 && b > e0) return true;
+  if (set.g != null){ for (const s of SH) if (s[1] === set.g && s[0] >= e0 && s[0] < e1) return true; }
+  return false;
+}
+function setHi(set){
+  for (let k = 0; k < 4; k++) HU.uHA.value[k].copy(HU.uHB.value[k]);
+  HU.uGA.value = HU.uGB.value;
+  const R = HU.uHB.value;
+  if (!set){ R[0].set(-1, 2); for (let k = 1; k < 4; k++) R[k].set(2, 2); HU.uGB.value = -1; }
+  else {
+    for (let k = 0; k < 4; k++){ const r = set.r[k]; if (r) R[k].set(r[0] / NE, r[1] / NE); else R[k].set(2, 2); }
+    HU.uGB.value = set.g != null ? set.g : -1;
+  }
+  HU.uHBlend.value = 0;
+  hiBand = set ? BANDS.map(b => bandOverlap(b.e0, b.e1, set)) : null;
+  hiRing = set ? RINGS.map(r => bandOverlap(r.e0, r.e1, set)) : null;
+}
+
+const pres = document.getElementById('pres');
+const boxes = [...pres.querySelectorAll('.cbox')], pnum = pres.querySelector('.pnum');
+let boxOn = 0, curScene = -1, clock = 0, paused = false, stepTimer = 0;
+const capKey = s => s.main + '|' + s.sub + '|' + (s.code ? s.code.text : '');
+function fillBox(bx, s){
+  bx.querySelector('.cstep').textContent = s.step || '';
+  bx.querySelector('.cmain').textContent = s.main;
+  bx.querySelector('.csub').textContent = s.sub || '';
+  const c = bx.querySelector('.ccode'); c.textContent = '';
+  if (s.code){ const wh = document.createElement('span'); wh.textContent = s.code.where; c.append(wh, document.createTextNode(s.code.text)); }
+}
+function enterScene(i){
+  const s = SCENES[i], prev = curScene >= 0 ? SCENES[curScene] : null;
+  curScene = i;
+  setHi(s.hi);
+  if (!prev || capKey(prev) !== capKey(s)){
+    boxOn = 1 - boxOn;
+    fillBox(boxes[boxOn], s);
+    boxes[boxOn].classList.add('on'); boxes[1 - boxOn].classList.remove('on');
+  } else {                         // same caption, new step: fade only the small step line
+    const st = boxes[boxOn].querySelector('.cstep');
+    st.style.opacity = 0; clearTimeout(stepTimer);
+    stepTimer = setTimeout(() => { st.textContent = s.step || ''; st.style.opacity = 1; }, 700);
+  }
+  pnum.textContent = s.grp + ' / ' + NGRP;
+}
+function sceneAt(t){ for (let i = SCENES.length - 1; i >= 0; i--) if (t >= SCENES[i].t0) return i; return 0; }
+
+// camera state, chased smoothly toward the script (so nothing ever jumps)
+const camCur = { az: AZ, el: EL, tz: H * 0.47, zoom: 1 };
+const vT = new THREE.Vector3(), vD = new THREE.Vector3();
+function applyPresentCamera(){
+  const { az, el, tz, zoom } = camCur;
+  cam.zoom = zoom; cam.updateProjectionMatrix();
+  const worldW = (cam.right - cam.left) / zoom, worldH = (cam.top - cam.bottom) / zoom;
+  const wide = VW / VH >= 1.2;
+  const axisFrac = wide ? 0.67 : 0.5, upFrac = wide ? 0 : 0.14;   // tower axis to the right of the captions
+  const r = [Math.cos(az), Math.sin(az), 0];
+  const u = [-Math.sin(el) * Math.sin(az), Math.sin(el) * Math.cos(az), Math.cos(el)];
+  const ox = -(axisFrac - 0.5) * worldW, oy = upFrac * worldH;
+  vT.set(r[0] * ox + u[0] * oy, r[1] * ox + u[1] * oy, tz + u[2] * oy);
+  vD.set(Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)).multiplyScalar(4000);
+  cam.position.copy(vT).add(vD); cam.up.set(0, 0, 1); cam.lookAt(vT);
+}
+function presentStep(dt){
+  if (!paused) clock = (clock + dt * SPEED) % T_ALL;
+  const i = sceneAt(clock), s = SCENES[i], tau = clock - s.t0;
+  if (i !== curScene) enterScene(i);
+  if (HU.uHBlend.value < 1) HU.uHBlend.value = Math.min(1, HU.uHBlend.value + dt / 1.8);
+  // replay: scene 1 builds the tower; later scenes keep it whole and sweep the "now" square through their part
+  if (s.build){ setNow(NE * Math.min(1, Math.max(0, (tau - 1) / 15))); planeE = nowE; }   // linear: true time
+  else { nowE = NE; U.uNow.value = 1; planeE = s.sweep ? s.sweep[0] + (s.sweep[1] - s.sweep[0]) * Math.min(1, tau / (s.dur - 0.5)) : NE; }
+  // height reading: the last scene morphs to shape order and back, then fades for the loop
+  let m = 0, fade = 1;
+  if (s.morph){
+    m = tau < 3 ? 0 : tau < 8 ? smooth((tau - 3) / 5) : tau < 12 ? 1 : smooth(1 - (tau - 12) / 4);
+    fade = tau < 16 ? 1 : 1 - smooth((tau - 16) / 1.8);
+  }
+  mixA = m; HU.uFade.value = fade;
+  // camera: ease from the previous scene's view over 5 s, a slow full turn per loop, chased for smoothness
+  const p = SCENES[(i - 1 + SCENES.length) % SCENES.length].cam, q = s.cam, k = smooth(tau / 5);
+  const tgt = { az: AZ + 2 * Math.PI * clock / T_ALL, el: (p.el + (q.el - p.el) * k) * deg, tz: p.tz + (q.tz - p.tz) * k, zoom: p.zoom + (q.zoom - p.zoom) * k };
+  const c = 1 - Math.exp(-dt / 0.7);
+  let da = tgt.az - camCur.az; da = Math.atan2(Math.sin(da), Math.cos(da));
+  camCur.az += da * c; camCur.el += (tgt.el - camCur.el) * c; camCur.tz += (tgt.tz - camCur.tz) * c; camCur.zoom += (tgt.zoom - camCur.zoom) * c;
+  applyPresentCamera();
+}
+if (PRESENT){
+  split = 1e9;
+  // speaker keys (optional): space pause, arrows step scenes, F fullscreen
+  addEventListener('keydown', e => {
+    if (e.key === ' '){ paused = !paused; e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      const i = sceneAt(clock), n = SCENES.length;
+      const j = e.key === 'ArrowRight' ? (i + 1) % n : (clock - SCENES[i].t0 > 1.5 ? i : (i - 1 + n) % n);
+      clock = SCENES[j].t0 + 0.001; e.preventDefault();
+    }
+    else if (e.key === 'f' || e.key === 'F'){
+      const pr = !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.();
+      if (pr && pr.catch) pr.catch(() => {});
+    }
+  });
+  // hide the cursor after 2 s without movement
+  let idleT = 0;
+  const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2000); };
+  addEventListener('pointermove', wake); wake();
+}
+
+// ---------- render ----------
+new ResizeObserver(resize).observe(piece);
+resize();
+function pass(x0, x1, m, inv){
+  if (x1 - x0 < 1) return;
+  renderer.setScissor(x0, 0, x1 - x0, VH);
+  renderer.setClearColor(inv ? 0x000000 : 0xffffff, 1);
+  renderer.clear();
+  U.uMix.value = m; U.uInv.value = inv;
+  const showNow = planeE < NE;
+  nowLoop.visible = nowFill.visible = showNow;
+  if (showNow){
+    const zn = (planeE / NE + (zoNow(planeE) - planeE / NE) * m) * H;
+    nowLoop.position.z = nowFill.position.z = zn;
+    nowMat.color.setScalar(inv); nowFill.material.color.setScalar(inv);
+  }
+  const mine = picked >= 0 && (inv ? 1 : 0) === pickSide;
+  hiTop.visible = hiGnd.visible = mine;
+  if (mine){
+    hiTop.position.z = (SH[picked][0] / NE + (zoOfShape(picked) - SH[picked][0] / NE) * m) * H;
+    hiMat.color.setScalar(inv);
+  }
+  renderer.render(scene, cam);
+}
+function tick(t){
+  requestAnimationFrame(tick);
+  const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0;
+  lastT = t;
+  if (PRESENT) presentStep(dt);
+  else {
+    if (playing){
+      setNow(nowE + dt / PLAY_S * NE);
+      if (nowE >= NE){ playing = false; btnPlay.textContent = 'play'; btnPlay.classList.remove('on'); }
+    }
+    mixA += (mixATarget - mixA) * 0.12; if (Math.abs(mixATarget - mixA) < 1e-3) mixA = mixATarget;
+    controls.update();
+  }
+  // keep the ruler on the screen's left and the ring line on its right, whatever the azimuth
+  const tg = PRESENT ? vT : controls.target;
+  rotA = Math.atan2(cam.position.x - tg.x, -(cam.position.y - tg.y)) - AZ;
+  rulerObj.rotation.z = ringObj.rotation.z = rotA;
+  if (pending){ const [sx, sy] = pending; pending = null; const [i, side] = pick(sx, sy); showPick(i, side, sx, sy); }
+  renderer.setViewport(0, 0, VW, VH);
+  renderer.setScissorTest(true);
+  pass(0, Math.min(VW, split), mixA, 0);
+  pass(Math.min(VW, split), VW, 1 - mixA, 1);
+  renderer.setScissorTest(false);
+  layout(LA, mixA, planeE);
+  if (split < VW - 1) layout(LB, 1 - mixA, planeE);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

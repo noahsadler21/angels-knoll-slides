@@ -1,0 +1,416 @@
+{
+ "geoid_n_m": -35.9,
+ "layers": {
+  "lidar": 1116378,
+  "trees": 969025
+ },
+ "labels": [
+  {
+   "kind": "boring",
+   "name": "boring AL-BA-1",
+   "label": "AL-BA-1 (2018-05-10): fill 2.0 ft, rock 2.0 ft; water no free water; slight seepage ~30 ft; Wood reports seepage at ~El 270 in the upper cut portion of the site",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.2504751572161,
+   "lat": 34.05137858227779,
+   "h": 80.68623317199999,
+   "el_top": 352.5,
+   "el_bot": 266.5
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-CB-1",
+   "label": "AL-CB-1 (2018-05-14): fill 1.5 ft, rock 1.5 ft; water not encountered",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.2504715404776,
+   "lat": 34.05136100696842,
+   "h": 80.5338328672,
+   "el_top": 352.0,
+   "el_bot": 221.0
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-CB-2",
+   "label": "AL-CB-2 (2018-05): fill 3.0 ft, rock 3.0 ft; water not encountered",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.25062250909929,
+   "lat": 34.051331575452984,
+   "h": 80.22903225760001,
+   "el_top": 351.0,
+   "el_bot": 151.0
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-RW-1",
+   "label": "AL-RW-1 (2018-05-14/15): fill 14.0 ft, rock 25.0 ft; water wet from ~21 ft (perched water in alluvium over bedrock); well screened in alluvium",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.25003137322705,
+   "lat": 34.05103465808842,
+   "h": 61.636195072,
+   "el_top": 290.0,
+   "el_bot": 70.0
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-LCA68-B9",
+   "label": "AL-LCA68-B9 (1968-08-16): fill 8.0 ft, rock 8.0 ft; water not encountered",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.25094426564101,
+   "lat": 34.051223417344396,
+   "h": 77.60774701503999,
+   "el_top": 342.4,
+   "el_bot": 312.4
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-LCA76-B1",
+   "label": "AL-LCA76-B1 (1976-06-07): fill 6.5 ft, rock 6.5 ft; water not encountered",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.25097045217106,
+   "lat": 34.05092035676284,
+   "h": 67.5798069592,
+   "el_top": 309.5,
+   "el_bot": 269.5
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-LCA76-B5",
+   "label": "AL-LCA76-B5 (1976-06-07): fill 6.0 ft, rock 21.5 ft; water 17",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.25037013734311,
+   "lat": 34.050563123445855,
+   "h": 59.6549911096,
+   "el_top": 283.5,
+   "el_bot": 258.5
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-LCA88-B4",
+   "label": "AL-LCA88-B4 (1988-03-22/23): fill 1.5 ft, rock 1.5 ft; water not reported on first sheet",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.25057870555645,
+   "lat": 34.051526611016655,
+   "h": 80.25951231856001,
+   "el_top": 351.1,
+   "el_bot": 311.1
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-LC93-B1",
+   "label": "AL-LC93-B1 (1993-04-23): fill 9.0 ft, rock not reached; water 24",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.24988373916803,
+   "lat": 34.051132431542875,
+   "h": 62.398196596,
+   "el_top": 292.5,
+   "el_bot": 262.5
+  },
+  {
+   "kind": "boring",
+   "name": "boring AL-LC93-B2",
+   "label": "AL-LC93-B2 (1993-04-23): fill 1.0 ft, rock 1.0 ft; water not encountered",
+   "conf": "D",
+   "source": "Wood 2018 / LeRoy Crandall 1968-93 logs (borings.geojson)",
+   "lon": -118.25057356377742,
+   "lat": 34.05156246903509,
+   "h": 80.68623317199999,
+   "el_top": 352.5,
+   "el_bot": 312.5
+  },
+  {
+   "kind": "feature",
+   "name": "perched groundwater",
+   "label": "perched water on top of the siltstone, 17-24 ft below grade (B-5 1976: 17 ft; RW-1: ~21 ft; 1993 B-1: 24 ft)",
+   "conf": "D at borings / I sheet",
+   "source": "borings.geojson; geotech README",
+   "lon": -118.25027804750383,
+   "lat": 34.05082623457483,
+   "h": 60.416992633599996,
+   "el_top": 312.0,
+   "el_bot": 259.0
+  },
+  {
+   "kind": "feature",
+   "name": "data marker",
+   "label": "slight seepage ~El 270 in the upper cut (Wood 2018)",
+   "conf": "D",
+   "source": "Wood 2018",
+   "lon": -118.2504751572161,
+   "lat": 34.05137858227779,
+   "h": 48.5297688592,
+   "el_top": 273.0,
+   "el_bot": 267.0
+  },
+  {
+   "kind": "feature",
+   "name": "data marker",
+   "label": "VOCs up to 190 ppm from 18 ft in the rock (Wood 2018)",
+   "conf": "D",
+   "source": "Wood 2018",
+   "lon": -118.25003157583544,
+   "lat": 34.05103444177927,
+   "h": 49.1393700784,
+   "el_top": 275.0,
+   "el_bot": 269.0
+  },
+  {
+   "kind": "feature",
+   "name": "retaining wall",
+   "label": "'Great Wall of Bunker Hill' (stone counterfort wall behind 329-343 S Hill), c.1903; retained 30 ft; footing 4 ft below the low side [G]",
+   "conf": "medium",
+   "source": "retaining_walls.geojson (LiDAR heights)",
+   "lon": -118.24996981290903,
+   "lat": 34.05139468813636,
+   "h": 64.5318008632,
+   "el_top": 325.5,
+   "el_bot": 292.0
+  },
+  {
+   "kind": "feature",
+   "name": "retaining wall",
+   "label": "Angels Knoll concrete retaining walls along Hill St (361 S Hill), unknown (post-1960s); retained 12 ft; footing 4 ft below the low side [G]",
+   "conf": "medium",
+   "source": "retaining_walls.geojson (LiDAR heights)",
+   "lon": -118.25030717986911,
+   "lat": 34.05087373315929,
+   "h": 57.399466598560004,
+   "el_top": 302.1,
+   "el_bot": 285.6
+  },
+  {
+   "kind": "feature",
+   "name": "California Plaza deck + garage",
+   "label": "California Plaza deck (LiDAR top) over a 3-level garage (levels + 30 ft columns assumed)",
+   "conf": "D deck / G garage",
+   "source": "LiDAR 2023; foundations_table.csv (3 levels assumed)",
+   "lon": -118.25099248297799,
+   "lat": 34.05161764248661,
+   "h": 84.16096012143998,
+   "el_top": 389.9,
+   "el_bot": 352.0
+  },
+  {
+   "kind": "feature",
+   "name": "buried remains",
+   "label": "basement of a Hill St block (4th St corner): walls + slab may survive under the fill [I existence / G size]",
+   "conf": "I/G",
+   "source": "Sanborn 1906/1953; IS 2019 site history; era sections",
+   "lon": -118.25045732156786,
+   "lat": 34.05056338227174,
+   "h": 51.85209550384,
+   "el_top": 283.9,
+   "el_bot": 275.6
+  },
+  {
+   "kind": "feature",
+   "name": "buried remains",
+   "label": "basement, 357 S Hill (Black Building, 1913) - 2 fuel-oil tanks 1922 / 1954: walls + slab may survive under the fill [I existence / G size]",
+   "conf": "I/G",
+   "source": "Sanborn 1906/1953; IS 2019 site history; era sections",
+   "lon": -118.25034056066887,
+   "lat": 34.050687592162795,
+   "h": 50.41953263871999,
+   "el_top": 279.2,
+   "el_bot": 270.9
+  },
+  {
+   "kind": "feature",
+   "name": "buried remains",
+   "label": "basement, 349-351 S Hill (Wright Block, 1904): walls + slab may survive under the fill [I existence / G size]",
+   "conf": "I/G",
+   "source": "Sanborn 1906/1953; IS 2019 site history; era sections",
+   "lon": -118.25022938712586,
+   "lat": 34.050806730062945,
+   "h": 50.663373126399996,
+   "el_top": 280.0,
+   "el_bot": 271.8
+  },
+  {
+   "kind": "feature",
+   "name": "buried remains",
+   "label": "basement of a Hill St block: walls + slab may survive under the fill [I existence / G size]",
+   "conf": "I/G",
+   "source": "Sanborn 1906/1953; IS 2019 site history; era sections",
+   "lon": -118.25011795250975,
+   "lat": 34.0509257000942,
+   "h": 51.029133857919994,
+   "el_top": 281.2,
+   "el_bot": 272.9
+  },
+  {
+   "kind": "feature",
+   "name": "buried remains",
+   "label": "UST 1922 (fuel oil), 357 S Hill; position + 8 ft x 20 ft size assumed",
+   "conf": "D record / G place",
+   "source": "IS 2019 Phase I ESA (LADBS / LAFD UST records)",
+   "lon": -118.25026437264869,
+   "lat": 34.05060637113494,
+   "h": 50.11473202912,
+   "el_top": 278.2,
+   "el_bot": 270.2
+  },
+  {
+   "kind": "feature",
+   "name": "buried remains",
+   "label": "UST 1954 (fuel oil) - abandoned in place 1967, 357 S Hill; position + 8 ft x 20 ft size assumed",
+   "conf": "D record / G place",
+   "source": "IS 2019 Phase I ESA (LADBS / LAFD UST records)",
+   "lon": -118.25022350421801,
+   "lat": 34.05065044976082,
+   "h": 50.23665227296001,
+   "el_top": 278.6,
+   "el_bot": 270.6
+  }
+ ],
+ "borings": [
+  {
+   "id": "AL-BA-1",
+   "x": 108.38843516714726,
+   "z": -36.866409805651465,
+   "g": 352.5,
+   "g_now": 353.3745067034695,
+   "fill": 2,
+   "rock": 2,
+   "gw": "no free water; slight seepage ~30 ft; Wood reports seepage at ~El 270 in the upper cut portion of the site"
+  },
+  {
+   "id": "AL-CB-1",
+   "x": 103.95642844247048,
+   "z": -32.08691314879314,
+   "g": 352.0,
+   "g_now": 352.9980494458261,
+   "fill": 1.5,
+   "rock": 1.5,
+   "gw": "not encountered"
+  },
+  {
+   "id": "AL-CB-2",
+   "x": 67.53314529822967,
+   "z": -61.5540915014063,
+   "g": 351.0,
+   "g_now": 351.33082783820873,
+   "fill": 3,
+   "rock": 3,
+   "gw": "not encountered"
+  },
+  {
+   "id": "AL-RW-1",
+   "x": 91.54931899761144,
+   "z": 146.2412563333315,
+   "g": 290.0,
+   "g_now": 289.95852746797686,
+   "fill": 14,
+   "rock": 25,
+   "gw": "wet from ~21 ft (perched water in alluvium over bedrock); well screened in alluvium"
+  },
+  {
+   "id": "AL-LCA68-B9",
+   "x": -23.371706962203127,
+   "z": -114.29788482432045,
+   "g": 342.4,
+   "g_now": 342.38171834436764,
+   "fill": 8,
+   "rock": 8,
+   "gw": "not encountered"
+  },
+  {
+   "id": "AL-LCA76-B1",
+   "x": -115.73096184953302,
+   "z": -52.717364456751646,
+   "g": 309.5,
+   "g_now": 323.6958948005399,
+   "fill": 6.5,
+   "rock": 6.5,
+   "gw": "not encountered"
+  },
+  {
+   "id": "AL-LCA76-B5",
+   "x": -107.39614826365481,
+   "z": 170.78531856952438,
+   "g": 283.5,
+   "g_now": 284.80731719821324,
+   "fill": 6,
+   "rock": 21.5,
+   "gw": 17
+  },
+  {
+   "id": "AL-LCA88-B4",
+   "x": 131.9384013276167,
+   "z": -94.79249407525077,
+   "g": 351.1,
+   "g_now": 360.79922944197176,
+   "fill": 1.5,
+   "rock": 1.5,
+   "gw": "not reported on first sheet"
+  },
+  {
+   "id": "AL-LC93-B1",
+   "x": 147.0604896049402,
+   "z": 159.64778861191553,
+   "g": 292.5,
+   "g_now": 293.3540775827056,
+   "fill": 9,
+   "rock": null,
+   "gw": 24
+  },
+  {
+   "id": "AL-LC93-B2",
+   "x": 143.18460635059634,
+   "z": -101.63833056087951,
+   "g": 352.5,
+   "g_now": 354.2525385579819,
+   "fill": 1,
+   "rock": 1,
+   "gw": "not encountered"
+  }
+ ],
+ "block": [
+  [
+   -118.25198949316326,
+   34.05093683877639
+  ],
+  [
+   -118.25085488616304,
+   34.052148170003704
+  ],
+  [
+   -118.24918401845812,
+   34.05107380908738
+  ],
+  [
+   -118.25031862545835,
+   34.04986247786006
+  ]
+ ],
+ "parcel": [
+  [
+   -118.25131302214099,
+   34.05094896603682
+  ],
+  [
+   -118.2507051969623,
+   34.05159789348002
+  ],
+  [
+   -118.24985670945588,
+   34.0510523195772
+  ],
+  [
+   -118.25046453463459,
+   34.050403392133994
+  ]
+ ],
+ "center": [
+  -118.2505867558107,
+  34.05100532393188,
+  61.636195072
+ ]
+}

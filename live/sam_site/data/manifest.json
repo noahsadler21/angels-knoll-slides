@@ -1,0 +1,221 @@
+{
+  "frame": {
+    "ref_lat": 34.0509068,
+    "ref_lon": -118.250825,
+    "m_per_deg_lat": 110923.2844,
+    "m_per_deg_lon": 92329.607,
+    "z": "NAVD88 metres",
+    "note": "X east, Y north, metres. Same frame as 20_Site-Survey and 60_Point-Cloud."
+  },
+  "window": [
+    -400.0,
+    -400.0,
+    400.0,
+    400.0
+  ],
+  "built": "2026-10-05",
+  "layers": [
+    {
+      "id": "terrain",
+      "file": "terrain_u16.bin",
+      "type": "heightgrid",
+      "nx": 800,
+      "ny": 800,
+      "cell": 1.0,
+      "origin": [
+        -400.0,
+        -400.0
+      ],
+      "z0": 77.0,
+      "z_scale": 0.01,
+      "row_order": "south-to-north",
+      "source": "USGS 3DEP LPC CA_LosAngeles_1_B23 (2023), class-2 ground, mean per 1 m cell; gaps under buildings filled by nearest ground then smoothed",
+      "measured_fraction": 0.5725,
+      "rights": "public domain"
+    },
+    {
+      "id": "imagery",
+      "file": "naip_ortho.jpg",
+      "type": "image",
+      "bounds": [
+        -400.0,
+        -480.55,
+        400.0,
+        480.55
+      ],
+      "source": "USDA NAIP via USGS The National Map, USGSNAIPImagery ImageServer",
+      "gsd_m": 0.296,
+      "rights": "public domain",
+      "note": "The server keeps square pixels in degrees, so a 2700x2700 request over the 800 m box widened the latitude range: the image really spans Y -480.55..480.55 m (verified from the exportImage f=json reply)."
+    },
+    {
+      "id": "buildings",
+      "file": "buildings.json",
+      "type": "extrusions",
+      "count": 174,
+      "source": "OpenStreetMap building footprints; base = 5th pct ground, top = 90th pct highest lidar return inside the footprint (USGS 3DEP 2023). 'parts' = stepped massing: 0.5 m lidar DSM clustered into terraces, each a slab from the level below to its own top; rings closed, exterior CCW, holes CW",
+      "rights": "footprints (c) OpenStreetMap contributors, ODbL; heights public domain",
+      "roof_features": "roof_features.json",
+      "roof_features_source": "_build/build_roofs.py: lidar returns (B23 2023, class 1) standing 0.9-16 m above each part's exposed roof, rasterised at 0.5 m and fitted with oriented rectangles; parapet height = 90th pct of returns in the 1.2 m roof-edge band. What each structure is (penthouse, HVAC, tank, mast, parked car) is interpreted in js/buildings/details.js",
+      "facade_detail": "js/buildings/: parapets/copings on every exposed roof edge (lidar height where measured); cornices, belt courses, plinths, fins/piers, awnings, canopies, blank sign panels, fire escapes, balconies inferred from OSM era/use and height",
+      "textures": "Poly Haven CC0 1.0 (data/assets/*_1k.jpg): large_red_bricks, brown_brick_02, granite_wall, large_sandstone_blocks, grey_plaster, concrete_panels, concrete_tile_facade, stone_tile_wall, granite_tile_03, white_stucco, yellow_bricks, bitumen",
+      "facade_palettes": "facade_palettes.json",
+      "facade_palettes_source": "_build/build_palettes.py from the user's Bunker Hill project (SAMS EXPERIMENT grand_avenue/facade_side_colors.csv, imagery/facade_colors.csv; copies in _build/sams/): sunlit facade colours measured from Wikimedia Commons photos (per-photo licences in _build/sams/photo_index.csv and photo_credits.csv), matched to 19 footprints by lon/lat; colours are measurements, no photo is shown"
+    },
+    {
+      "id": "cloud",
+      "file": "parcel_cloud_B23.ply",
+      "type": "pointcloud",
+      "source": "60_Point-Cloud/Cloud/AngelsKnoll_B23_aoi.ply -- B23 lidar, parcel + 25 m, NAIP colour (colour_measured flag per point)",
+      "rights": "public domain"
+    },
+    {
+      "id": "trees",
+      "file": "trees.json",
+      "type": "trees",
+      "source": "60_Point-Cloud/Trees -- Carlberg Associates inventory (May 2018) on the OLIN Tree Survey and Removal Plan (2020), registered to the parcel; 2023 lidar presence"
+    },
+    {
+      "id": "street_trees",
+      "type": "trees",
+      "file": "street_trees.json",
+      "count": 440,
+      "source": "City of Los Angeles StreetsLA Urban Forestry street tree inventory (Street Trees Master) -- https://services1.arcgis.com/PTh9WC0Sf2WS7AAq/arcgis/rest/services/Street_Trees_Master_-_Public_View/FeatureServer/0, inventoried 2020-06-19 to 2026-02-27, queried 2026-10-05; height and crown spread from the 2023 USGS 3DEP lidar where a canopy was found; excludes vacant planting sites, points inside the parcel and points duplicating the survey's right-of-way London planes (trees.json ST132-ST139, which stay authoritative)",
+      "rights": "City of Los Angeles open data (public ArcGIS Online view, no licence stated); lidar measurements public domain"
+    },
+    {
+      "id": "context_trees",
+      "type": "trees",
+      "file": "context_trees.json",
+      "count": 1022,
+      "source": "USGS 3DEP lidar 2023 canopy segmentation -- USGS 3DEP CA_LosAngeles_1_B23; non-building returns > 2.5 m, 0.5 m CHM, local maxima + watershed; crowns already covered by trees.json or street_trees.json excluded. Species unknown (142 tagged palm by form). Companion canopy mask: canopy_mask.png (NAIP grid)",
+      "rights": "public domain"
+    },
+    {
+      "id": "parcel",
+      "file": "parcel.json",
+      "type": "ring",
+      "source": "20_Site-Survey/Angels-Knoll.geojson (City of LA Landbase, APN 5149010951)"
+    },
+    {
+      "id": "groundcover",
+      "type": "groundcover",
+      "depends": [
+        "cloud",
+        "imagery"
+      ],
+      "source": "Procedural grass and low shrubs planted at every lidar low-cover (0.15-0.5 m) and shrub (0.5-2 m) return inside the parcel; heights from height above ground, colour from NAIP. Species unknown: no herbaceous survey exists."
+    },
+    {
+      "id": "terrain_fine",
+      "type": "ground",
+      "file": "terrain_fine_u16.bin",
+      "nx": 1119,
+      "ny": 1199,
+      "cell": 0.5,
+      "origin": [
+        -259.5,
+        -199.5
+      ],
+      "z0": 77.0,
+      "z_scale": 0.01,
+      "measured_fraction": 0.5279,
+      "row_order": "south-to-north",
+      "vertex_registered": true,
+      "source": "USGS 3DEP LPC CA_LosAngeles_1_B23 (2023) class-2 ground: median per 0.5 m cell, 3x3 robust/bilateral clean-up (measured); empty cells: nearest measured cell within 1 m, else the 1 m DTM fill, lowered below the building base inside footprints (inferred); outer 4 m blended into the 1 m DTM. Drawn by the terrain layer in place of the 1 m mesh over this extent.",
+      "rights": "public domain"
+    },
+    {
+      "id": "imagery_ground",
+      "file": "naip_ground.jpg",
+      "type": "image",
+      "bounds": [
+        -400.0,
+        -480.55,
+        400.0,
+        480.55
+      ],
+      "source": "naip_ortho.jpg (same true bounds) with tree crowns painted out (canopy_mask.png (lidar canopy), grown into adjacent vegetation-coloured pixels; 14.4% of pixels are INVENTED ground: membrane fill + mirrored grain) and building footprints darkened. Drapes the terrain; roofs and ground cover still use naip_ortho.jpg.",
+      "rights": "public domain (USDA NAIP)"
+    },
+    {
+      "id": "ground_class",
+      "file": "ground_class.png",
+      "type": "image",
+      "bounds": [
+        -400.0,
+        -400.0,
+        400.0,
+        400.0
+      ],
+      "colour": "data",
+      "source": "Surface classes, INFERRED: R asphalt (OSM at-grade carriageways buffered by width or lanes x 3.3 m, plus dark neutral photo pixels), G paving (light neutral photo pixels off the carriageway), B building footprint (unseen ground); earth = remainder. Steers the terrain's close-up detail textures only.",
+      "rights": "derived; footprints and roads (c) OpenStreetMap contributors, ODbL"
+    },
+    {
+      "id": "tunnels",
+      "type": "tunnels",
+      "file": "tunnels.json",
+      "source": "OpenStreetMap tunnel=yes / bridge=yes roads (Overpass, 2026-10-08). Portal = where the tunnel way meets a lidar cliff (USGS 3DEP 2023); road grade and hill top measured; sections (width, clearance, shape) from the SAMS EXPERIMENT tunnel inventory (gis/tunnels, published or assumed per tunnel, see each portal), else the OSM man_made=tunnel outline with an assumed height. Bridge decks: lidar class 17.",
+      "rights": "(c) OpenStreetMap contributors, ODbL; lidar public domain"
+    },
+    {
+      "id": "furniture",
+      "type": "furniture",
+      "file": "furniture.json",
+      "source": "OpenStreetMap via Overpass (signals, hydrants, benches, bus stops, subway entrance, Angels Flight way); street lamps, signal corner poles and extra hydrants inferred by rule (_build/build_furniture.py). Flag source on each record.",
+      "rights": "(c) OpenStreetMap contributors, ODbL"
+    },
+    {
+      "id": "metro_flight",
+      "type": "metro",
+      "file": "metro.json",
+      "source": "Pershing Square station (Metro B/D Lines, opened 1993) north portal at 4th & Hill, with its 2013 glass canopy (STV / Severud / Griffith Co.). MEASURED (_build/build_metro.py, USGS 3DEP B23 2023 lidar + OSM steps ways 322961353/322961354): canopy ellipse 23.2 x 13.7 m, ring top z 93.4, crown z 93.9, mast top z 97.7 at the 4th St end and its two stays, plaza z 88.69, granite enclosure arc and planting bed, well position/width/axis. MODELLED from photographs (Commons 2013, project Media 50/64; refs + licences in data/assets/metro/refs/sources.json) and published descriptions: well depth, stairs and escalators, legs, finishes, pylon. No lettering. Collapses groundcover tufts on its own paving and wall.",
+      "rights": "(c) OpenStreetMap contributors, ODbL; lidar public domain; reference photos CC BY-SA (not shipped in the scene)"
+    },
+    {
+      "id": "angels_flight",
+      "type": "angelsflight",
+      "file": "angels_flight.json",
+      "source": "Angels Flight funicular. Measured (_build/build_angels_flight.py): track axis from OSM ways 27254600/460638691/322957619/454612615/460638690; deck line, car positions and size, station house and arch footprints/heights, stair profile from USGS 3DEP B23 (2023) lidar. Modelled from photographs (project Media 60/61/65/66; Wikimedia Commons refs in data/assets/angels_flight/refs, licences in sources.json) and NTSB RAR-03/03, RAB-14/02 and the NRHP nomination 00001168 descriptions. No lettering.",
+      "rights": "(c) OpenStreetMap contributors, ODbL; lidar public domain; reference photos CC0 / CC BY / CC BY-SA (not shipped in the scene)"
+    },
+    {
+      "id": "fence",
+      "type": "fence",
+      "file": "parcel.json",
+      "source": "Chain-link perimeter fence drawn along the parcel ring; height about 2.4 m assumed"
+    },
+    {
+      "id": "surfaces",
+      "type": "surfaces",
+      "bounds": [
+        -259.5,
+        -199.5,
+        299.5,
+        399.5
+      ],
+      "cell": 0.2,
+      "nx": 2795,
+      "ny": 2995,
+      "sdf": "surf_sdf_f16.bin",
+      "sdf_max": 8.0,
+      "files": {
+        "a": "surf_a.png",
+        "b": "surf_b.png",
+        "c": "surf_c.png"
+      },
+      "markings": "road_markings.json",
+      "kerb_measured_fraction": 0.503,
+      "source": "_build/build_surfaces.py. MEASURED: kerb line from the USGS 3DEP B23 (2023) lidar step (0.5 m DTM, 7-45 cm rise) on 50% of street stations, else interpolated / OSM width; kerb steps drawn from the lidar heights. OSM (Overpass 2026-10-08): street centrelines, lanes, one-way, crossings and marking style, plazas, parking, grass. INFERRED BY RULE: lane-line positions (lanes x <= 3.4 m centred between kerbs), 10/30 ft dashes, double yellow and two-way-left-turn lines, 0.6 m continental bars, stop bars 1.2 m before signalised crosswalks, 3 m kerb returns, tree wells at street-tree positions, red kerbs near crosswalks / bus stops / hydrants; NAIP colour classes where nothing else says. GENERATED: crack networks, sealant bands, patches, stains, gum (seeded noise). No turn arrows or legends.",
+      "textures": "Poly Haven CC0 1.0, 2k JPG (data/assets/ground): asphalt_07, concrete_floor_worn_001 (albedo/roughness) + concrete_floor_03 (normal, broom finish), granite_tile_04, concrete_slab_wall, dry_ground_01; asphalt_cracks_* generated here",
+      "rights": "derived; OSM data (c) OpenStreetMap contributors, ODbL; lidar and NAIP public domain; textures CC0"
+    },
+    {
+      "id": "skyscraper",
+      "type": "skyscraper",
+      "source": "SPECULATIVE DESIGN, not a real proposal. 'The Mile': a 1,609 m tower generated procedurally by js/layers/skyscraper.js (no data file). Axis on the parcel centroid; the shaft floats 84 m above the knoll on three raking legs, each landing on one ~2 m pin on a 24 m circle placed >= 6 m clear of every trees.json crown, Angels Flight and the Metro portal. Terrain and trees unchanged. Hidden on load; toggle with the tower button or T.",
+      "rights": "speculative massing, made for this viewer"
+    }
+  ]
+}

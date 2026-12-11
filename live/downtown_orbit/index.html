@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Downtown Los Angeles · point cloud</title>
+<!-- Deck page (2026-12-10): orbits Sam's real-colour lidar clouds. ?mode=context (downtown without Bunker Hill),
+     ?mode=all (downtown with Bunker Hill), ?mode=hill (Bunker Hill only, closer, with the Metro station from metro.gz.bin, deck_source/prep_metro.py). Data: context.gz.b64.js and
+     hill.gz.b64.js, made by deck_source/prep_downtown.py from 03_EXPO/SAM/SAMS EXPERIMENT/pointcloud/*_realcolor_local_ft.ply.
+     Works from a double-click (no fetch). Drag to look around; it resumes orbiting after 6 s. -->
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#EEF0EA}
+canvas{display:block}
+#cap{position:fixed;left:3vw;bottom:3.2vw;pointer-events:none}
+#cap b{display:block;font-weight:500;font-size:2.2vw;letter-spacing:-.01em}
+#cap span{display:block;margin-top:.5vw;font-size:1.05vw;color:#B9C2BE}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.2vw;color:#8a948f}
+</style>
+</head>
+<body>
+<div id="load">loading lidar points…</div>
+<div id="cap"><b id="ttl"></b><span id="sub"></span></div>
+<script>if(new URLSearchParams(location.search).get("cap")==="0")document.getElementById("cap").style.display="none";</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(async function(){
+  const MODE = (/[?&]mode=(context|all|hill)/.exec(location.search) || [, "all"])[1];
+  const MODES = {
+    context: { files: ["context"], title: "Downtown Los Angeles, without Bunker Hill", dist: 6200 },
+    all:     { files: ["context", "hill"], title: "Downtown Los Angeles, with Bunker Hill", dist: 6200 },
+    hill:    { files: ["hill"], title: "Bunker Hill, with the Metro station", dist: 1500, metro: true }
+  };
+  const P = MODES[MODE];
+  document.getElementById("ttl").textContent = P.title;
+  const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  // fast path (served over http, e.g. OPEN_DECK.bat): small meta file + raw gzip bytes in one fetch.
+  // fallback (double-clicked from disk, where fetch is blocked): the base64 script.
+  async function getCloud(f) {
+    try {
+      await load(f + ".meta.js");
+      const r = await fetch(f + ".gz.bin"); if (!r.ok) throw 0;
+      return { meta: window["__META_" + f.toUpperCase()], gz: await r.arrayBuffer() };
+    } catch (e) { await load(f + ".gz.b64.js"); return window["__CLOUD_" + f.toUpperCase()]; }
+  }
+  const CL = {}; await Promise.all(P.files.map(async f => { CL[f] = await getCloud(f); }));
+  // hill mode also loads the Metro station model (Pershing Sq north end, Noah's splat moved into the lidar frame by
+  // deck_source/prep_metro.py). Optional: if it fails the lidar still shows.
+  let METRO = null;
+  if (P.metro) try { await load("metro.meta.js"); const r = await fetch("metro.gz.bin"); if (r.ok) METRO = { meta: window.__META_METRO, gz: await r.arrayBuffer() }; } catch (e) {}
+
+  // orbit centre = Parcel Y-1 centroid (Sam's gis/angels_knoll_parcel.geojson, converted to EPSG:6424 ft minus the local origin)
+  const PARCEL = [2875.1, 1157.4], Z0 = 293.7;
+  async function decode(C, stride) {
+    const M = C.meta;
+    let bin = C.gz;
+    if (!bin) { const s = atob(C.b64); bin = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bin[i] = s.charCodeAt(i); }
+    const buf = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    const n = M.n, q = new Uint16Array(buf, 0, n * 3), col = new Uint8Array(buf, n * 6, n * 3);
+    const lo = M.lo, hi = M.hi, k = [(hi[0]-lo[0])/65535, (hi[1]-lo[1])/65535, (hi[2]-lo[2])/65535];
+    const m = Math.ceil(n / stride), pos = new Float32Array(m * 3), rgb = new Uint8Array(m * 3), near = [];
+    for (let i = 0, j = 0; i < n; i += stride, j++) {
+      const x = lo[0] + q[3*i]*k[0], y = lo[1] + q[3*i+1]*k[1], z = lo[2] + q[3*i+2]*k[2];
+      pos[3*j] = x - PARCEL[0]; pos[3*j+1] = z - Z0; pos[3*j+2] = -(y - PARCEL[1]);   // east = +x, up = +y, north = -z
+      rgb[3*j] = col[3*i]; rgb[3*j+1] = col[3*i+1]; rgb[3*j+2] = col[3*i+2];
+      if (Math.abs(x - PARCEL[0]) < 130 && Math.abs(y - PARCEL[1]) < 115) near.push(z - Z0);
+    }
+    return { pos, rgb, near, m, of: M.of };
+  }
+  const parts = [];
+  if (P.files.includes("context")) parts.push(await decode(CL.context, 1));
+  if (P.files.includes("hill")) parts.push(await decode(CL.hill, MODE === "all" ? 2 : 1));   // same density as context in "all"
+  const N = parts.reduce((s, p) => s + p.m, 0), OF = parts.reduce((s, p) => s + p.of, 0);
+  const pos = new Float32Array(N * 3), rgb = new Uint8Array(N * 3); let o = 0, near = [];
+  parts.forEach(p => { pos.set(p.pos, o * 3); rgb.set(p.rgb, o * 3); o += p.m; near = near.concat(p.near); });
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(rgb, 3, true));
+  g.computeBoundingSphere();
+  const R = g.boundingSphere.radius;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.Fog(0x000000, P.dist * 1.1, P.dist * 3.2);
+  const cam = new THREE.PerspectiveCamera(38, 1, 5, R * 8);
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: MODE === "hill" ? 1.4 : 2.2, vertexColors: true, sizeAttenuation: true })));
+  if (METRO) {
+    // portal (surface) draws like the lidar; the underground pieces (descent + concourse) draw through the ground, brightened
+    const M = METRO.meta, buf = await new Response(new Blob([METRO.gz]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    const n = M.n, q = new Uint16Array(buf, 0, n * 3), col = new Uint8Array(buf, n * 6, n * 3), kd = new Uint8Array(buf, n * 9, n);
+    const lo = M.lo, hi = M.hi, k = [(hi[0]-lo[0])/65535, (hi[1]-lo[1])/65535, (hi[2]-lo[2])/65535];
+    const P0 = [], C0 = [], P1 = [], C1 = [];
+    for (let i = 0; i < n; i++) {
+      const x = lo[0] + q[3*i]*k[0], y = lo[1] + q[3*i+1]*k[1], z = lo[2] + q[3*i+2]*k[2];
+      const Pp = kd[i] ? P1 : P0, Cc = kd[i] ? C1 : C0;
+      Pp.push(x - PARCEL[0], z - Z0, -(y - PARCEL[1]));
+      if (kd[i]) { const v = Math.min(255, 150 + 0.45 * (col[3*i] + col[3*i+1] + col[3*i+2]) / 3); Cc.push(v, v, Math.min(255, v + 12)); }   // underground: pale, so it reads as the model under the lidar
+      else Cc.push(col[3*i], col[3*i+1], col[3*i+2]);
+    }
+    const add = (Pp, Cc, size, under) => {
+      const gm = new THREE.BufferGeometry();
+      gm.setAttribute("position", new THREE.BufferAttribute(new Float32Array(Pp), 3));
+      gm.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(Cc), 3, true));
+      const pts = new THREE.Points(gm, new THREE.PointsMaterial({ size, vertexColors: true, sizeAttenuation: true, depthTest: !under, transparent: under, opacity: under ? 0.55 : 1, depthWrite: !under }));
+      pts.renderOrder = under ? 2 : 1; scene.add(pts);
+    };
+    add(P0, C0, 0.9, false); add(P1, C1, 1.2, true);
+  }
+
+  // ground height at the parcel (no marker drawn: the Parcel Y-1 ring was taken out, Noah 2026-12-10)
+  near.sort((a, b) => a - b); const gy = near.length ? near[Math.floor(near.length * 0.1)] : 0;
+  // orbit centre: downtown views turn about the middle of the cloud itself (2nd-98th percentile box), Bunker Hill about the parcel
+  let CX = 0, CZ = 0;
+  if (MODE === "hill" && METRO) { CX = 2800 - PARCEL[0]; CZ = -(960 - PARCEL[1]); }   // turn about the Metro portal + concourse (local ft 2800, 960)
+  if (MODE !== "hill") {
+    const xs = [], zs = []; for (let i = 0; i < N; i += 97) { xs.push(pos[3*i]); zs.push(pos[3*i+2]); }
+    xs.sort((a, b) => a - b); zs.sort((a, b) => a - b); const pc = (a, f) => a[Math.floor(a.length * f)];
+    CX = (pc(xs, .02) + pc(xs, .98)) / 2; CZ = (pc(zs, .02) + pc(zs, .98)) / 2;
+  }
+
+  const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+  const TY = gy + (MODE === "hill" ? 10 : 120);
+  ctl.target.set(CX, TY, CZ); ctl.enableDamping = true; ctl.dampingFactor = .06;
+  ctl.minDistance = 200; ctl.maxDistance = R * 3; ctl.maxPolarAngle = Math.PI * .47;
+  ctl.autoRotate = true; ctl.autoRotateSpeed = 0.55;        // about 110 s a turn
+  const D0 = P.dist;
+  if (MODE === "hill" && METRO) cam.position.set(CX + D0 * .5, TY + D0 * .78, CZ + D0 * .5);   // steeper, so the station under the plaza reads
+  else cam.position.set(CX + D0 * .72, D0 * .48, CZ + D0 * .72);
+  ctl.update();
+  let idle = null;
+  ctl.addEventListener("start", () => { ctl.autoRotate = false; clearTimeout(idle); });
+  ctl.addEventListener("end", () => { idle = setTimeout(() => ctl.autoRotate = true, 6000); });
+
+  document.getElementById("sub").textContent =
+    (N/1e6).toFixed(1) + " M of " + (OF/1e6).toFixed(2) + " M points · USGS 3DEP lidar 2023–24 · real colour by Sam" + (METRO ? " · Metro station (Pershing Sq north end) as splat points, seen through the ground" : "");
+  document.getElementById("load").remove();
+
+  function fit(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  addEventListener("resize", fit); fit();
+  const t0 = performance.now();
+  (function loop(now){
+    const t = (now - t0) / 1000;
+    if (ctl.autoRotate) ctl.target.y = TY + (MODE === "hill" ? 15 : 40) * Math.sin(t * 0.07);
+    ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop);
+  })(t0);
+})();
+</script>
+</body>
+</html>

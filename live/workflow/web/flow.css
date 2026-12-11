@@ -1,0 +1,18 @@
+:root{--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:var(--sans)}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#plab{position:fixed;left:4vw;top:4vh;font-size:max(11px,.95vw);line-height:1.35;max-width:48vw;z-index:2}
+#plab b{font-weight:900}
+#plab span{opacity:.6}
+#count{position:fixed;right:3vw;top:4vh;font-family:var(--mono);font-size:max(10px,.8vw);text-align:right;line-height:1.55;z-index:2;font-variant-numeric:tabular-nums}
+#count i{font-style:normal;opacity:.55}
+#count b{font-weight:700}
+#pnum{position:fixed;right:3vw;bottom:4vh;font-size:max(12px,1.15vw);text-align:right;font-variant-numeric:tabular-nums;z-index:2}
+#pnum small{display:block;font-size:.7em;opacity:.55}
+.stream{position:fixed;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-family:var(--mono);font-size:max(9px,.72vw);line-height:1.45;white-space:pre;z-index:2;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%)}
+.stream div{overflow:hidden;text-overflow:ellipsis;opacity:.55}
+.stream div:last-child{opacity:1}
+.stream .k{display:inline-block;width:12em;opacity:.55}
+#cap{position:fixed;left:4vw;bottom:4vh;font-size:max(12px,1.15vw);line-height:1.35;max-width:44vw;z-index:2;transition:opacity .6s}
+html.idle,html.idle *{cursor:none !important}

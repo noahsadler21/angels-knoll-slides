@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<title>Threads, flat then on the building</title>
+<!-- noah slides: one slide that plays Plate 11 (the flat threads) once, then turns into Plate 13 (the same threads landing on the tower),
+     which ends with a cursor reading the threads one at a time and leaving every caption pinned. Nothing is timed by the deck. -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;transition:opacity 2.2s ease}
+#b{opacity:0;pointer-events:none}
+body.three #a{opacity:0;pointer-events:none}
+body.three #b{opacity:1;pointer-events:auto}
+</style>
+</head><body>
+<iframe id="a" src="../threads/web/index.html?present&once" title="Plate 11, threads, flat" allow="fullscreen"></iframe>
+<iframe id="b" src="../threads3d/web/index.html?present&wait" title="Plate 13, threads on the building" allow="fullscreen"></iframe>
+<script>
+const A = document.getElementById('a'), B = document.getElementById('b');
+let three = false;
+function toThree(){
+  if (three) return; three = true;
+  document.body.classList.add('three');
+  B.contentWindow.postMessage({ go: true }, '*');
+  B.focus();
+}
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.threadsDone && e.source === A.contentWindow) toThree();
+  else if (d.deckNav === 1 && !three) toThree();                    // the deck's next key during the flat part goes on to the 3D threads, not the next slide
+  else if (typeof d.deckNav === 'number' && parent !== window) parent.postMessage({ deckNav: d.deckNav }, '*');   // the deck's next / previous keys pass through
+});
+A.addEventListener('load', () => { if (!three) A.focus(); });
+// T jumps straight to the 3D part (for rehearsing)
+addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') toThree(); });
+</script>
+</body></html>

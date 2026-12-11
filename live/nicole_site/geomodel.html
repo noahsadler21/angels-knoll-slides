@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angels Knoll Geological Model</title>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Cesium.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+:root { --bg:#fff; --panel:rgba(255,255,255,.95); --ink:#1b1f24; --mute:#5b6470; --line:#c9ced5; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); font:12px/1.35 "Segoe UI", Tahoma, Arial, sans-serif; color:var(--ink); }
+#map { position:absolute; inset:0; }
+.cesium-viewer-bottom { display:none; }
+.panel { position:absolute; background:var(--panel); border:1px solid var(--line); color:var(--ink); }
+#tree { top:8px; left:8px; width:250px; max-height:calc(100% - 90px); overflow:auto; padding:6px 8px; }
+#tree h1 { font-size:12.5px; margin:0 0 4px; } .k { color:var(--mute); font-size:10.5px; }
+.n { display:flex; gap:6px; align-items:center; margin:2px 0 2px 10px; } .n.h { margin-left:0; font-weight:600; margin-top:6px; }
+.sw { width:22px; height:12px; border:1px solid #0004; flex:none; }
+#schemes { top:8px; right:8px; padding:6px 8px; width:200px; }
+#schemes button { display:flex; width:100%; align-items:center; gap:6px; margin:3px 0; padding:3px 5px; border:1px solid var(--line);
+  background:transparent; color:var(--ink); font:inherit; cursor:pointer; text-align:left; }
+#schemes button.on { outline:2px solid var(--ink); }
+#schemes .chips { display:flex; flex:none; } #schemes .chips span { width:12px; height:14px; }
+#meters { left:50%; transform:translateX(-50%); bottom:8px; width:min(640px, calc(100% - 20px)); padding:5px 10px; }
+#meters .m { display:flex; align-items:center; gap:8px; } #meters input[type=range] { flex:1; } #meters b { width:52px; text-align:right; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<details id="tree" class="panel" open><summary style="cursor:pointer"><h1 style="display:inline">Angels Knoll &middot; geological model</h1></summary>
+  <div class="k">
+    <div>Parcel Y-1, 4th &amp; Hill St, LA. NAVD88 ft, Z-scale 2.0.</div>
+    <div>Tags: D documented, I inferred, G guess.</div>
+  </div>
+  <div class="n h">Topography</div>
+  <div class="n" data-l="topo"><span class="sw" data-k="topo"></span><span>Today's ground, 2023 LiDAR, 5 ft contours [D]</span></div>
+  <div class="n h">Contact surfaces</div>
+  <div class="n" data-l="fill"><span class="sw" data-k="fill"></span><span>Base of fill / top of natural ground [D/I]</span></div>
+  <div class="n" data-l="rock"><span class="sw" data-k="rock"></span><span>Top of Fernando Fm, under the Hill St alluvium wedge [D/I]</span></div>
+  <div class="n" data-l="weath"><span class="sw" data-k="weath"></span><span>Weathering front in the Fernando, ~EL 291 under the upper site (CB-1, BA-1) [I]</span></div>
+  <div class="n" data-l="bed"><span class="sw" data-k="bed"></span><span>Bedding: dips 25&deg; toward S (185&deg;), range 15&ndash;37&deg;; Wood 2018 [D/I]</span></div>
+  <div class="n" data-l="water"><span class="sw" data-k="water"></span><span>Perched water on the rock, ~EL 266&ndash;270 [D/I]</span></div>
+  <div class="n" data-l="env"><span class="sw" data-k="rock" style="opacity:.35"></span><span>Uncertainty envelope of the rock top: P10 / P90 (&plusmn;1.28&sigma;, &sigma; 2&ndash;15 ft by distance to a boring) [I/G]</span></div>
+  <div class="n h">History</div>
+  <div class="n" data-l="ghost"><span class="sw" data-k="ghost" style="opacity:.6"></span><span>Ghost of the hill removed since c.1925, mostly the 1960s CRA regrade (1886&ndash;1925 surveys, &sigma; 5&ndash;15 ft) [I/G]</span></div>
+  <div class="n h">Drillholes</div>
+  <div class="n" data-l="drill"><span class="sw" data-k="drill"></span><span>16 borings, 1968&ndash;2018 (10 on site, 6 on Hill St) [D]</span></div>
+  <div class="n"><span class="sw" data-k="plan"></span><span>Planned drillholes P-1&ndash;P-6 [G]</span></div>
+  <div class="n h">Hazards (CGS 1999)</div>
+  <div class="n" data-l="liq"><span class="sw" data-k="liq"></span><span>Liquefaction zone, SE corner at Hill St [D]</span></div>
+  <div class="n" data-l="slide"><span class="sw" data-k="slide"></span><span>Earthquake-induced landslide zone [D]</span></div>
+  <div class="n"><span class="sw" style="background:transparent"></span><span>No fault mapped through the site [D]; deep faults noted at the base</span></div>
+  <div class="n h">Structures</div>
+  <div class="n" data-l="metro"><span class="sw" data-k="mesh"></span><span>Metro B/D bores, Pershing Sq station, 3rd St and Hollywood Subway tunnels; raised 9 ft per the 1983 profile [D route / I depth]</span></div>
+  <div class="n" data-l="asbuilt"><span class="sw" data-k="mesh"></span><span>6-level Cal Plaza garage, Hill St walls, possible basements and fuel tanks, LADWP vaults, 33-in sewer outfall, People Mover stub [D/I/G]</span></div>
+  <div class="n" data-l="util"><span class="sw" style="background:linear-gradient(90deg,#8b5a2b,#2e8bd6,#e0b52a,#d24b4b,#7a7a7a)"></span><span>Utilities: sewer, storm, water, gas, power, telecom, chilled water [D route; D/I sewer + storm inverts; G other depths]</span></div>
+  <div class="n h">Model checks</div>
+  <div class="n" data-l="conf"><span class="sw" style="background:linear-gradient(90deg,#222 33%,#888 33% 66%,#ddd 66%)"></span><span>Confidence map: within 20 ft of a boring D, 150 ft I, else G</span></div>
+  <div class="n" data-l="section"><span class="sw" style="background:linear-gradient(180deg,#bbb,#f0c060,#c07a40,#7ea05a)"></span><span>Section face at x = &minus;40, the drawn section line [D/I]</span></div>
+  <div class="n h">Context</div>
+  <div class="n" data-l="basemap"><span class="sw" style="background:#ddd"></span><span>Street and parcel basemap [D]</span></div>
+  <div class="n" data-l="city"><span class="sw" style="background:#cfd2d6"></span><span>Surrounding ground, streets, sidewalks (LiDAR / OSM) [D]</span></div>
+  <div class="n" data-l="bldg"><span class="sw" style="background:#e3e5e8"></span><span>Surrounding buildings [D]</span></div>
+  <div class="n" data-l="motion"><span class="sw" style="background:#f0a040"></span><span>Movement: cars, buses, people, Metro, Angels Flight [D lanes / G volumes]</span></div>
+</details>
+<div id="schemes" class="panel"><b>Colour scheme</b><div id="sbtn"></div>
+</div>
+<div id="meters" class="panel">
+  <div class="m"><b style="width:auto">X</b><input type="range" id="rx" min="-300" max="260" step="5" value="260"><b id="vx">off</b></div>
+  <div class="m"><b style="width:auto">Y</b><input type="range" id="ry" min="-300" max="340" step="5" value="340"><b id="vy">off</b></div>
+</div>
+<script>
+// ---- colour schemes: red / purple, high contrast
+const SCHEMES = [
+  { name: "1 Leapfrog (original)", raw: 1, bg: "#ffffff", panel: "rgba(255,255,255,.95)", ink: "#1b1f24", mute: "#5b6470", line: "#c9ced5",
+    topo: "#e2e4e8", fill: "#46be3c", rock: "#f59628", weath: "#d7b478", bed: "#966ed2", water: "#1e78e6", plan: "#ffffff",
+    liq: "#3c5ae6", slide: "#e63ca0", mesh: "#b9bcc2", drill: "#e6dc28", ghost: "#c9b8e8" },
+  { name: "2 Crimson / violet", raw: 0, bg: "#ffffff", panel: "rgba(255,255,255,.95)", ink: "#3a2f45", mute: "#6b6075", line: "#ddd3e2",
+    topo: "#f1e6ec", fill: "#ff7a9a", rock: "#e3122d", weath: "#8b2fd9", bed: "#b48cff", water: "#ffc94d", plan: "#ff7a9a",
+    liq: "#8b2fd9", slide: "#e3122d", mesh: "#aaa3b2", drill: "#c2185b" },
+  { name: "3 Plum ramp", raw: 0, bg: "#fbf7f9", panel: "rgba(251,247,249,.95)", ink: "#4a2a55", mute: "#7a6585", line: "#e2d3e6",
+    topo: "#f4e9ef", fill: "#f2a6c4", rock: "#e0405e", weath: "#a02a8f", bed: "#c79ad8", water: "#ffc94d", plan: "#e0405e",
+    liq: "#a02a8f", slide: "#e0405e", mesh: "#b0a6b5", drill: "#a02a8f" },
+  { name: "4 Alternating", raw: 0, bg: "#ffffff", panel: "rgba(255,255,255,.95)", ink: "#3a3340", mute: "#6d6670", line: "#d9d4dc",
+    topo: "#f2eef5", fill: "#c8102e", rock: "#ffb3cf", weath: "#5b21b6", bed: "#c9b6ff", water: "#ffc94d", plan: "#c8102e",
+    liq: "#5b21b6", slide: "#c8102e", mesh: "#aaa6ae", drill: "#5b21b6" },
+];
+const Q = new URLSearchParams(location.search);
+let SC = Math.min(Math.max((+Q.get("scheme") || 1) - 1, 0), SCHEMES.length - 1);
+const XRAY = Q.has("xray");
+const ROOT = location.href.replace(/[^/]*$/, "").replace(/\?.*$/, "");
+const FT = 0.3048006096, BEARING = (37 + 48/60 + 49/3600) * Math.PI / 180, VEX = 2.0;
+const viewer = new Cesium.Viewer("map", { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
+  navigationHelpButton: false, timeline: false, animation: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
+  terrainProvider: new Cesium.EllipsoidTerrainProvider(), orderIndependentTranslucency: true,
+  contextOptions: { webgl: { preserveDrawingBuffer: Q.has("shot") } } });
+const scene = viewer.scene;
+scene.globe.show = false; scene.skyBox.show = false; scene.skyAtmosphere.show = false; scene.sun.show = false; scene.moon.show = false;
+scene.fog.enabled = false; scene.screenSpaceCameraController.enableCollisionDetection = false;
+viewer.clock.currentTime = Cesium.JulianDate.fromIso8601("2026-06-21T21:00:00Z"); viewer.clock.shouldAnimate = false;
+let meta, vol, lf; const LAYERS = {};
+// X cut removes x > X; Y cut removes y > Y (slider moves from the far end toward 4th St)
+const CUT = { xOn: 0, x: 260, yOn: 0, y: 340 }, SH = [], LABELS = [];
+const rgb = h => { const c = Cesium.Color.fromCssColorString(h); return new Cesium.Cartesian3(c.red, c.green, c.blue); };
+const enu0 = () => Cesium.Transforms.eastNorthUpToFixedFrame(Cesium.Cartesian3.fromDegrees(meta.center[0], meta.center[1], meta.center[2]));
+const vexM = () => Cesium.Matrix4.multiply(enu0(), Cesium.Matrix4.fromScale(new Cesium.Cartesian3(1, 1, VEX)), new Cesium.Matrix4());
+function shader(opt = {}) {
+  const b = BEARING, xg = [Math.sin(b), 0, -Math.cos(b)], zg = [Math.sin(b + Math.PI/2), 0, -Math.cos(b + Math.PI/2)], c = vol.center_site;
+  const s = new Cesium.CustomShader({ lightingModel: Cesium.LightingModel.UNLIT,
+    translucencyMode: opt.alpha < 1 ? Cesium.CustomShaderTranslucencyMode.TRANSLUCENT : Cesium.CustomShaderTranslucencyMode.OPAQUE,
+    uniforms: { u_cut: { type: Cesium.UniformType.VEC4, value: new Cesium.Cartesian4(0, 0, 0, 0) },
+                u_col: { type: Cesium.UniformType.VEC3, value: rgb(SCHEMES[SC][opt.key] || SCHEMES[SC].mesh) },
+                u_alt: { type: Cesium.UniformType.VEC3, value: rgb(SCHEMES[SC].plan) },
+                u_raw: { type: Cesium.UniformType.FLOAT, value: SCHEMES[SC].raw } },
+    fragmentShaderText: `
+    void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+      vec3 p = fsInput.attributes.positionMC;
+      float sx = ${c[0].toFixed(3)} + dot(p, vec3(${xg.join(",")})) / ${FT};
+      float sz = ${c[1].toFixed(3)} + dot(p, vec3(${zg.join(",")})) / ${FT};
+      ${opt.nocut ? "" : "if (u_cut.x > 0.5 && sx > u_cut.y) discard; if (u_cut.z > 0.5 && sz > u_cut.w) discard;"}
+      vec4 cv = fsInput.attributes.color_0;
+      vec3 n = normalize(fsInput.attributes.normalEC + vec3(1e-6));
+      if (!gl_FrontFacing) n = -n;
+      // diagrammatic shading: flat colour, three light steps (top / lit side / shade side)
+      float l = dot(n, czm_lightDirectionEC);
+      float sh = l > 0.55 ? 1.0 : (l > 0.0 ? 0.86 : 0.72);
+      vec3 col = u_col;
+      ${opt.contour ? "col *= cv.r;" : ""}
+      ${opt.drill ? "if (cv.r > 0.97 && cv.g > 0.97 && cv.b > 0.97) col = u_alt;" : ""}
+      vec3 lin = pow(col, vec3(2.2));
+      ${opt.rawable ? "if (u_raw > 0.5) lin = cv.rgb;" : ""}
+      material.diffuse = lin * sh;
+      material.alpha = ${(opt.alpha ?? 1).toFixed(2)};
+    }` });
+  s._key = opt.key; SH.push(s); return s;
+}
+async function add(file, opt) {
+  // opt.lift: vertical shift in ft before exaggeration (Metro: +9 ft per the 1983 design profile, research 04 [I])
+  const mm = opt.lift ? Cesium.Matrix4.multiply(vexM(), Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(0, 0, opt.lift * FT)), new Cesium.Matrix4()) : vexM();
+  const m = await Cesium.Model.fromGltfAsync({ url: ROOT + "models/" + file + ".glb", modelMatrix: mm, backFaceCulling: false,
+                                               shadows: Cesium.ShadowMode.DISABLED, customShader: shader(opt) });
+  scene.primitives.add(m); return m;
+}
+function setCut() {
+  const v = new Cesium.Cartesian4(CUT.xOn, CUT.x, CUT.yOn, CUT.y); for (const s of SH) s.setUniform("u_cut", v);
+  document.getElementById("vx").textContent = CUT.xOn ? CUT.x + " ft" : "off"; document.getElementById("vy").textContent = CUT.yOn ? CUT.y + " ft" : "off";
+}
+function applyScheme(i) {
+  SC = i; const S = SCHEMES[i], r = document.documentElement.style;
+  r.setProperty("--bg", S.bg); r.setProperty("--panel", S.panel); r.setProperty("--ink", S.ink); r.setProperty("--mute", S.mute); r.setProperty("--line", S.line);
+  scene.backgroundColor = Cesium.Color.fromCssColorString(S.bg);
+  for (const s of SH) { s.setUniform("u_col", rgb(S[s._key] || S.mesh)); s.setUniform("u_alt", rgb(S.plan)); s.setUniform("u_raw", S.raw); }
+  for (const e of LABELS) e.label.fillColor = Cesium.Color.fromCssColorString(S.ink);
+  for (const e of AXES) e.polyline.material = Cesium.Color.fromCssColorString(S.ink);
+  document.querySelectorAll(".sw[data-k]").forEach(el => el.style.background = S[el.dataset.k]);
+  document.querySelectorAll("#sbtn button").forEach((b, j) => b.classList.toggle("on", j === i));
+  const u = new URL(location.href); u.searchParams.set("scheme", i + 1); history.replaceState(null, "", u);
+}
+function world(x, el, z) {
+  const dx = (x - vol.center_site[0]) * FT, dz = (z - vol.center_site[1]) * FT, b = BEARING;
+  return Cesium.Matrix4.multiplyByPoint(enu0(), new Cesium.Cartesian3(Math.sin(b) * dx + Math.sin(b + Math.PI / 2) * dz,
+    Math.cos(b) * dx + Math.cos(b + Math.PI / 2) * dz, (el * FT + meta.geoid_n_m - meta.center[2]) * VEX), new Cesium.Cartesian3());
+}
+const txt = (pos, text, opt = {}) => { const e = viewer.entities.add({ position: pos, label: Object.assign({ text, font: "10.5px Segoe UI, Arial",
+  fillColor: Cesium.Color.fromCssColorString(SCHEMES[SC].ink), disableDepthTestDistance: Number.POSITIVE_INFINITY,
+  horizontalOrigin: Cesium.HorizontalOrigin.CENTER, verticalOrigin: Cesium.VerticalOrigin.BOTTOM }, opt) }); LABELS.push(e); return e; };
+const AXES = [];
+const line = (pts, w = 1.5) => { const e = viewer.entities.add({ polyline: { positions: pts.map(p => world(...p)), width: w,
+  material: Cesium.Color.fromCssColorString(SCHEMES[SC].ink), arcType: Cesium.ArcType.NONE } }); AXES.push(e); return e; };
+
+async function main() {
+  meta = await (await fetch(ROOT + "data/meta.json")).json();
+  vol = await (await fetch(ROOT + "data/volumes.json")).json();
+  lf = await (await fetch(ROOT + "data/lf.json")).json();
+  scene.light = new Cesium.DirectionalLight({ direction: Cesium.Matrix4.multiplyByPointAsVector(enu0(),
+    Cesium.Cartesian3.normalize(new Cesium.Cartesian3(0.35, 0.6, -0.72), new Cesium.Cartesian3()), new Cesium.Cartesian3()), intensity: 2.0 });
+  const V = { oblique: [BEARING + Math.PI + 0.75, -14, 470], low: [BEARING + Math.PI + 0.9, -6, 430], hill: [BEARING - Math.PI / 2 + 0.5, -16, 460] }[Q.get("view") || "oblique"];
+  const centre = Cesium.Matrix4.multiplyByPoint(enu0(), new Cesium.Cartesian3(0, 0, -25 * VEX), new Cesium.Cartesian3());
+  // camera stays locked on the site midpoint: drag orbits around it, scroll zooms toward it, no panning away
+  viewer.camera.lookAt(centre, new Cesium.HeadingPitchRange(V[0], Cesium.Math.toRadians(V[1]), V[2]));
+  const ssc = scene.screenSpaceCameraController;
+  ssc.enableTranslate = false; ssc.enableLook = false; ssc.minimumZoomDistance = 80; ssc.maximumZoomDistance = 1500;
+  if (Q.has("x")) { CUT.x = +Q.get("x"); CUT.xOn = CUT.x < 260 ? 1 : 0; document.getElementById("rx").value = CUT.x; }
+  if (Q.has("y")) { CUT.y = +Q.get("y"); CUT.yOn = CUT.y < 340 ? 1 : 0; document.getElementById("ry").value = CUT.y; }
+  const lay = (name, file, opt, on = true) => add(file, opt).then(m => { (LAYERS[name] = LAYERS[name] || []).push(m); m.show = on; return m; });
+  const jobs = [
+    lay("weath", "sf_weathering", { key: "weath" }), lay("rock", "sf_rocktop", { key: "rock" }), lay("fill", "sf_basefill", { key: "fill" }),
+    lay("topo", "sf_topo", { key: "topo", contour: true, alpha: 0.4 }),
+    lay("bed", "lf_bedding", { key: "bed", alpha: 0.3 }), lay("water", "survey_watertable", { key: "water", alpha: 0.75 }),
+    lay("env", "survey_rock_p10", { key: "rock", alpha: 0.18 }), lay("env", "survey_rock_p90", { key: "rock", alpha: 0.18 }),
+    lay("ghost", "ghost_removed", { key: "ghost", alpha: 0.22 }),
+    lay("liq", "lf_hz_liq", { key: "liq", alpha: 0.55 }), lay("slide", "lf_hz_slide", { key: "slide", alpha: 0.45 }),
+    lay("conf", "confidence", { key: "mesh", rawable: true, alpha: 0.6 }, false),
+    lay("drill", "lf_drill", { key: "drill", drill: true, rawable: true, nocut: true }),
+    lay("metro", "tunnels", { key: "mesh", alpha: 0.5, lift: 9 }),
+    lay("asbuilt", "lf_asbuilt", { key: "mesh", alpha: 0.6 }), lay("asbuilt", "walls", { key: "mesh" }), lay("asbuilt", "remains", { key: "mesh" }),
+    lay("util", "utilities", { key: "mesh", rawable: true }),
+    lay("section", "section_face", { key: "mesh", rawable: true, alpha: 0.85 }, false),
+    lay("basemap", "survey_basemap", { key: "topo", rawable: true, alpha: 0.5, nocut: true }, false),
+    lay("city", "city_ground", { key: "topo", rawable: true, alpha: 0.5, nocut: true }, false),
+    lay("city", "city_roads", { key: "mesh", rawable: true, alpha: 0.6, nocut: true }, false),
+    lay("city", "city_sidewalks", { key: "topo", rawable: true, alpha: 0.6, nocut: true }, false),
+    lay("bldg", "buildings", { key: "mesh", rawable: true, alpha: 0.25, nocut: true }, false),
+    lay("motion", "motion", { key: "mesh", rawable: true, alpha: 0.7, nocut: true }, false)];
+  const ab = await (await fetch(ROOT + "data/lf_asbuilt.json")).json();
+  for (const a of ab) txt(world(a.x, a.el, a.z), a.text, { font: "10px Segoe UI, Arial" });
+  const ba = lf.labels.find(h => h.id === "BA-1");
+  if (ba) txt(world(ba.x + 30, ba.collar - 18, ba.z), "VOCs 190 ppm at ~18 ft (BA-1) [D]", { font: "10px Segoe UI, Arial" });
+  // the deep faults are far off the model scale: noted at the base of the block
+  txt(world(-20, 160, 20), "Puente Hills blind thrust ~6 km below, dips 27° N, up to M7.1 [D/I]", { font: "11px Segoe UI, Arial" });
+  txt(world(-20, 150, 20), "Upper Elysian Park fault: top edge ~1.6 km NE, dips 50° NE away from the site [D/G]", { font: "11px Segoe UI, Arial" });
+  lf.labels.forEach((h, i) => txt(world(h.x, h.collar + 6 + (i % 2) * 10, h.z), h.id, { font: "10px Segoe UI, Arial" }));
+  // axes and Elev (Z) ticks, in the scheme ink
+  const E0 = 170, BX = [-300, 260], BZ = [-300, 340];
+  line([[BX[0], E0, BZ[1]], [BX[1], E0, BZ[1]]], 2); line([[BX[1], E0, BZ[0]], [BX[1], E0, BZ[1]]], 2);
+  for (let x = -300; x <= 260; x += 100) { line([[x, E0, BZ[1]], [x, E0, BZ[1] + 10]], 2); txt(world(x, E0, BZ[1] + 24), "x " + x, { font: "10px Segoe UI, Arial" }); }
+  for (let z = -300; z <= 340; z += 100) { line([[BX[1], E0, z], [BX[1] + 10, E0, z]], 2); txt(world(BX[1] + 26, E0, z), "y " + z, { font: "10px Segoe UI, Arial" }); }
+  line([[BX[1], E0, BZ[1]], [BX[1], 400, BZ[1]]]);
+  for (let el = 180; el <= 400; el += 20) { line([[BX[1], el, BZ[1]], [BX[1] + 8, el, BZ[1]]]); txt(world(BX[1] + 22, el - 3, BZ[1]), "" + el, { font: "10px Segoe UI, Arial" }); }
+  txt(world(BX[1] + 22, 410, BZ[1]), "Elev (Z), ft", { font: "11px Segoe UI, Arial" });
+  setCut(); applyScheme(SC);
+  window._ak = { viewer, applyScheme };
+  await Promise.allSettled(jobs);
+}
+SCHEMES.forEach((S, i) => {
+  const b = document.createElement("button");
+  b.innerHTML = `<span class="chips">${["fill", "rock", "weath", "bed"].map(k => `<span style="background:${S[k]}"></span>`).join("")}</span>${S.name}`;
+  b.onclick = () => applyScheme(i); document.getElementById("sbtn").appendChild(b);
+});
+document.getElementById("rx").addEventListener("input", e => { CUT.x = +e.target.value; CUT.xOn = CUT.x < 260 ? 1 : 0; setCut(); });
+document.getElementById("ry").addEventListener("input", e => { CUT.y = +e.target.value; CUT.yOn = CUT.y < 340 ? 1 : 0; setCut(); });
+const OFF = ["conf", "section", "basemap", "city", "bldg", "motion"];
+document.querySelectorAll(".n[data-l]").forEach(row => {
+  const k = row.dataset.l, cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !OFF.includes(k);
+  cb.style.margin = "0"; cb.onchange = () => (LAYERS[k] || []).forEach(m => m.show = cb.checked);
+  row.insertBefore(cb, row.firstChild); row.style.cursor = "pointer";
+});
+main();
+</script>
+</body>
+</html>

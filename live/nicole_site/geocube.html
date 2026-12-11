@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angels Knoll Ground Cube</title>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Cesium.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+html,body { margin:0; height:100%; overflow:hidden; background:#fff; font:12px/1.4 "Segoe UI", Tahoma, Arial, sans-serif; color:#1d2126; }
+#map { position:absolute; inset:0; }
+.cesium-viewer-bottom { display:none; }
+.panel { position:absolute; background:rgba(255,255,255,.88); border:1px solid #cfd4da; }
+#tree { top:10px; left:10px; width:250px; max-height:calc(100% - 100px); overflow:auto; padding:8px 10px; }
+#tree h1 { font-size:12.5px; margin:0 0 4px; font-weight:600; letter-spacing:.02em; } .k { color:#5d6670; font-size:10.5px; }
+.n { display:flex; gap:7px; align-items:center; margin:3px 0; } .n.h { font-weight:600; margin-top:8px; color:#111; }
+.sw { width:26px; height:14px; border:1px solid rgba(0,0,0,.25); flex:none; background-size:cover; }
+#meters { right:10px; top:50%; transform:translateY(-50%); width:170px; padding:6px 8px; font-size:10.5px; }
+#meters .m { flex-wrap:wrap; gap:2px 6px !important; margin:3px 0; } #meters input[type=range] { width:100%; flex:none !important; height:14px; }
+#meters .m { display:flex; align-items:center; gap:8px; } #meters input { flex:1; accent-color:#333; } #meters b { width:52px; text-align:right; font-weight:500; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<details id="tree" class="panel" open><summary style="cursor:pointer"><h1 style="display:inline">Angels Knoll &middot; ground cube</h1></summary>
+  <div class="k">Parcel Y-1, 4th &amp; Hill St, LA. 560 &times; 640 ft block to EL 170, NAVD88, true scale. Slabs translucent; drag Slabs to 0 to close them. Materials are illustrative; the unit geometry follows the model (D documented, I inferred, G guess).</div>
+  <div class="n h">Surface</div>
+  <div class="n"><span class="sw" style="background:linear-gradient(135deg,#7f8a5a,#a99c7c,#6d7a4c)"></span><span>2022 NAIP aerial photo, draped on the 2023 LiDAR ground [D]</span></div>
+  <div class="n" data-l="trees"><span class="sw" style="background:radial-gradient(circle at 40% 40%,#6f8a4a 0 35%,#3e5a2c 36% 60%,#5a4632 61%)"></span><span>Trees: 139 surveyed trees, real positions, heights, canopies and DBH [D]; crown shape, lean and leaf/bark/bloom colours from the tree photos [D/I]</span></div>
+  <div class="n h">Units</div>
+  <div class="n"><span class="sw" style="background:linear-gradient(135deg,#6e5a46 0 60%,#9c4a33 60% 70%,#a6a29a 70%)"></span><span><b>af</b> artificial fill: clayey sand with brick, concrete and glass debris, placed in lifts, 0&ndash;18 ft [D]</span></div>
+  <div class="n"><span class="sw" style="background:radial-gradient(circle at 30% 40%,#8f8c86 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#7a6a58 0 22%,transparent 23%),#bba27a"></span><span><b>Qal</b> alluvium: sand and gravel with cobbles to 12 in; dark and wet at its base [D]</span></div>
+  <div class="n"><span class="sw" style="background:repeating-linear-gradient(-25deg,#b78a55 0 3px,#a8774a 3px 5px,#9b4f24 5px 6px)"></span><span><b>Tfw</b> Fernando siltstone, weathered: oxidised, iron-stained, fractured, to ~EL 291 [D/I]</span></div>
+  <div class="n"><span class="sw" style="background:repeating-linear-gradient(-25deg,#636d73 0 2px,#535c62 2px 4px,#8d8f88 4px 5px)"></span><span><b>Tf</b> Fernando siltstone, fresh: blue-grey, laminated, cemented beds 1&ndash;1.8 ft [D]. Bedding dips 25&deg; S [D/I]</span></div>
+  <div class="n"><span class="sw" style="background:linear-gradient(180deg,#2d4a52,#12262c)"></span><span>Perched water on the rock, ~EL 266&ndash;270 [D/I]</span></div>
+  <div class="n" data-l="env"><span class="sw" style="background:#f59628;opacity:.5"></span><span>Uncertainty envelope of the rock top, P10 / P90 (&plusmn;1.28&sigma;) [I/G]</span></div>
+  <div class="n" data-l="bed"><span class="sw" style="background:#966ed2"></span><span>Bedding planes, 25&deg; toward S [D/I] (also drawn in the rock texture)</span></div>
+  <div class="n h">History and hazards</div>
+  <div class="n" data-l="ghost"><span class="sw" style="background:#c9b8e8;opacity:.6"></span><span>Ghost of the hill removed since c.1925, mostly the 1960s regrade [I/G]</span></div>
+  <div class="n" data-l="liq"><span class="sw" style="background:#3c5ae6"></span><span>Liquefaction zone, SE corner at Hill St (CGS 1999) [D]</span></div>
+  <div class="n" data-l="slide"><span class="sw" style="background:#e63ca0"></span><span>Earthquake-induced landslide zone (CGS 1999) [D]</span></div>
+  <div class="n h">Structures</div>
+  <div class="n" data-l="util"><span class="sw" style="background:linear-gradient(90deg,#8b5a2b,#2e8bd6,#e0b52a,#d24b4b,#7a7a7a)"></span><span>Utilities: sewer, storm, water, gas, power, telecom, chilled water [D route; D/I sewer + storm; G others]</span></div>
+  <div class="n"><span class="sw" style="background:#9d9b96"></span><span>Concrete: Metro B/D bores (+9 ft, 1983 profile [I]), Cal Plaza garage (6 levels [D]), walls, vaults, sewer, People Mover stub</span></div>
+  <div class="n"><span class="sw" style="background:#fff"></span><span>Drillholes, 16 borings 1968&ndash;2018 [D]; planned P-1&ndash;P-6 dimmer [G]. Shown when the slabs are together (Slabs = 0).</span></div>
+  <div class="n h">Model checks and context</div>
+  <div class="n" data-l="conf"><span class="sw" style="background:linear-gradient(90deg,#222 33%,#888 33% 66%,#ddd 66%)"></span><span>Confidence map: D within 20 ft of a boring, I within 150 ft, else G</span></div>
+  <div class="n" data-l="section"><span class="sw" style="background:linear-gradient(180deg,#bbb,#f0c060,#c07a40,#7ea05a)"></span><span>Section face at x = &minus;40 [D/I] (slabs closed)</span></div>
+  <div class="n" data-l="basemap"><span class="sw" style="background:#ddd"></span><span>Street and parcel basemap [D]</span></div>
+  <div class="n" data-l="city"><span class="sw" style="background:#cfd2d6"></span><span>Surrounding ground, streets, sidewalks [D]</span></div>
+  <div class="n" data-l="bldg"><span class="sw" style="background:#e3e5e8"></span><span>Surrounding buildings [D]</span></div>
+  <div class="n" data-l="motion"><span class="sw" style="background:#f0a040"></span><span>Movement: cars, buses, people, Metro, Angels Flight [D lanes / G volumes]</span></div>
+</details>
+<div id="meters" class="panel">
+  <div class="m"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="smv"> <b style="width:auto">Sun moves</b></label></div>
+  <div class="m"><b style="width:auto">Sun direction</b><input type="range" id="sa" min="0" max="359" step="1" value="215"></div>
+  <div class="m"><b style="width:auto">Sun height</b><input type="range" id="se" min="4" max="85" step="1" value="38"></div>
+  <div class="m"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="iso"> <b style="width:auto">Isometric</b></label></div>
+  <div class="m"><b style="width:auto">X</b><input type="range" id="rx" min="-300" max="258" step="2" value="258"><b id="vx">off</b></div>
+  <div class="m"><b style="width:auto">Layer opacity</b><input type="range" id="ra" min="0.3" max="1" step="0.05" value="0.9"><b id="va">0.90</b></div>
+  <div class="m"><b style="width:auto">Slabs</b><input type="range" id="rs" min="0" max="90" step="1" value="45"><b id="vs">45 ft</b></div>
+  <div class="m"><b style="width:auto">Y</b><input type="range" id="ry" min="-300" max="339" step="2" value="339"><b id="vy">off</b></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const ROOT = location.href.replace(/[^/]*$/, "").replace(/\?.*$/, "");
+// true scale by default (vertical exaggeration squashed the round tunnels into ovals); ?vex=2 to exaggerate
+const FT = 0.3048006096, BEARING = (37 + 48/60 + 49/3600) * Math.PI / 180, VEX = +(Q.get("vex") || 1), DATUM = 280.0;
+const SLAB_A = +(Q.get("alpha") || 0.9);
+let LAYER_A = SLAB_A;                                // slab translucency, as in the reference
+const XMAX = 258, YMAX = 339;
+const clsTex = () => new Cesium.TextureUniform({ url: ROOT + "data/landcover.png", minificationFilter: Cesium.TextureMinificationFilter.NEAREST, magnificationFilter: Cesium.TextureMagnificationFilter.NEAREST });
+const viewer = new Cesium.Viewer("map", { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
+  navigationHelpButton: false, timeline: false, animation: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
+  terrainProvider: new Cesium.EllipsoidTerrainProvider(), orderIndependentTranslucency: true, msaaSamples: 4,
+  contextOptions: { webgl: { preserveDrawingBuffer: Q.has("shot") } } });
+const scene = viewer.scene;
+scene.globe.show = false; scene.skyBox.show = false; scene.skyAtmosphere.show = false; scene.sun.show = false; scene.moon.show = false;
+scene.backgroundColor = Cesium.Color.WHITE;
+scene.postProcessStages.fxaa.enabled = true;                         // anti-aliased lines and edges
+viewer.resolutionScale = +(Q.get("res") || 1);                      // ?res=1.5 for sharper lines on a fast GPU
+const INK = Cesium.Color.fromCssColorString("#23272d"); scene.fog.enabled = false; scene.screenSpaceCameraController.enableCollisionDetection = false;
+viewer.clock.currentTime = Cesium.JulianDate.fromIso8601("2026-06-21T21:00:00Z"); viewer.clock.shouldAnimate = false;
+let meta, vol;
+const CUT = { xOn: 0, x: XMAX, yOn: 0, y: YMAX }, SH = [];
+let SEP = Q.has("sep") ? +Q.get("sep") : 45, DRILL = null;              // slab separation, ft (true scale; drawn x2 vertically)
+const SLABS = [], SLABLAB = [], DLAB = [], EDGES = [], SPAN = [], LAYERS = {}, PENDING = {};
+function liftM(ft) { return Cesium.Matrix4.multiply(vexM(), Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(0, 0, ft * FT)), new Cesium.Matrix4()); }
+function reg(m, k, base = 0) { SLABS.push([m, k, base]); m.modelMatrix = liftM(base + ({ tf: 0, tfw: 1, qal: 2, af: 3 }[k]) * SEP); return m; }
+function setSep(s) {
+  SEP = s; const slot = { tf: 0, tfw: 1, qal: 2, af: 3 };
+  for (const [m, k, base] of SLABS) m.modelMatrix = liftM(base + slot[k] * SEP);
+  for (const [e, k, el] of SLABLAB) e.position = world(XMAX + 30, el + slot[k] * SEP, -300);
+  const on = SEP < 0.5;                                     // drillholes span every unit: shown only when the slabs are together
+  for (const e of DLAB) e.position = world(e._h.x, e._h.collar + 6 + e._i * 10 + 3 * SEP, e._h.z);
+  for (const s of SH) if (s._vol) s.setUniform("u_sep", SEP);
+  drawBox();
+  for (const m of SPAN) m.show = on && m._on;                // layers spanning every unit (section face) need the slabs closed
+  // aerial photo only on the real ground: the top slab always, lower slabs only when the slabs are together
+  for (const s of SH) if (s._slab && s._slab !== "af") s.setUniform("u_ground", on ? 1.0 : 0.0);
+  const t = 400 + 3 * SEP;
+  document.getElementById("vs").textContent = SEP ? SEP + " ft" : "together";
+
+}
+const enu0 = () => Cesium.Transforms.eastNorthUpToFixedFrame(Cesium.Cartesian3.fromDegrees(meta.center[0], meta.center[1], meta.center[2]));
+const vexM = () => Cesium.Matrix4.multiply(enu0(), Cesium.Matrix4.fromScale(new Cesium.Cartesian3(1, 1, VEX)), new Cesium.Matrix4());
+
+// ---------- procedural materials (GLSL). P = (x, el, z) in feet; q = bedding coordinate (25 deg toward 185 true)
+const b = BEARING, dd = 185 * Math.PI / 180, td = Math.tan(25 * Math.PI / 180);
+const UX = Math.cos(dd - b), UZ = Math.cos(dd - (b + Math.PI / 2));
+const LIB = `
+float h13(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+vec3 h33(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h13(i), h13(i + vec3(1,0,0)), f.x), mix(h13(i + vec3(0,1,0)), h13(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h13(i + vec3(0,0,1)), h13(i + vec3(1,0,1)), f.x), mix(h13(i + vec3(0,1,1)), h13(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+vec3 vor(vec3 p){ vec3 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0, id = 0.0;
+  vec3 b0 = floor(f - 0.5);                                                       // 2x2x2 nearest cells (8 instead of 27)
+  for (int z = 0; z <= 1; z++) for (int y = 0; y <= 1; y++) for (int x = 0; x <= 1; x++) {
+    vec3 g = b0 + vec3(float(x), float(y), float(z)), o = 0.15 + 0.7 * h33(i + g), r = g + o - f; float d = dot(r, r);
+    if (d < d1) { d2 = d1; d1 = d; id = h13(i + g + 7.7); } else if (d < d2) { d2 = d; } }
+  return vec3(sqrt(d1), sqrt(d2), id); }
+#define srgb(r, g, b) (vec3(r, g, b) / 255.0)
+float aa(float cyc){ return clamp(1.0 - 1.6 * fwidth(cyc), 0.0, 1.0); }             // fade sub-pixel patterns
+float aav(vec3 P){ return clamp(1.0 - 2.5 * length(fwidth(P)), 0.0, 1.0); }
+float bedq(vec3 P){ return P.y + ${td.toFixed(5)} * (${UX.toFixed(5)} * (P.x + 20.0) + ${UZ.toFixed(5)} * (P.z - 20.0)); }
+
+// returns colour (sRGB) and writes a height (ft) for bump mapping
+vec3 matFill(vec3 P, out float h){
+  float n = fbm(P * 0.3), m = fbm(P * 0.8 + 5.0);
+  vec3 c = mix(srgb(112, 92, 70), srgb(150, 128, 100), n);
+  c *= 1.0 - 0.08 * aa(P.y / 1.15) * (1.0 - smoothstep(0.0, 0.12, abs(fract(P.y / 1.15) - 0.5)));   // compaction lifts
+  vec3 k = vor(P * 0.9);                                                                          // reworked siltstone clods
+  float clod = (1.0 - smoothstep(0.05, 0.18, k.y - k.x)) * step(k.z, 0.35) * aav(P * 0.9);
+  c = mix(c, srgb(150, 140, 120) * (0.85 + 0.3 * vn(P * 4.0)), step(k.z, 0.35) * 0.55 * aav(P * 0.9));
+  c = mix(c, srgb(78, 62, 48), smoothstep(0.6, 0.78, m) * 0.55);                                  // moist / organic patches
+  vec3 v = vor(P * 2.3); h = 0.03 * m + 0.03 * clod;
+  float frag = (1.0 - smoothstep(0.20, 0.26, v.x)) * aav(P * 2.3) * step(0.35, h13(floor(P * 2.3)));
+  vec3 fc = v.z < 0.33 ? srgb(150, 70, 48) : v.z < 0.58 ? srgb(168, 164, 156) : v.z < 0.68 ? srgb(58, 56, 54)
+          : v.z < 0.72 ? srgb(205, 220, 214) : srgb(118, 98, 76);
+  c = mix(c, fc * (0.8 + 0.35 * fbm(P * 9.0)), frag);
+  h += frag * 0.06;
+  c *= 1.0 + 0.12 * (vn(P * 11.0) - 0.5) * aav(P * 11.0);                                         // grain
+  return c; }
+vec3 matAlluvium(vec3 P, out float h){
+  float bi = floor((P.y + 2.0 * fbm(P * 0.05)) / 1.8), tone = h13(vec3(bi, 3.0, 7.0));
+  vec3 c = mix(srgb(168, 144, 106), srgb(208, 188, 148), tone) * (0.9 + 0.2 * fbm(P * vec3(0.4, 1.6, 0.4)));
+  float lc = P.y * 5.0 + P.x * 1.2 * (tone > 0.5 ? 1.0 : -1.0) + 3.0 * fbm(P * 0.25);           // cross-bedding foresets
+  c *= 1.0 + 0.07 * sin(lc) * aa(lc / 6.2831);
+  c *= 1.0 + 0.22 * (vn(P * 14.0) - 0.5) * aav(P * 14.0);                                         // sand grain
+  float lens = smoothstep(0.52, 0.68, fbm(P * vec3(0.08, 0.4, 0.08)));                            // gravel lenses
+  vec3 v = vor(P * 1.6); float r = 0.16 + 0.22 * v.z;
+  float st = (1.0 - smoothstep(r - 0.04, r, v.x)) * aav(P * 1.6) * step(0.75 - 0.5 * lens, h13(floor(P * 1.6) + 3.0));
+  vec3 sc = v.z < 0.4 ? srgb(140, 137, 130) : v.z < 0.7 ? srgb(122, 104, 86) : srgb(186, 180, 170);
+  c = mix(c, sc * (0.7 + 0.3 * smoothstep(r, 0.0, v.x)) * (0.8 + 0.3 * fbm(P * 6.0)), st); h = st * (r - v.x) * 0.6;
+  vec3 w = vor(P * 0.42); float cob = (1.0 - smoothstep(0.17, 0.2, w.x)) * step(0.7 - 0.3 * lens, w.z);
+  c = mix(c, srgb(118, 116, 110) * (0.7 + 0.4 * fbm(P * 3.0)), cob); h += cob * 0.15;
+  c = mix(c, srgb(184, 118, 58), smoothstep(0.66, 0.8, fbm(P * 0.9 + 9.0)) * 0.5);               // rust mottles
+  float wet = smoothstep(275.0, 268.0, P.y);
+  c = mix(c, c * vec3(0.5, 0.54, 0.58), wet);
+  return c; }
+vec3 matWeathered(vec3 P, out float h){
+  float q = bedq(P) + 4.0 * (fbm(P * 0.012) - 0.5), n = fbm(P * 0.5), m = fbm(P * 1.6 + 2.0);
+  float ox = smoothstep(291.0, 318.0, P.y + 6.0 * (n - 0.5));                           // more oxidised toward the top
+  vec3 c = mix(srgb(138, 124, 104), srgb(186, 138, 84), ox) * (0.88 + 0.2 * n);
+  c *= 0.95 + 0.08 * smoothstep(0.3, 0.7, vn(vec3(0.0, q / 4.5, 0.0) + P * 0.02));       // soft, broad tonal beds
+  c = mix(c, srgb(160, 88, 40), smoothstep(0.6, 0.8, m) * 0.5 * ox);                     // iron-stain mottles
+  c = mix(c, srgb(118, 104, 86), smoothstep(0.62, 0.8, fbm(P * 3.5 + 7.0)) * 0.3);        // grey reduction spots
+  vec3 f = vor(P * 0.16); float e = f.y - f.x;
+  float blk = smoothstep(0.0, 0.12, e);                                                  // blocky joint faces, no hard lines
+  c *= 0.86 + 0.14 * blk;
+  float rind = 1.0 - smoothstep(0.04, 0.22, e);                                          // lighter weathering rind along joints
+  c = mix(c, c * vec3(1.12, 1.06, 0.96), rind * 0.5);
+  float seep = smoothstep(0.55, 0.85, vn(vec3(P.x * 0.6, P.y * 0.04, P.z * 0.6))) * smoothstep(300.0, 270.0, P.y);
+  c = mix(c, c * vec3(0.72, 0.7, 0.68), seep * 0.5);                                     // seepage streaks running down the face
+  c = mix(c, srgb(52, 40, 34), step(0.99, h13(floor(P * 16.0))) * aav(P * 16.0) * 0.8);   // manganese specks
+  c *= 1.0 + 0.12 * (vn(P * 9.0) - 0.5) * aav(P * 9.0);                                   // grain
+  h = 0.07 * blk + 0.05 * n + 0.02 * vn(P * 9.0) * aav(P * 9.0);
+  return c; }
+vec3 matFresh(vec3 P, out float h){
+  float q = bedq(P) + 4.0 * (fbm(P * 0.012) - 0.5), n = fbm(P * 0.35);
+  vec3 c = mix(srgb(82, 92, 98), srgb(116, 124, 128), n);
+  c *= 0.9 + 0.12 * smoothstep(0.25, 0.75, vn(vec3(0.0, q / 6.0, 0.0) + P * 0.015));     // soft, broad tonal beds
+  c *= 0.88 + 0.22 * fbm(P * 0.05 + 11.0);                                                // moisture / weathering mottling
+  c = mix(c, srgb(96, 98, 92), smoothstep(0.6, 0.8, fbm(P * 1.1 + 4.0)) * 0.35);          // silty / sandy patches
+  vec3 f = vor(P * 0.12); float blk = smoothstep(0.0, 0.14, f.y - f.x);
+  c *= 0.85 + 0.15 * blk;                                                                 // blocky jointing as shading only
+  float rindF = 1.0 - smoothstep(0.03, 0.2, f.y - f.x);
+  c = mix(c, c * vec3(1.1, 1.05, 0.98), rindF * 0.4);                                   // pale rinds on the joint blocks
+  c *= vec3(1.0) + vec3(-0.03, 0.01, 0.03) * (vn(P * 0.08 + 3.0) - 0.5) * 2.0;          // faint blue-green / grey hue drift
+  float seepF = smoothstep(0.55, 0.85, vn(vec3(P.x * 0.5, P.y * 0.035, P.z * 0.5))) * smoothstep(290.0, 255.0, P.y);
+  c = mix(c, c * vec3(0.7, 0.72, 0.74), seepF * 0.45);                                  // damp seepage streaks below the perched water
+  vec3 k = vor(P * 0.1); float con = (1.0 - smoothstep(0.1, 0.14, k.x)) * step(0.84, k.z);
+  c = mix(c, srgb(132, 120, 100) * (0.85 + 0.3 * vn(P * 2.0)), con);                     // concretions
+  c = mix(c, srgb(214, 208, 192), step(0.994, h13(floor(P * 16.0) + 8.0)) * aav(P * 16.0) * 0.8);   // shell fragments
+  c *= 1.0 + 0.1 * (vn(P * 10.0) - 0.5) * aav(P * 10.0);                                  // grain
+  h = 0.08 * blk + 0.06 * con + 0.04 * n + 0.015 * vn(P * 10.0) * aav(P * 10.0);
+  return c; }
+
+// modelled ground cover; class from the NAIP 2022 aerial (data/landcover.png): 0 lawn, 1 dry grass, 2 paving, 3 asphalt,
+// 4 planting / mulch, 5 water, 6 leaf litter under the trees
+vec3 matGround(vec3 P, int cls, out float h){
+  vec3 c; h = 0.0;
+  if (cls == 0) {
+    c = mix(srgb(66, 100, 42), srgb(112, 142, 66), fbm(P * 0.35));
+    float bl = vn(vec3(P.x * 9.0, P.y * 0.5, P.z * 9.0)) * aav(P * 9.0), cl = fbm(P * 1.4);
+    c *= 0.82 + 0.3 * bl; c = mix(c, c * vec3(0.75, 0.82, 0.7), smoothstep(0.55, 0.75, cl) * 0.6);
+    h = 0.025 * bl + 0.03 * cl;
+  } else if (cls == 1) {
+    // golden dry-grass tufts over dark soil (as in the Angels Knoll splat)
+    vec3 tf = vor(P * 1.3); float tuft = 1.0 - smoothstep(0.18, 0.42 + 0.1 * tf.z, tf.x);
+    vec3 soil = mix(srgb(92, 78, 60), srgb(122, 104, 80), fbm(P * 0.8));
+    vec3 straw = mix(srgb(168, 142, 92), srgb(214, 190, 132), tf.z) * (0.8 + 0.35 * vn(vec3(P.x * 16.0, P.y, P.z * 16.0)) * aav(P * 16.0));
+    c = mix(soil, straw, mix(0.55, tuft, aav(P * 1.3)));
+    c = mix(c, srgb(128, 102, 74), smoothstep(0.62, 0.78, fbm(P * 0.25 + 3.0)) * 0.5);   // bare patches
+    h = 0.06 * tuft * aav(P * 1.3);
+  } else if (cls == 2) {
+    float jx = abs(fract(P.x / 5.0) - 0.5), jz = abs(fract(P.z / 5.0) - 0.5);
+    float jt = (1.0 - smoothstep(0.47, 0.49, max(jx, jz))) ; float joint = (1.0 - jt) * aa(P.x / 5.0) * aa(P.z / 5.0);
+    c = mix(srgb(170, 167, 158), srgb(196, 193, 184), fbm(P * 0.3)) * (0.94 + 0.1 * vn(P * 18.0) * aav(P * 18.0));
+    c = mix(c, srgb(140, 136, 126), smoothstep(0.62, 0.8, fbm(P * 0.6 + 7.0)) * 0.5);                    // stains
+    c = mix(c, srgb(112, 110, 104), joint); h = -0.03 * joint;
+  } else if (cls == 3) {
+    c = mix(srgb(56, 56, 58), srgb(80, 80, 80), fbm(P * 0.5));
+    c = mix(c, srgb(150, 148, 142), step(0.93, h13(floor(P * 20.0))) * aav(P * 20.0) * 0.6);              // aggregate
+    vec3 k = vor(P * 0.3); float cr = (1.0 - smoothstep(0.0, 0.02, k.y - k.x)) * step(0.55, fbm(P * 0.1)) * aav(P * 1.2);
+    c = mix(c, srgb(30, 30, 32), cr); c = mix(c, srgb(40, 38, 36), smoothstep(0.65, 0.8, fbm(P * 0.8 + 2.0)) * 0.5);
+    h = -0.03 * cr + 0.01 * vn(P * 20.0);
+  } else if (cls == 4) {
+    vec3 k = vor(P * 3.0); c = mix(srgb(70, 48, 32), srgb(118, 84, 56), k.z) * (0.8 + 0.3 * fbm(P * 2.0)); h = 0.03 * (1.0 - k.x);
+  } else if (cls == 5) {
+    c = srgb(36, 70, 82);
+  } else {
+    vec3 k = vor(P * 2.6); float leaf = (1.0 - smoothstep(0.18, 0.24, k.x)) * aav(P * 2.6);
+    c = mix(srgb(84, 70, 50), srgb(110, 94, 66), fbm(P * 0.6));
+    c = mix(c, k.z < 0.5 ? srgb(140, 112, 60) : srgb(96, 104, 58), leaf * 0.7); h = 0.02 * leaf;
+    c *= 0.62;                                                                       // under the canopy: shaded litter
+  }
+  // dappled light through the canopies over the lawn and dry grass
+  if (cls <= 1) c *= 0.78 + 0.3 * smoothstep(0.35, 0.6, fbm(P * vec3(0.09, 0.0, 0.09) + 4.0));
+  return c; }
+vec3 groundLo(int cls){
+  return cls == 0 ? srgb(88, 120, 54) : cls == 1 ? srgb(172, 150, 102) : cls == 2 ? srgb(182, 179, 170) : cls == 3 ? srgb(68, 68, 70)
+       : cls == 4 ? srgb(92, 66, 44) : cls == 5 ? srgb(40, 78, 92) : srgb(96, 84, 60); }
+int clsAt(vec2 uv){ ivec2 tc = ivec2(clamp(uv, 0.0, 0.9999) * vec2(1024.0, 1176.0)); return int(texelFetch(u_cls, tc, 0).r * 255.0 / 40.0 + 0.5); }
+// low-detail versions for the smear (blurred anyway; no Voronoi, two noise octaves)
+vec3 matFillLo(vec3 P){ return mix(srgb(104, 86, 66), srgb(140, 120, 96), vn(P * 0.35)); }
+vec3 matAlluviumLo(vec3 P){ vec3 c = mix(srgb(176, 152, 112), srgb(202, 180, 138), vn(P * vec3(0.5, 1.6, 0.5)));
+  return mix(c, c * vec3(0.55, 0.58, 0.62), smoothstep(275.0, 268.0, P.y)); }
+vec3 matWeatheredLo(vec3 P){ vec3 c = mix(srgb(150, 126, 98), srgb(190, 140, 86), smoothstep(291.0, 318.0, P.y)) * (0.9 + 0.2 * vn(P * 0.5)); return c; }
+vec3 matFreshLo(vec3 P){ return mix(srgb(84, 94, 100), srgb(114, 122, 126), vn(P * 0.35)); }
+vec3 matConcreteLo(vec3 P){ return mix(srgb(140, 138, 132), srgb(172, 170, 164), vn(P * 1.2)); }
+vec3 matConcrete(vec3 P, out float h){
+  float n = fbm(P * 1.2);
+  vec3 c = mix(srgb(140, 138, 132), srgb(172, 170, 164), n) * (0.92 + 0.12 * vn(P * 20.0));
+  h = 0.01 * n; return c; }
+`;
+// compile only what each object uses: slabs get their own material + the ground cover; everything else a light library
+// (shader compiles are slow on integrated graphics, and every object used to carry the whole material set)
+const iFill = LIB.indexOf("vec3 matFill("), iGround = LIB.indexOf("// modelled ground cover"), iLo = LIB.indexOf("// low-detail versions");
+function matSrc(name) {
+  const s = LIB.indexOf("vec3 " + name + "(vec3 P, out float h)"); if (s < 0 || s > iGround) return "";
+  let e = LIB.indexOf("\nvec3 mat", s + 10); if (e < 0 || e > iGround) e = iGround; return LIB.slice(s, e);
+}
+function libFor(opt, mat) { return opt.mass ? LIB.slice(0, iFill) + matSrc(mat) + "\n" + LIB.slice(iGround) : LIB.slice(0, iFill) + LIB.slice(iLo); }
+function shader(opt = {}) {
+  const xg = [Math.sin(b), 0, -Math.cos(b)], zg = [Math.sin(b + Math.PI/2), 0, -Math.cos(b + Math.PI/2)], c = vol.center_site;
+  const uniforms = { u_cut: { type: Cesium.UniformType.VEC4, value: new Cesium.Cartesian4(0, 0, 0, 0) },
+                     u_ground: { type: Cesium.UniformType.FLOAT, value: 1.0 } };
+  if (opt.top) uniforms.u_top = { type: Cesium.UniformType.SAMPLER_2D, value: new Cesium.TextureUniform({ url: ROOT + "data/top_naip.jpg" }) };
+  uniforms.u_cls = { type: Cesium.UniformType.SAMPLER_2D, value: clsTex() };
+  if (opt.mass) { uniforms.u_alpha = { type: Cesium.UniformType.FLOAT, value: Math.min(1, LAYER_A + (opt.mat === "af" ? 0.05 : 0)) };
+                  uniforms.u_strat = { type: Cesium.UniformType.SAMPLER_2D, value: new Cesium.TextureUniform({ url: ROOT + "data/strat.png" }) }; }
+  const mat = { af: "matFill", qal: "matAlluvium", tfw: "matWeathered", tf: "matFresh", concrete: "matConcrete" }[opt.mat] || "matConcrete";
+  const s = new Cesium.CustomShader({ lightingModel: Cesium.LightingModel.UNLIT,
+    translucencyMode: (opt.alpha < 1 || opt.smear) ? Cesium.CustomShaderTranslucencyMode.TRANSLUCENT : Cesium.CustomShaderTranslucencyMode.OPAQUE,
+    uniforms,
+    fragmentShaderText: libFor(opt, mat) + `
+    const vec3 XG = vec3(${xg.join(",")}), ZG = vec3(${zg.join(",")});
+    float SX(vec3 p){ return ${c[0].toFixed(3)} + dot(p, XG) / ${FT}; }
+    float SZ(vec3 p){ return ${c[1].toFixed(3)} + dot(p, ZG) / ${FT}; }
+    void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+      vec3 p = fsInput.attributes.positionMC;
+      // solids keep the cut-away part and draw it as the smear; everything else is clipped
+      bool removed = (u_cut.x > 0.5 && SX(p) > u_cut.y) || (u_cut.z > 0.5 && SZ(p) > u_cut.w);
+      ${opt.nocut || opt.keep ? "removed = false;" : opt.smear ? "" : "if (removed) discard;"}
+      vec3 nEC = normalize(fsInput.attributes.normalEC + vec3(1e-6));
+      // model-space face normal from position derivatives, turned toward the eye
+      vec3 eyeMC = (czm_inverseModelView * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+      if (czm_orthographicIn3D > 0.5) eyeMC = p - normalize((czm_inverseModelView * vec4(0.0, 0.0, -1.0, 0.0)).xyz) * 3000.0;
+      vec3 nMC = normalize(cross(dFdx(p), dFdy(p)) + vec3(1e-9));
+      if (dot(nMC, eyeMC - p) < 0.0) nMC = -nMC;
+      bool front = ${opt.mass ? "!" : ""}gl_FrontFacing;      // the site frame is mirrored: solids report inverted facing
+      if (dot(nEC, -fsInput.attributes.positionEC) < 0.0) nEC = -nEC;
+      bool cap = false;
+      ${opt.mass ? `
+      // section cap: a back face seen through a cut means the ray was inside this solid at the cut plane;
+      // shade the material at the plane crossing instead (true cut face)
+      if (!front && !removed && (u_cut.x > 0.5 || u_cut.z > 0.5)) {
+        vec3 eye = eyeMC, d = p - eye;
+        float best = -1.0; vec3 pn = XG;
+        if (u_cut.x > 0.5) { float t = ((u_cut.y - ${c[0].toFixed(3)}) * ${FT} - dot(eye, XG)) / dot(d, XG);
+          vec3 qq = eye + d * t; if (t > 0.0 && t < 1.0 && (u_cut.z < 0.5 || SZ(qq) <= u_cut.w + 0.01) && t > best) { best = t; pn = XG; } }
+        if (u_cut.z > 0.5) { float t = ((u_cut.w - ${c[1].toFixed(3)}) * ${FT} - dot(eye, ZG)) / dot(d, ZG);
+          vec3 qq = eye + d * t; if (t > 0.0 && t < 1.0 && (u_cut.x < 0.5 || SX(qq) <= u_cut.y + 0.01) && t > best) { best = t; pn = ZG; } }
+        if (best > 0.0) { p = eye + d * best; if (dot(eye - p, pn) < 0.0) pn = -pn; nMC = pn; nEC = normalize(czm_normal * pn); cap = true; }
+      }` : ""}
+      vec3 P = vec3(SX(p), p.y / ${FT} / 1.0 + ${DATUM.toFixed(1)}, SZ(p));
+      ${opt.square ? "if (abs(P.x) > 1050.0 || abs(P.z) > 1050.0) discard;   // context as a square" : ""}
+      float h = 0.0; vec3 col;
+      ${opt.top ? `
+      if (!cap && nMC.y > 0.45 && u_ground > 0.5) {               // exposed ground: aerial photo
+        vec2 uv = vec2((P.x + 300.0) / 558.0, (P.z + 300.0) / 639.0);
+        col = matGround(P, clsAt(uv), h);                         // modelled ground cover (classes from the aerial)
+      } else { col = ${mat}(P, h); }` : `col = ${mat}(P, h);`}
+      float aBoost = 0.0;
+      ${opt.mass ? `
+      // contact zones: each unit changes realistically near its own contacts (positions from data/strat.png)
+      bool gnd = ${opt.top ? "!cap && nMC.y > 0.45 && u_ground > 0.5" : "false"};
+      if (!gnd) {
+        vec4 st = texture(u_strat, clamp(vec2((P.x + 300.0) / 558.0, (P.z + 300.0) / 639.0), 0.001, 0.999)) * 300.0 + 150.0;  // G F R W
+        ${opt.mat === "af" ? `
+        float dTop = st.r - P.y;                                                    // topsoil horizon + roots
+        float soil = 1.0 - smoothstep(0.5, 1.8 + 0.6 * vn(P * 0.4), dTop);
+        col = mix(col, srgb(60, 46, 34) * (0.8 + 0.4 * vn(P * 6.0)), soil * 0.85);
+        vec3 rt = vor(P * vec3(1.6, 0.5, 1.6)); float root = (1.0 - smoothstep(0.0, 0.02, rt.y - rt.x)) * soil * aav(P * 2.0);
+        col = mix(col, srgb(150, 120, 86), root * 0.6);
+        col = mix(col, col * 0.78, (1.0 - smoothstep(0.0, 1.2, P.y - st.g)) * 0.6);        // moist at the base of the fill` : ""}
+        ${opt.mat === "qal" ? `
+        float dB = P.y - st.b;                                                      // gleyed, waterlogged base on the rock
+        float gley = 1.0 - smoothstep(0.0, 2.2, dB);
+        col = mix(col, srgb(118, 126, 112) * (0.85 + 0.3 * vn(P * 3.0)), gley * 0.45);` : ""}
+        ${opt.mat === "tfw" ? `
+        float dT = st.b - P.y, dW = P.y - st.a;
+        col = mix(col, srgb(150, 80, 36), (1.0 - smoothstep(0.0, 1.6, dT)) * 0.5);       // rusty band at the top of rock
+        col = mix(col, matFreshLo(P), (1.0 - smoothstep(0.0, 7.0, dW)) * 0.75);           // gradational weathering front` : ""}
+        ${opt.mat === "tf" ? `
+        float dW2 = st.a - P.y;
+        col = mix(col, srgb(140, 118, 90), (1.0 - smoothstep(0.0, 4.0, dW2)) * 0.4);      // faint oxidation under the front` : ""}
+      }` : ""}
+      ${opt.mass ? `
+      // slit-scan smear (as in the reference): the part of each slab beyond the section is kept as a ghost volume whose
+      // faces carry the section-plane colours, dragged straight out through it, blurred with distance, as streaks
+      if (removed) {
+        float dX = (u_cut.x > 0.5 && P.x > u_cut.y) ? (P.x - u_cut.y) : 1e9, dZ = (u_cut.z > 0.5 && P.z > u_cut.w) ? (P.z - u_cut.w) : 1e9;
+        bool alongX = dX < dZ; float dist = max(alongX ? dX : dZ, 0.0);
+        vec3 Pp = P; if (alongX) Pp.x = u_cut.y; else Pp.z = u_cut.w;
+        vec3 side = alongX ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+        float br = 0.5 + 0.12 * dist;
+        bool topF = nMC.y > 0.45 && u_ground > 0.5 && ${opt.top ? "true" : "false"};
+        vec3 sm = vec3(0.0);
+        for (int k = 0; k < 3; k++) {
+          vec3 Q2 = Pp + side * (float(k) - 1.0) * br + vec3(0.0, (k == 1 ? 0.6 : -0.3) * br, 0.0);
+          ${opt.top ? "if (topF) sm += groundLo(clsAt(vec2((Q2.x + 300.0) / 558.0, (Q2.z + 300.0) / 639.0))); else" : ""} sm += ${mat}Lo(Q2);
+        }
+        sm /= 3.0;
+        // farther from the section the units bleed into one another: blend toward the mix of all four materials
+        vec3 allc = 0.25 * (matFillLo(Pp) + matAlluviumLo(Pp) + matWeatheredLo(Pp) + matFreshLo(Pp));
+        sm = mix(sm, allc, smoothstep(5.0, 170.0, dist));   // layers unrecognisable by the far side
+        float streak = 0.62 + 0.55 * vn(vec3(dist * 0.02, Pp.y * 1.6, dot(Pp, side) * 1.6)) + 0.2 * (vn(vec3(dist * 0.01, Pp.y * 6.0, dot(Pp, side) * 6.0)) - 0.5);
+        sm = mix(vec3(dot(sm, vec3(0.333))), sm, 1.35);                       // a little extra saturation, as in the reference
+        col = sm * streak * (1.0 - 0.3 * smoothstep(0.0, 400.0, dist));
+        h = 0.0; aBoost = 0.42 - 0.3 * smoothstep(0.0, 300.0, dist);       // translucent near the section, nearly clear far out
+      }` : ""}
+      h += 0.008 * (vn(P * 30.0) - 0.5) * aav(P * 30.0);                     // micro-grain relief
+      // bump from the material height (screen-space derivatives)
+      if (!cap) {
+        vec3 pe = fsInput.attributes.positionEC, dpx = dFdx(pe), dpy = dFdy(pe);
+        float hm = h * ${FT} * ${Number(opt.bump ?? 1.8).toFixed(2)};
+        vec3 r1 = cross(dpy, nEC), r2 = cross(nEC, dpx); float det = dot(dpx, r1);
+        vec3 g = sign(det) * (dFdx(hm) * r1 + dFdy(hm) * r2);
+        nEC = normalize(abs(det) * nEC - g);
+      }
+      vec3 L = czm_lightDirectionEC;
+      float dif = max(dot(nEC, L), 0.0), sky = 0.5 + 0.5 * nMC.y;
+      vec3 lin = pow(col, vec3(2.2));
+      ${opt.raw ? "lin = fsInput.attributes.color_0.rgb;" : ""}
+      ${opt.flat ? "lin = pow(vec3(" + opt.flat.map(v => (v / 255).toFixed(3)).join(",") + "), vec3(2.2));" : ""}
+      float ao = clamp(0.88 + h * 2.5, 0.62, 1.05);                         // cavity shading from the relief
+      if (cap) lin = lin * 1.85 + 0.06;                                      // the cut face reads brightest
+      vec3 Vv0 = normalize(-fsInput.attributes.positionEC), upE = normalize(czm_normal * vec3(0.0, 1.0, 0.0));
+      float wrap = max((dot(nEC, L) + 0.3) / 1.3, 0.0);                       // soft wrap-around key light
+      if (cap) wrap = max(wrap, 0.75);
+      vec3 Fd = normalize(-L + upE * 0.9); float fill = max(dot(nEC, Fd), 0.0); // cool sky fill from the opposite side
+      float rim = pow(1.0 - max(dot(nEC, Vv0), 0.0), 3.0);                    // faint rim glow at grazing edges
+      float spec = pow(max(dot(nEC, normalize(L + Vv0)), 0.0), 26.0);         // sheen that travels with the sun
+      float sunUp = clamp(dot(L, upE) * 1.6 + 0.2, 0.25, 1.0);                // low sun: warmer, dimmer key
+      vec3 keyC = mix(vec3(1.1, 0.82, 0.6), vec3(1.04, 0.98, 0.9), sunUp);
+      vec3 lit = lin * ao * (0.1 + 0.2 * sky * vec3(0.93, 0.97, 1.05) + 1.1 * wrap * keyC * (0.6 + 0.4 * sunUp) + 0.3 * fill * vec3(0.72, 0.84, 1.0))
+               + lin * rim * 0.12 * keyC + spec * ${opt.mass ? "0.045" : "0.07"} * keyC * ao;
+      ${opt.mass ? `{ vec3 Vv = normalize(-fsInput.attributes.positionEC); float sp = pow(max(dot(reflect(-L, nEC), Vv), 0.0), 24.0);
+        ${opt.mat === "tf" ? "lit += sp * 0.06;" : ""}                                    // moist clay sheen
+        ${opt.mat === "qal" ? "lit += step(0.996, h13(floor(P * 22.0))) * aav(P * 22.0) * pow(max(dot(reflect(-L, nEC), Vv), 0.0), 8.0) * 0.6;" : ""}   // quartz glints
+      }` : ""}
+      if (aBoost > 0.0) lit = lin * (0.75 + 0.25 * dif);
+      ${opt.water ? `
+      {
+        float tt = czm_frameNumber * 0.02;
+        float dx = 0.05 * sin(P.x * 1.3 + tt * 1.1) + 0.035 * sin((P.x + P.z) * 2.3 + tt * 1.7) + 0.02 * sin(P.z * 4.1 - tt * 2.3);
+        float dz = 0.05 * sin(P.z * 1.1 - tt * 0.9) + 0.035 * sin((P.x - P.z) * 2.0 + tt * 1.4) + 0.02 * sin(P.x * 3.7 + tt * 2.1);
+        vec3 nw = normalize(czm_normal * normalize(vec3(0.0, 1.0, 0.0) - dx * XG - dz * ZG));
+        if (dot(nw, -fsInput.attributes.positionEC) < 0.0) nw = -nw;
+        vec3 V = normalize(-fsInput.attributes.positionEC), up = normalize(czm_normal * vec3(0.0, 1.0, 0.0));
+        vec3 R = reflect(-V, nw); float fres = 0.04 + 0.96 * pow(1.0 - max(dot(nw, V), 0.0), 5.0);
+        float sk = clamp(dot(R, up), 0.0, 1.0);
+        vec3 env = mix(vec3(0.93, 0.94, 0.95), vec3(0.62, 0.74, 0.86), pow(sk, 0.6));               // sky reflected
+        env *= 0.85 + 0.15 * vn(vec3(R.x * 8.0, R.y * 8.0, R.z * 8.0));                              // broken reflections
+        vec3 body = pow(srgb(16, 52, 60), vec3(2.2)) * (0.8 + 0.2 * vn(P * 0.5));
+        lit = mix(body, pow(env, vec3(2.2)), fres) + pow(max(dot(R, L), 0.0), 180.0) * 2.5 + pow(max(dot(R, L), 0.0), 20.0) * 0.12;
+        aBoost = max(aBoost, 0.0);
+      }` : ""}
+      ${opt.mat === "qal" ? "{ vec3 V2 = normalize(-fsInput.attributes.positionEC); lit += smoothstep(275.0, 268.0, P.y) * pow(max(dot(reflect(-L, nEC), V2), 0.0), 30.0) * 0.35; }" : ""}
+      ${opt.smear ? `
+      // objects keep their own path through the cut-away volume, but streak, take on the blended ground tone and dissolve
+      if (removed) {
+        float dX2 = (u_cut.x > 0.5 && P.x > u_cut.y) ? (P.x - u_cut.y) : 1e9, dZ2 = (u_cut.z > 0.5 && P.z > u_cut.w) ? (P.z - u_cut.w) : 1e9;
+        bool ax = dX2 < dZ2; float ds = ax ? dX2 : dZ2; vec3 Pq = P; if (ax) Pq.x = u_cut.y; else Pq.z = u_cut.w;
+        vec3 allc2 = 0.25 * (matFillLo(Pq) + matAlluviumLo(Pq) + matWeatheredLo(Pq) + matFreshLo(Pq));
+        float st2 = 0.7 + 0.5 * vn(vec3(ds * 0.02, Pq.y * 1.6, (ax ? Pq.z : Pq.x) * 1.6));
+        lit = mix(lit, pow(allc2, vec3(2.2)) * 0.8, smoothstep(0.0, 170.0, ds)) * st2;
+        aBoost = 0.22 * (1.0 - smoothstep(0.0, 260.0, ds));
+        if (aBoost < 0.02) discard;
+      }` : ""}
+      ${opt.shell ? `{ vec3 Vs = normalize(-fsInput.attributes.positionEC);
+        float rim = pow(1.0 - abs(dot(nEC, Vs)), 1.6);
+        aBoost = 0.12 + 0.8 * rim;                                            // hollow shell: rim solid, middle clear
+        if (!gl_FrontFacing) lit *= 0.7;                                       // the inner wall shows through, darker
+        float ring = 1.0 - smoothstep(0.0, 0.06, abs(fract((P.x + P.z) / 4.0) - 0.5) - 0.44);   // lining segment joints
+        lit *= 1.0 - 0.25 * ring * aa((P.x + P.z) / 4.0); }` : ""}
+      ${opt.glow ? "lit = vec3(0.05, 0.055, 0.065);" : ""}
+      ${Q.has("dbg") ? "lit = front ? vec3(0.8,0.1,0.1) : vec3(0.1,0.2,0.9);" : ""}
+      material.diffuse = lit;
+      ${opt.water ? "if (aBoost == 0.0) aBoost = 0.55 + 0.4 * pow(1.0 - max(dot(normalize(-fsInput.attributes.positionEC), nEC), 0.0), 3.0);" : ""}
+      material.alpha = aBoost > 0.0 ? aBoost : ${opt.mass ? "(cap ? 1.0 : u_alpha)" : (opt.alpha ?? 1).toFixed(2)};   // cut face opaque   // the smear reads at high opacity
+    }` });
+  s._slab = opt.mat; SH.push(s); return s;
+}
+
+function volShader(axis) {
+  const xg = [Math.sin(b), 0, -Math.cos(b)], zg = [Math.sin(b + Math.PI/2), 0, -Math.cos(b + Math.PI/2)], c = vol.center_site;
+  const s = new Cesium.CustomShader({ lightingModel: Cesium.LightingModel.UNLIT, translucencyMode: Cesium.CustomShaderTranslucencyMode.TRANSLUCENT,
+    uniforms: { u_cut: { type: Cesium.UniformType.VEC4, value: new Cesium.Cartesian4(0, 0, 0, 0) },
+                u_sep: { type: Cesium.UniformType.FLOAT, value: SEP },
+                u_strat: { type: Cesium.UniformType.SAMPLER_2D, value: new Cesium.TextureUniform({ url: ROOT + "data/strat.png" }) },
+                u_cls: { type: Cesium.UniformType.SAMPLER_2D, value: clsTex() } },
+    fragmentShaderText: LIB + `
+    const vec3 XG = vec3(${xg.join(",")}), ZG = vec3(${zg.join(",")});
+    float SX(vec3 p){ return ${c[0].toFixed(3)} + dot(p, XG) / ${FT}; }
+    float SZ(vec3 p){ return ${c[1].toFixed(3)} + dot(p, ZG) / ${FT}; }
+    // colour + weight of the units at a point of the section plane (visual elevation y, slabs lifted by slot x u_sep)
+    vec3 unitAt(vec3 Q, float e){
+      vec2 uv = vec2((Q.x + 300.0) / 558.0, (Q.z + 300.0) / 639.0);
+      vec4 s = textureLod(u_strat, clamp(uv, 0.001, 0.999), 0.0) * 300.0 + 150.0;   // G F R W (explicit LOD: safe in loops)
+      float S = u_sep, y = Q.y;
+      vec4 lo = vec4(170.0, s.a + S, s.b + 2.0 * S, s.g + 3.0 * S), hi = vec4(s.a, s.b + S, s.g + 2.0 * S, s.r + 3.0 * S);
+      vec4 d = max(max(lo - y, y - hi), 0.0);
+      vec4 w = exp(-d * d / (e * e)) * step(vec4(0.3), hi - lo + vec4(0.0, 0.0, 0.0, 0.0)) + vec4(1e-4);
+      // flat unit colours (the smear is blurred anyway; keeps the volume cheap)
+      vec3 cT = srgb(98, 106, 112), cW = srgb(176, 132, 84), cA = srgb(186, 164, 124);
+      vec3 cF = mix(srgb(128, 108, 84), groundLo(clsAt(uv)), smoothstep(hi.w - 3.0, hi.w + 4.0, y));
+      return (cT * w.x + cW * w.y + cA * w.z + cF * w.w) / (w.x + w.y + w.z + w.w); }
+    vec3 site(vec3 q){ return vec3(SX(q), q.y / ${FT} + ${DATUM.toFixed(1)}, SZ(q)); }
+    void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+      // the cut-away part of the box as a soft cloud of the section's colours (ray-marched, as in the reference):
+      // densest and brightest at the section, thinning and mixing into one light tone away from it
+      bool xo = u_cut.x > 0.5, zo = u_cut.z > 0.5;
+      if (!xo && !zo) discard;
+      vec3 pm = fsInput.attributes.positionMC, em = (czm_inverseModelView * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+      vec3 vdir = normalize((czm_inverseModelView * vec4(0.0, 0.0, -1.0, 0.0)).xyz);
+      if (czm_orthographicIn3D > 0.5) em = pm - vdir * 3000.0;             // isometric: parallel rays
+      vec3 E = site(em), F = site(pm), d = F - E;
+      float top = 400.0 + 3.0 * u_sep;
+      vec3 bmin = vec3(-300.0, 170.0, -300.0), bmax = vec3(${XMAX}.0, top, ${YMAX}.0);
+      if (xo && !zo) bmin.x = u_cut.y;                                 // march only through the cut-away part
+      if (zo && !xo) bmin.z = u_cut.w;
+      vec3 inv = 1.0 / (d + vec3(1e-6)), ta = (bmin - E) * inv, tb = (bmax - E) * inv;
+      vec3 tn = min(ta, tb), tf = max(ta, tb);
+      float t0 = max(max(tn.x, tn.y), max(tn.z, 0.0)), t1 = min(min(tf.x, tf.y), tf.z);
+      { vec3 bi = 1.0 / (d + vec3(1e-6)), ba = (vec3(-300.0, 170.0, -300.0) - E) * bi, bb = (vec3(${XMAX}.0, top, ${YMAX}.0) - E) * bi;
+        vec3 bf = max(ba, bb); float b1 = min(min(bf.x, bf.y), bf.z);
+        if (abs(b1 - 1.0) > 0.02) discard; }                              // draw once, from the exit face (never culled away)
+      t1 = min(t1, 1.0);
+      if (t1 <= t0) discard;
+      const int N = 16;
+      float jit = h13(vec3(gl_FragCoord.xy, 1.0));
+      float stepT = (t1 - t0) / float(N), stepL = stepT * length(d);
+      vec3 C = vec3(0.0); float T = 1.0;
+      for (int i = 0; i < N; i++) {
+        vec3 s = E + d * (t0 + (float(i) + jit) * stepT);
+        float dX = xo ? s.x - u_cut.y : -1.0, dZ = zo ? s.z - u_cut.w : -1.0;
+        float inside = (dX > 0.0 || dZ > 0.0) ? 1.0 : 0.0;
+        bool useX = dX > 0.0 && (dZ <= 0.0 || dX < dZ);
+        float dist = max(useX ? dX : dZ, 0.0);
+        vec3 Pp = useX ? vec3(u_cut.y, s.y, s.z) : vec3(s.x, s.y, u_cut.w);
+        float bw = 2.0 + 0.22 * dist;
+        vec3 col = unitAt(Pp + vec3(0.0, (vn(s * 0.02) - 0.5) * bw, 0.0), 3.0 + 0.6 * bw);
+        col = mix(col, srgb(170, 156, 136), smoothstep(15.0, 230.0, dist));            // colours mix into one light cloud
+        col = mix(col, vec3(1.0), 0.15 + 0.15 * smoothstep(0.0, 260.0, dist));         // very light
+        col *= 1.0 + 0.4 * (1.0 - smoothstep(0.0, 45.0, dist));                        // brightest at the section
+        float wisp = 0.65 + 0.7 * vn(vec3(s.x * 0.012, s.y * 0.06, s.z * 0.06));       // soft streaked cloud
+        float sigma = inside * 0.0048 * wisp * (1.0 - 0.3 * smoothstep(0.0, 300.0, dist));
+        float aa = 1.0 - exp(-sigma * stepL);
+        C += T * aa * pow(col, vec3(2.2)); T *= 1.0 - aa;
+      }
+      float A = 1.0 - T; if (A < 0.004) discard;
+      material.diffuse = C / A;
+      material.alpha = A;
+    }` });
+  SH.push(s); s._vol = true; return s;
+}
+async function add(file, opt) {
+  const mm = opt.lift ? Cesium.Matrix4.multiply(vexM(), Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(0, 0, opt.lift * FT)), new Cesium.Matrix4()) : vexM();
+  const m = await Cesium.Model.fromGltfAsync({ url: ROOT + "models/" + file + ".glb", modelMatrix: mm, backFaceCulling: false,
+                                               shadows: Cesium.ShadowMode.DISABLED, customShader: shader(opt) });
+  scene.primitives.add(m); return m;
+}
+
+// box: thin black frame, and on two faces an elevation grid for each slab (10 ft lines, labels every 20 ft, true elevations)
+const SLAB_RANGE = { tf: [170, 291], tfw: [255, 349], qal: [257, 300], af: [269, 352] }, BOXE = [];
+function drawBox() {
+  if (!vol) return;
+  for (const e of BOXE) viewer.entities.remove(e); BOXE.length = 0;
+  const L = (pts, col, w) => BOXE.push(viewer.entities.add({ polyline: { positions: pts.map(p => world(...p)), width: w, arcType: Cesium.ArcType.NONE,
+    material: col, depthFailMaterial: col.withAlpha(col.alpha * 0.35) } }));
+  const T = (pos, s) => BOXE.push(viewer.entities.add({ position: world(...pos), label: { text: s, font: "10px Segoe UI, Arial", fillColor: INK.withAlpha(0.8),
+    disableDepthTestDistance: Number.POSITIVE_INFINITY, horizontalOrigin: Cesium.HorizontalOrigin.LEFT, verticalOrigin: Cesium.VerticalOrigin.CENTER } }));
+  const o = 2.0;                                                    // lift the lines 2 ft off every face so they never fight the surfaces
+  const BX = [-300 - o, XMAX + o], BZ = [-300 - o, YMAX + o], E0 = 170 - o, E1 = 400 + 3 * SEP + o;
+  const frame = Cesium.Color.fromCssColorString("#7b818a"), grid = INK.withAlpha(0.14), gridM = INK.withAlpha(0.3);
+  for (const e of [E0, E1]) L([[BX[0], e, BZ[0]], [BX[1], e, BZ[0]], [BX[1], e, BZ[1]], [BX[0], e, BZ[1]], [BX[0], e, BZ[0]]], frame, 1.5);
+  for (const x of BX) for (const z of BZ) L([[x, E0, z], [x, E1, z]], frame, 1.5);
+  // the elevation graph sits on the section cut (X cut: plane x = X; Y cut: plane z = Y); without a cut, on the east face
+  const onX = CUT.xOn || !CUT.yOn, px = CUT.xOn ? CUT.x + o : BX[1], pz = CUT.yOn ? CUT.y + o : BZ[0];
+  const zEnd = CUT.yOn ? CUT.y : YMAX, xEnd = CUT.xOn ? CUT.x : XMAX;
+  // the section's own frame: the face of the box at the cut, moving with the slider
+  if (CUT.xOn) L([[px, E0, BZ[0]], [px, E1, BZ[0]], [px, E1, CUT.yOn ? CUT.y : BZ[1]], [px, E0, CUT.yOn ? CUT.y : BZ[1]], [px, E0, BZ[0]]], frame, 1.8);
+  if (CUT.yOn) L([[BX[0], E0, pz], [BX[0], E1, pz], [CUT.xOn ? CUT.x : BX[1], E1, pz], [CUT.xOn ? CUT.x : BX[1], E0, pz], [BX[0], E0, pz]], frame, 1.8);
+  const slot = { tf: 0, tfw: 1, qal: 2, af: 3 };
+  for (const [k, [lo, hi]] of Object.entries(SLAB_RANGE)) {
+    const off = slot[k] * SEP;
+    for (let el = Math.ceil(lo / 10) * 10; el <= hi; el += 10) {
+      const y = el + off, major = el % 20 === 0;
+      if (onX) L([[px, y, -300], [px, y, zEnd]], major ? gridM : grid, major ? 1.4 : 1.0);
+      else L([[-300, y, pz], [xEnd, y, pz]], major ? gridM : grid, major ? 1.4 : 1.0);
+      if (major) T(onX ? [px, y, -300 - 8] : [xEnd + 8, y, pz], "EL " + el);
+    }
+    if (onX) { for (let z = -300; z <= zEnd; z += 50) L([[px, lo + off, z], [px, hi + off, z]], grid, 1.0); L([[px, lo + off, -300 - o], [px, hi + off, -300 - o]], frame, 2.0); }
+    else { for (let x = -300; x <= xEnd; x += 50) L([[x, lo + off, pz], [x, hi + off, pz]], grid, 1.0); L([[xEnd + o, lo + off, pz], [xEnd + o, hi + off, pz]], frame, 2.0); }
+  }
+}
+let _boxT = 0;
+// sun: azimuth (deg clockwise from north) and height above the horizon; light shines from the sun toward the site
+const SUN = { az: 215, el: 38, moving: Q.has("sunmove") };          // sun holds still by default (?sunmove=1 to travel)
+function setSun() {
+  if (!meta) return;
+  const a = SUN.az * Math.PI / 180, e = SUN.el * Math.PI / 180;
+  const toSun = new Cesium.Cartesian3(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e));
+  const dir = Cesium.Matrix4.multiplyByPointAsVector(enu0(), Cesium.Cartesian3.negate(toSun, new Cesium.Cartesian3()), new Cesium.Cartesian3());
+  scene.light = new Cesium.DirectionalLight({ direction: Cesium.Cartesian3.normalize(dir, dir), intensity: 2.0 });
+  const sa = document.getElementById("sa"), se = document.getElementById("se");
+  if (sa && document.activeElement !== sa) sa.value = Math.round(SUN.az % 360);
+  if (se && document.activeElement !== se) se.value = SUN.el;
+}
+function setCut() {
+  clearTimeout(_boxT); _boxT = setTimeout(drawBox, 25);
+  const v = new Cesium.Cartesian4(CUT.xOn, CUT.x, CUT.yOn, CUT.y); for (const s of SH) s.setUniform("u_cut", v);
+  document.getElementById("vx").textContent = CUT.xOn ? CUT.x + " ft" : "off"; document.getElementById("vy").textContent = CUT.yOn ? CUT.y + " ft" : "off";
+}
+function world(x, el, z) {
+  const dx = (x - vol.center_site[0]) * FT, dz = (z - vol.center_site[1]) * FT;
+  return Cesium.Matrix4.multiplyByPoint(enu0(), new Cesium.Cartesian3(Math.sin(b) * dx + Math.sin(b + Math.PI / 2) * dz,
+    Math.cos(b) * dx + Math.cos(b + Math.PI / 2) * dz, (el * FT + meta.geoid_n_m - meta.center[2]) * VEX), new Cesium.Cartesian3());
+}
+const txt = (pos, text, opt = {}) => viewer.entities.add({ position: pos, label: Object.assign({ text, font: "10.5px Segoe UI, Arial",
+  fillColor: INK.withAlpha(0.85), disableDepthTestDistance: Number.POSITIVE_INFINITY,
+  horizontalOrigin: Cesium.HorizontalOrigin.CENTER, verticalOrigin: Cesium.VerticalOrigin.BOTTOM }, opt) });
+function redrawEdges(t) {
+  const BX = [-300, XMAX], BZ = [-300, YMAX]; let i = 0;
+  EDGES[i++].polyline.positions = [[BX[0], t, BZ[0]], [BX[1], t, BZ[0]], [BX[1], t, BZ[1]], [BX[0], t, BZ[1]], [BX[0], t, BZ[0]]].map(p => world(...p));
+  for (const x of BX) for (const z of BZ) EDGES[i++].polyline.positions = [world(x, 170, z), world(x, t, z)];
+}
+const glowLine = (pts, w = 3, a = 0.9) => viewer.entities.add({ polyline: { positions: pts.map(p => world(...p)), width: w, arcType: Cesium.ArcType.NONE,
+  material: new Cesium.PolylineGlowMaterialProperty({ glowPower: 0.18, taperPower: 1.0, color: INK.withAlpha(a) }) } });
+
+async function main() {
+  CLS_TEX = new Cesium.TextureUniform({ url: ROOT + "data/landcover.png", minificationFilter: Cesium.TextureMinificationFilter.NEAREST, magnificationFilter: Cesium.TextureMagnificationFilter.NEAREST });
+  meta = await (await fetch(ROOT + "data/meta.json")).json();
+  vol = await (await fetch(ROOT + "data/volumes.json")).json();
+  const lf = await (await fetch(ROOT + "data/lf.json")).json();
+  setSun();
+  const V = { oblique: [BEARING + Math.PI + 0.75, -16, 420], low: [BEARING + Math.PI + 0.9, -6, 400], hill: [BEARING - Math.PI / 2 + 0.5, -14, 410] }[Q.get("view") || "oblique"];
+  // camera locked on the site midpoint: drag orbits, scroll zooms, no panning
+  const centre = world(-20, (170 + 400 + 3 * SEP) / 2 - 20, 20);           // middle of the slab stack
+  const ISO = !Q.has("persp");
+  if (ISO) {                                                           // isometric: parallel projection, 45 deg to the box, 35.26 deg down
+    // near-orthographic: a 3 deg lens from ~11 km away (reads as isometric; everything stays a normal perspective render)
+    viewer.camera.frustum.fov = Cesium.Math.toRadians(3.0);
+    viewer.camera.lookAt(centre, new Cesium.HeadingPitchRange(BEARING + Math.PI + Math.PI / 4, Cesium.Math.toRadians(-35.264), 11000));
+  } else viewer.camera.lookAt(centre, new Cesium.HeadingPitchRange(V[0], Cesium.Math.toRadians(V[1]), V[2]));
+  document.getElementById("iso").checked = ISO;
+  const ssc = scene.screenSpaceCameraController;
+  ssc.enableTranslate = false; ssc.enableLook = false;
+  ssc.minimumZoomDistance = Q.has("persp") ? 60 : 2500; ssc.maximumZoomDistance = Q.has("persp") ? 1500 : 30000;
+  document.getElementById("rs").value = SEP;
+  if (Q.has("x")) { CUT.x = +Q.get("x"); CUT.xOn = CUT.x < XMAX ? 1 : 0; document.getElementById("rx").value = CUT.x; }
+  if (Q.has("y")) { CUT.y = +Q.get("y"); CUT.yOn = CUT.y < YMAX ? 1 : 0; document.getElementById("ry").value = CUT.y; }
+  // layers that start switched off are not downloaded or compiled until their box is ticked (buildings alone are 38 MB)
+  const lay = (name, file, opt, slab, on = true) => {
+    const load = () => add(file, opt).then(m => { if (slab) reg(m, slab); else SPAN.push(m);
+      (LAYERS[name] = LAYERS[name] || []).push(m); m._on = true; m.show = slab || SEP < 0.5; setCut(); return m; });
+    if (!on) { (PENDING[name] = PENDING[name] || []).push(load); return Promise.resolve(null); }
+    return load();
+  };
+  // individual slabs: each unit lifted by its slot x separation (true elevations stay in the materials)
+  const SLOT = { tf: 0, tfw: 1, qal: 2, af: 3 };
+  const jobs = [
+    add("mass_tf", { mass: true, mat: "tf", top: true, alpha: SLAB_A }).then(m => reg(m, "tf")),
+    add("mass_tfw", { mass: true, mat: "tfw", top: true, alpha: SLAB_A }).then(m => reg(m, "tfw")),
+    add("mass_qal", { mass: true, mat: "qal", top: true, bump: 1.5, alpha: SLAB_A }).then(m => reg(m, "qal")),
+    add("mass_af", { mass: true, mat: "af", top: true, bump: 1.2, alpha: Math.min(1, SLAB_A + 0.1) }).then(m => reg(m, "af")),
+    add("survey_watertable", { water: true, alpha: 0.85, smear: true }).then(m => reg(m, "qal")),          // perched water rides with the alluvium
+    add("tunnels", { mat: "concrete", lift: 9, keep: true, shell: true, alpha: 0.99 }).then(m => reg(m, "tf", 9)),                 // Metro bores sit in the fresh rock
+    add("lf_asbuilt", { mat: "concrete", alpha: 0.85, keep: true }).then(m => reg(m, "af")),
+    add("walls", { mat: "concrete", keep: true }).then(m => reg(m, "af")), add("remains", { mat: "concrete", keep: true }).then(m => reg(m, "af")),
+    ...["af", "qal", "tfw", "tf"].map(k => add("lf_drill_" + k, { glow: 0.95, nocut: true, alpha: 0.95 }).then(m => reg(m, k))),
+    Q.has("nocloud") ? null : Cesium.Model.fromGltfAsync({ url: ROOT + "models/smear_box.glb", modelMatrix: vexM(), backFaceCulling: false,
+        shadows: Cesium.ShadowMode.DISABLED, customShader: volShader("box") }).then(m => scene.primitives.add(m)),
+    // data layers restored from the earlier versions, in their earlier colours
+    lay("trees", "trees_real", { raw: true, bump: 0, alpha: Math.min(1, SLAB_A + 0.1) }, "af"),   // same translucency as the top earth slab
+    lay("util", "utilities", { raw: true, keep: true }, "af"),
+    lay("ghost", "ghost_removed", { flat: [201, 184, 232], alpha: 0.22 }, "af"),
+    lay("env", "survey_rock_p10", { flat: [245, 150, 40], alpha: 0.2 }, "tfw"), lay("env", "survey_rock_p90", { flat: [245, 150, 40], alpha: 0.2 }, "tfw"),
+    lay("bed", "lf_bedding", { flat: [150, 110, 210], alpha: 0.25 }, "tf", false),
+    lay("liq", "lf_hz_liq", { flat: [60, 90, 230], alpha: 0.5 }, "af"), lay("slide", "lf_hz_slide", { flat: [230, 60, 160], alpha: 0.4 }, "af"),
+    lay("conf", "confidence", { raw: true, alpha: 0.6 }, "af", false),
+    lay("section", "section_face", { raw: true, alpha: 0.85 }, null, false),
+    lay("basemap", "survey_basemap", { raw: true, square: true, alpha: 0.5, nocut: true }, "af", false),
+    lay("city", "city_ground", { raw: true, square: true, alpha: 0.5, nocut: true }, "af", false), lay("city", "city_roads", { raw: true, square: true, alpha: 0.6, nocut: true }, "af", false),
+    lay("city", "city_sidewalks", { raw: true, square: true, alpha: 0.6, nocut: true }, "af", false),
+    lay("bldg", "buildings", { raw: true, square: true, alpha: 0.25, nocut: true }, "af", false), lay("motion", "motion", { raw: true, square: true, alpha: 0.7, nocut: true }, "af", false)];
+  // slab labels at the Hill St / 4th St corner
+  const SL = [["af", "af · artificial fill", 352], ["qal", "Qal · alluvium / colluvium", 282], ["tfw", "Tfw · Fernando, weathered", 300], ["tf", "Tf · Fernando, fresh", 230]];
+  for (const [k, t, el] of SL) SLABLAB.push([txt(world(XMAX + 30, el, -300), t, { font: "12px Segoe UI, Arial", horizontalOrigin: Cesium.HorizontalOrigin.LEFT,
+    fillColor: INK.withAlpha(0.9) }), k, el]);
+  lf.labels.forEach((h, i) => { const e = txt(world(h.x, h.collar + 6 + (i % 2) * 10, h.z), h.id, { font: "9.5px Segoe UI, Arial",
+    fillColor: INK.withAlpha(h.planned ? 0.45 : 0.8) }); e._h = h; e._i = i % 2; DLAB.push(e); });
+  txt(world(-20, 150, 20), "Puente Hills blind thrust ~6 km below · no fault mapped through the site [D/I]", { font: "10.5px Segoe UI, Arial", fillColor: INK.withAlpha(0.6) });
+  setSep(SEP);  setCut();
+  window._ak = { viewer };
+  await Promise.allSettled(jobs);
+}
+document.getElementById("rx").addEventListener("input", e => { CUT.x = +e.target.value; CUT.xOn = CUT.x < XMAX ? 1 : 0; setCut(); });
+document.getElementById("rs").addEventListener("input", e => setSep(+e.target.value));
+document.getElementById("ra").value = SLAB_A; document.getElementById("va").textContent = SLAB_A.toFixed(2);
+document.getElementById("ra").addEventListener("input", e => { LAYER_A = +e.target.value; document.getElementById("va").textContent = LAYER_A.toFixed(2);
+  for (const s of SH) if (s._slab && s.uniforms.u_alpha) s.setUniform("u_alpha", Math.min(1, LAYER_A + (s._slab === "af" ? 0.05 : 0))); });
+// slow orbit around the site midpoint (the camera is locked on it); ?rotate=1 starts it on
+// spin: a quick right-to-left flick of the mouse (no button held) starts a slow orbit at one speed; any press stops it
+let ROT = Q.has("rotate"), _fl = [];
+const SPIN = -5 * 0.0004;                                        // speed "-5": orbit to the left
+document.getElementById("map").addEventListener("pointermove", e => {
+  if (e.buttons) { _fl.length = 0; return; }
+  const now = performance.now(); _fl.push([now, e.clientX]);
+  while (_fl.length && now - _fl[0][0] > 160) _fl.shift();       // last 160 ms of movement
+  if (!ROT && _fl.length > 2) {
+    const dx = _fl[_fl.length - 1][1] - _fl[0][1], dt = now - _fl[0][0];
+    if (dx < -140 && dx / Math.max(dt, 1) < -1.2) { ROT = true; _fl.length = 0; }   // fast leftward pass
+  }
+});
+document.getElementById("map").addEventListener("pointerdown", () => { ROT = false; _fl.length = 0; });
+scene.preRender.addEventListener(() => { if (ROT) viewer.camera.rotateRight(SPIN); });
+document.getElementById("ry").addEventListener("input", e => { CUT.y = +e.target.value; CUT.yOn = CUT.y < YMAX ? 1 : 0; setCut(); });
+const OFF = ["bed", "conf", "section", "basemap", "city", "bldg", "motion"];
+document.querySelectorAll(".n[data-l]").forEach(row => {
+  const k = row.dataset.l, cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !OFF.includes(k); cb.style.margin = "0";
+  cb.onchange = () => {
+    if (cb.checked && PENDING[k]) { const p = PENDING[k]; delete PENDING[k]; p.forEach(f => f()); }   // first tick: load it now
+    (LAYERS[k] || []).forEach(m => { m._on = cb.checked; m.show = cb.checked && (!SPAN.includes(m) || SEP < 0.5); });
+  };
+  row.insertBefore(cb, row.firstChild);
+});
+document.getElementById("iso").onchange = e => { const u = new URL(location.href); e.target.checked ? u.searchParams.delete("persp") : u.searchParams.set("persp", 1); location.href = u; };
+document.getElementById("smv").checked = SUN.moving;
+document.getElementById("smv").onchange = e => { SUN.moving = e.target.checked; };
+document.getElementById("sa").oninput = e => { SUN.az = +e.target.value; setSun(); };
+document.getElementById("se").oninput = e => { SUN.el = +e.target.value; setSun(); };
+let _sunT = 0;
+scene.preRender.addEventListener(() => {                          // slow travelling sun: one circuit every ~4 minutes
+  if (!SUN.moving || !meta) return;
+  const now = performance.now(); if (now - _sunT < 50) return; _sunT = now;
+  SUN.az = (SUN.az + 0.075) % 360; setSun();
+});
+main();
+</script>
+</body>
+</html>

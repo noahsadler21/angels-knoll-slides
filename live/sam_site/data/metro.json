@@ -1,0 +1,90 @@
+{
+ "about": "Pershing Square station (Metro B/D Lines) north portal, 4th & Hill, Angels Knoll. Built by _build/build_metro.py; drawn by js/layers/metro.js. Site frame: x E, y N metres; z NAVD88 m.",
+ "measured": {
+  "source": "USGS 3DEP CA_LosAngeles_1_B23 (2023) lidar; OpenStreetMap (Overpass 2026-10-08)",
+  "canopy": {
+   "centre": [
+    27.19,
+    -32.83
+   ],
+   "semi_axes_outer": [
+    11.52,
+    6.82
+   ],
+   "axis_heading_deg_pca": -0.4,
+   "ring_top_z": 93.47,
+   "crown_z": 93.94,
+   "extents": {
+    "y_south": -44.35,
+    "y_north": -21.31,
+    "x_west": 20.37,
+    "x_east": 34.02
+   }
+  },
+  "mast_top": [
+   28.58,
+   -45.87,
+   97.71
+  ],
+  "stay_lidar_x": {
+   "e": 30.55,
+   "w": 25.81
+  },
+  "plaza_z": 88.69,
+  "wall": {
+   "centre": [
+    27.71,
+    -39.37
+   ],
+   "r_outer": 8.2,
+   "rms": 0.3,
+   "top_z": 89.58,
+   "angle_deg": [
+    -151.1,
+    1.8
+   ],
+   "n": 338
+  },
+  "well_bounds_x_at_y-40": [
+   24.13,
+   30.96
+  ],
+  "osm": {
+   "entrance_node": [
+    26.93,
+    -34.74
+   ],
+   "steps_heading_deg": -4.8,
+   "steps": {
+    "322961353": [
+     [
+      24.56,
+      -26.63
+     ],
+     [
+      24.63,
+      -28.4
+     ],
+     [
+      25.8,
+      -42.13
+     ]
+    ],
+    "322961354": [
+     [
+      26.78,
+      -26.54
+     ],
+     [
+      26.87,
+      -27.82
+     ],
+     [
+      28.11,
+      -41.9
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+[
+ {
+  "id": "03",
+  "name": "Example: Hill St affordable bar (option 03)",
+  "note": "10 storeys, ~118 units, no basement [G]; test of the massing pipeline",
+  "color": "255,255,255",
+  "height_ft": 110.0,
+  "points": 187850
+ }
+]

@@ -1,0 +1,143 @@
+{
+ "center_site": [
+  -20.0,
+  20.0
+ ],
+ "center_h": 61.636195072,
+ "geoid_n_m": -35.9,
+ "layers": {
+  "strata_fill": {
+   "label": "artificial fill",
+   "alpha": 1.0,
+   "conf": "D at borings / I between",
+   "source": "10 Angels Knoll borings 1968-2018 (Wood 2018; LeRoy Crandall 1968-93); LiDAR 2023",
+   "tris": 34676
+  },
+  "strata_alluvium": {
+   "label": "native alluvium / colluvium",
+   "alpha": 1.0,
+   "conf": "D at borings / I between",
+   "source": "10 Angels Knoll borings 1968-2018 (Wood 2018; LeRoy Crandall 1968-93); LiDAR 2023",
+   "tris": 37224
+  },
+  "strata_weathered": {
+   "label": "Fernando Fm siltstone, weathered (top 18 ft)",
+   "alpha": 1.0,
+   "conf": "D at borings / I between",
+   "source": "10 Angels Knoll borings 1968-2018 (Wood 2018; LeRoy Crandall 1968-93); LiDAR 2023",
+   "tris": 40228
+  },
+  "strata_fresh": {
+   "label": "Fernando Fm siltstone / claystone, fresh",
+   "alpha": 1.0,
+   "conf": "D at borings / I between",
+   "source": "10 Angels Knoll borings 1968-2018 (Wood 2018; LeRoy Crandall 1968-93); LiDAR 2023",
+   "tris": 40228
+  },
+  "section_face": {
+   "label": "section face at x = -40 (the drawn section line)",
+   "alpha": 1.0,
+   "conf": "D at borings / I between",
+   "source": "10 Angels Knoll borings 1968-2018 (Wood 2018; LeRoy Crandall 1968-93)",
+   "tris": 2804
+  },
+  "confidence": {
+   "label": "confidence of the ground model (D black / I grey / G pale)",
+   "alpha": 0.85,
+   "conf": "map",
+   "source": "distance to the nearest Angels Knoll boring: <=20 ft D, <=150 ft I, else G",
+   "tris": 19716
+  },
+  "water": {
+   "label": "perched groundwater on the siltstone, 17-24 ft below grade",
+   "alpha": 0.7,
+   "conf": "D at borings / I lens",
+   "source": "B-5 1976 (17 ft), RW-1 (~21 ft), 1993 B-1 (24 ft)",
+   "tris": 13952
+  },
+  "deck_garage": {
+   "label": "California Plaza deck over its garage (levels + 30 ft columns assumed)",
+   "alpha": 1.0,
+   "conf": "D deck / G garage",
+   "source": "LiDAR 2023; foundations_table.csv (3 levels assumed)",
+   "tris": 24932
+  },
+  "borings": {
+   "label": "boring logs (colour = material) + 30 ft masts",
+   "alpha": 1.0,
+   "conf": "D",
+   "source": "10 Angels Knoll borings 1968-2018 (Wood 2018; LeRoy Crandall 1968-93)",
+   "tris": 2016
+  },
+  "walls": {
+   "label": "Hill St concrete retaining walls; 'Great Wall' c.1903",
+   "alpha": 1.0,
+   "conf": "D position (+-15 ft) / G footing",
+   "source": "retaining_walls.geojson (LiDAR heights)",
+   "tris": 24
+  },
+  "remains": {
+   "label": "possible buried basements of the Hill St blocks; fuel-oil tanks at 357 S Hill",
+   "alpha": 1.0,
+   "conf": "I existence / G size + position",
+   "source": "Sanborn 1906/1953; IS 2019 site history + Phase I ESA (USTs 1922, 1954)",
+   "tris": 368
+  },
+  "ghost_removed": {
+   "label": "ghost of the hill removed since c.1925 (mostly the 1960s CRA regrade)",
+   "alpha": 0.22,
+   "conf": "I/G (sigma 5-15 ft here)",
+   "source": "Sam: gis/historic_topo/original_ground_3ft.tif (1886-1925 surveys)",
+   "tris": 30524
+  },
+  "tunnels": {
+   "label": "tunnels, station box, subway",
+   "alpha": 1.0,
+   "conf": "D route / I depth",
+   "source": "Sam: gis/tunnels + tunnel_tubes.py (Metro B/D, Pershing Sq, 3rd St, Hollywood Subway)",
+   "tris": 104167
+  },
+  "utilities": {
+   "label": "utilities: sewer, storm, water, gas, power, telecom, chilled water",
+   "alpha": 1.0,
+   "conf": "D route; D/I invert for sewer + storm, G depth for the rest",
+   "source": "City of LA sewer + storm GIS, County storm drains, substructure maps (SAMS gis/utilities)",
+   "tris": 21152
+  },
+  "buildings": {
+   "label": "buildings as solid volumes (LiDAR / OSM footprints + heights)",
+   "alpha": 1.0,
+   "conf": "D (LiDAR / OSM footprints + heights)",
+   "source": "model/ghost_buildings.ply",
+   "tris": 416119
+  },
+  "city_ground": {
+   "label": "ground surface (2023 LiDAR terrain)",
+   "alpha": 1.0,
+   "conf": "D",
+   "source": "LiDAR 2023 / OSM (model/model_ground.ply)",
+   "tris": 95958
+  },
+  "city_roads": {
+   "label": "streets",
+   "alpha": 1.0,
+   "conf": "D",
+   "source": "LiDAR 2023 / OSM (model/model_roads.ply)",
+   "tris": 7741
+  },
+  "city_sidewalks": {
+   "label": "sidewalks",
+   "alpha": 1.0,
+   "conf": "D",
+   "source": "LiDAR 2023 / OSM (model/model_sidewalks.ply)",
+   "tris": 10125
+  },
+  "motion": {
+   "label": "motion paths (cars, buses, people, Metro, Angels Flight)",
+   "alpha": 0.9,
+   "conf": "D lanes + sidewalks / G volumes",
+   "source": "OSM streets + sidewalks; Metro / Angels Flight geometry",
+   "tris": 249816
+  }
+ }
+}

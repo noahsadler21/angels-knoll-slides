@@ -1,0 +1,1 @@
+window.__META_METRO={"name": "metro", "n": 925883, "lo": [2605.7887730067596, 592.5608545336872, 196.85256565411888], "hi": [2966.185639437288, 1018.9314900219906, 367.3697555859884], "units": "US survey ft", "kind": "uint8 after rgb: 0 portal, 1 underground", "source": "NoahSplat/splats/T5_metro/metro_moca_m_snapped.ply (MOCA frame) -> EPSG:6424 local ft", "seed": 20261210};

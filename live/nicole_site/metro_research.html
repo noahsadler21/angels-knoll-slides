@@ -1,0 +1,2159 @@
+<!doctype html>
+<html lang="en"><head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pershing Square Station Research</title>
+<style>
+/* Same look as the Angels Knoll funding proposal (Angels-Knoll_Web-Handoff/funding-system/proposal.html):
+   Times, black on white, blue links, thin grey rules, option tabs. Deliberately single-theme. */
+:root {
+  --bg: #ffffff; --ink: #000000; --ink-2: #444444; --rule: #bbbbbb;
+  --link: #0000ee; --visited: #551a8b;
+  --tag-d: #0b7a52; --tag-i: #8a6100; --tag-g: #c24a14;
+  --serif: "Times New Roman", Times, serif; --mono: "Courier New", Courier, monospace;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+body { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.45; }
+main { padding-inline: 24px; padding-block: 16px 48px; max-width: 1400px; }
+h1 { font-size: 2em; margin: 0.4em 0 0.2em; text-wrap: balance; }
+h2 { font-size: 1.35em; margin: 1.8em 0 0.4em; text-wrap: balance; }
+h3 { font-size: 1.1em; margin: 1.2em 0 0.3em; }
+h4 { font-size: 1em; margin: 1.1em 0 0.2em; }
+h2.part { font-size: 1.5em; margin: 0.6em 0 0.2em; }
+.note-title { font-style: italic; color: var(--ink-2); margin: 0 0 0.8em; }
+:target { background: #fff6cc; }
+.part-panel:target, .panel:target { background: var(--bg); }
+a:link { color: var(--link); }
+a:visited { color: var(--visited); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+p, li, blockquote { max-width: 60em; }
+li + li { margin-top: 0.3em; }
+blockquote { border: 1px solid var(--rule); background: #fafafa; margin: 0.8em 0; padding: 2px 14px; max-width: 60em; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+.small { font-size: 0.88em; color: var(--ink-2); }
+.lede { font-size: 1.15em; max-width: 60em; }
+code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.92em; margin: 0.6em 0; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--rule); padding: 3px 8px; text-align: left; vertical-align: top; }
+th { background: #fafafa; }
+td a { overflow-wrap: anywhere; }
+.tag { font-weight: bold; white-space: nowrap; }
+.tag.d { color: var(--tag-d); } .tag.i { color: var(--tag-i); } .tag.g { color: var(--tag-g); }
+.key { border: 1px solid var(--rule); padding: 6px 14px; margin: 0.8em 0 1.2em; max-width: 60em; background: #fafafa; font-size: 0.95em; }
+figure.drawing { margin: 0.4em 0 1em; }
+figure.drawing img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+figcaption { font-size: 0.88em; color: var(--ink-2); margin-top: 0.3em; }
+.pending { color: var(--ink-2); font-style: italic; }
+footer { padding: 0 24px 40px; }
+button { font: inherit; color: var(--ink); background: var(--bg); cursor: pointer; }
+/* part tabs (top) */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--ink); margin: 1em 0 0; }
+.tabs [role="tab"] { font-size: 0.98em; padding: 6px 12px; border: 1px solid var(--rule); border-bottom: 0; }
+.tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.part-tabs { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-top: 8px; }
+.part-panel { border: 1px solid var(--rule); border-top: 0; padding: 4px 16px 16px; margin-bottom: 1.2em; }
+/* section sub-tabs: vertical tab margin beside the panels */
+.opt-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; margin-top: 1em; }
+.tabs.tabs-vertical { flex-direction: column; flex-wrap: nowrap; gap: 4px; border-bottom: 0; border-right: 2px solid var(--ink); margin: 0;
+  position: sticky; top: 52px; }
+.tabs.tabs-vertical [role="tab"] { text-align: left; border: 1px solid var(--rule); border-right: 0; padding: 8px 12px; font-size: 0.95em; line-height: 1.25; }
+.opt-panels { min-width: 0; }
+.opt-panels .panel { border: 1px solid var(--rule); border-left: 0; padding: 4px 16px 16px; margin: 0 0 1.2em; min-width: 0; }
+.panel h3 { margin-top: 0.6em; }
+/* without JavaScript every panel shows; with it, only the chosen ones */
+.js .part-panel:not(.on), .js .opt-panels .panel:not(.on) { display: none; }
+.no-js-only { display: none; }
+@media (max-width: 760px) {
+  main, footer { padding-inline: 16px; }
+  .part-tabs { position: static; }
+  .part-panel { padding-inline: 10px; }
+  .opt-layout { grid-template-columns: 1fr; }
+  .tabs.tabs-vertical { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 2px solid var(--ink); position: static; }
+  .tabs.tabs-vertical [role="tab"] { border-right: 1px solid var(--rule); border-bottom: 0; padding: 5px 9px; }
+  .opt-panels .panel { border-left: 1px solid var(--rule); border-top: 0; padding-inline: 10px; }
+}
+</style>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<main>
+<p class="small">Angels Knoll / Bunker Hill Parcel Y-1, 4th &amp; Hill, Downtown Los Angeles. LA Studio, Syracuse University School of Architecture. <b>Compiled 19 October 2026.</b></p>
+<h1>Pershing Square Station</h1>
+<p class="lede"><b>Metro B/D Lines under Hill St, with its northwest entrance on the Angels Knoll site.</b></p>
+<p class="lede">The station's engineering and ground, drawings, a sourced history, who rides it and what they complain about, the proposals that were never built, and the LA28 Olympic mobility plans.</p>
+<div class="key"><b>Evidence tags.</b> <span class="tag d">[D] / [V] / [F]</span> documented ·
+<span class="tag i">[I] / [S]</span> inferred or secondary · <span class="tag g">[G] / [U] / [?] / [R]</span> assumed, uncertain or anecdotal.
+Studio research, not engineering advice. Pick a tab, then a section on its left.</div>
+<div class="tabs part-tabs" role="tablist" aria-label="Research parts"><button type="button" role="tab" id="t-overview" aria-controls="overview" aria-selected="true" tabindex="0">The station today</button><button type="button" role="tab" id="t-drawings" aria-controls="drawings" aria-selected="false" tabindex="-1">Drawings</button><button type="button" role="tab" id="t-history" aria-controls="history" aria-selected="false" tabindex="-1">History</button><button type="button" role="tab" id="t-use" aria-controls="use" aria-selected="false" tabindex="-1">Riders, routes &amp; complaints</button><button type="button" role="tab" id="t-unbuilt" aria-controls="unbuilt" aria-selected="false" tabindex="-1">Unbuilt proposals</button><button type="button" role="tab" id="t-la28" aria-controls="la28" aria-selected="false" tabindex="-1">LA28 mobility</button></div>
+<section class="part-panel" role="tabpanel" id="overview" aria-labelledby="t-overview">
+<h2 class="part">The station today</h2>
+<p class="note-title">Metro at Angels Knoll — Pershing Square station (B/D Lines)</p>
+<p>Compiled 19 Oct 2026 from the project's own research files plus public sources.
+Tags: <strong><span class="tag d">[D]</span></strong> documented · <strong><span class="tag i">[I]</span></strong> inferred · <strong><span class="tag g">[G]</span></strong> guess.
+Elevations are NAVD88 ft. City datum + about 2.3 ft = NAVD88.</p>
+<div class="opt-layout"><div class="tabs tabs-vertical" role="tablist" aria-label="The station today sections"><button type="button" role="tab" id="t-overview-1" aria-controls="overview-1" aria-selected="true" tabindex="0">1. The station</button><button type="button" role="tab" id="t-overview-2" aria-controls="overview-2" aria-selected="false" tabindex="-1">2. Entrances: the one on the site</button><button type="button" role="tab" id="t-overview-3" aria-controls="overview-3" aria-selected="false" tabindex="-1">3. Tunnels under Hill St</button><button type="button" role="tab" id="t-overview-4" aria-controls="overview-4" aria-selected="false" tabindex="-1">4. Ground and water around it</button><button type="button" role="tab" id="t-overview-5" aria-controls="overview-5" aria-selected="false" tabindex="-1">5. Nearby stations</button><button type="button" role="tab" id="t-overview-6" aria-controls="overview-6" aria-selected="false" tabindex="-1">6. How the model uses this</button><button type="button" role="tab" id="t-overview-7" aria-controls="overview-7" aria-selected="false" tabindex="-1">7. Sources</button></div><div class="opt-panels"><div class="panel" role="tabpanel" id="overview-1" aria-labelledby="t-overview-1"><h3>1. The station</h3>
+<ul>
+<li><strong>Name.</strong><ul>
+<li>Designed and built as <strong>"5th/Hill" station</strong> <span class="tag d">[D]</span>.</li>
+<li>It opened as <strong>Pershing Square</strong> on <strong>30 Jan 1993</strong>, part of Metro Rail MOS-1: five stations, 4.4 mi, Union Station to Westlake/MacArthur Park <span class="tag d">[D]</span>.</li>
+<li>Sources: SCRTD 1986 MOS-1 Project Information Book; <a href="https://en.wikipedia.org/wiki/Pershing_Square_station" target="_blank" rel="noopener">Wikipedia</a>.</li>
+</ul>
+</li>
+<li><strong>Location.</strong><ul>
+<li>The station runs under Hill St from just north of 4th St to past 5th St, at 500 S Hill St <span class="tag d">[D]</span>.</li>
+<li>The <strong>north mezzanine is directly beside Angels Knoll</strong>.</li>
+</ul>
+</li>
+<li><strong>Lines.</strong><ul>
+<li>B and D Lines (formerly Red and Purple) <span class="tag d">[D]</span>.</li>
+<li>About 4,500 average weekday boardings in FY2026 [unofficial].</li>
+</ul>
+</li>
+<li><strong>Layout.</strong><ul>
+<li>Two levels: an island platform, and a mezzanine at each end <span class="tag d">[D]</span>.</li>
+<li>Platform: <strong>450 ft 0 in</strong> long. It starts 48 ft 6¼ in south of the 4th St property line and ends 167 ft north of 5th St <span class="tag d">[D]</span>.</li>
+<li>Source: <code>04_subsurface_asbuilts.md</code>.</li>
+</ul>
+</li>
+<li><strong>Contracts.</strong><ul>
+<li><strong>A-145</strong>, Stage I civil/structural shell plus substation: 850 ft long (stationing 169+91 to 178+22), bid about $38.7 M, notice to proceed 2 Apr 1987 <span class="tag d">[D]</span>.</li>
+<li><strong>A-149</strong>: removal or relocation of vaults and basements along Hill St <span class="tag d">[D]</span>.</li>
+<li><strong>A-157</strong>: Stage II architectural/mechanical/electrical finishes <span class="tag d">[D]</span>.</li>
+<li><strong>A-140</strong>: design unit for the site plan and geotechnical work <span class="tag d">[D]</span>.</li>
+<li>Source: <a href="https://libraryarchives.metro.net:443/DPGTL/scrtd/1987-metro-rail-joint-venture-board-meeting-number-9.pdf" target="_blank" rel="noopener">1987 joint venture board minutes</a>.</li>
+</ul>
+</li>
+<li><strong>Construction.</strong><ul>
+<li><strong>Cut-and-cover</strong> box, with soldier piles and internal bracing; tiebacks were not used <span class="tag d">[D]</span>.</li>
+<li>Source: SCRTD <em>Milestone 10</em>, 1983.</li>
+</ul>
+</li>
+<li><strong>Box size and depth: not published.</strong><ul>
+<li>Inferred from documents: about 60–65 ft wide, floor about EL 217.5–218, roof about EL 276–280 <span class="tag i">[I]</span>.</li>
+<li>For comparison, Civic Center station is 55 × 570 ft <span class="tag d">[D, different station]</span>.</li>
+</ul>
+</li>
+<li><strong>Architect and art.</strong><ul>
+<li>Architect: <strong>Arthur Erickson Architects</strong>. Single source (LA Times, 15 Nov 1992), unconfirmed <span class="tag i">[I]</span>.</li>
+<li>Artwork <span class="tag d">[D]</span>: <strong>"Neons for Pershing Square" by Stephen Antonakos</strong>. Twelve neon pieces in the double-height spaces mark the first US neon sign, put up near Pershing Square in 1924. <a href="https://art.metro.net/artist/stephen-antonakos/" target="_blank" rel="noopener">Metro Art</a></li>
+</ul>
+</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="overview-2" aria-labelledby="t-overview-2"><h3>2. Entrances: the one on the site</h3>
+<ul>
+<li><strong>NW corner of 4th &amp; Hill</strong>, which is the <strong>SE corner of Parcel Y-1</strong> (Angels Knoll).<ul>
+<li>A diagonal bank of escalators and stairs rises from the north mezzanine to a curved plaza cut into the hillside, beside <strong>Angels Flight's lower station</strong> <span class="tag d">[D]</span>.</li>
+<li>Site plan A-140, dated 7 Sep 1984 <span class="tag d">[D]</span>. The portal and plaza were built about <strong>1995</strong> (Wood/Langan 2018) <span class="tag d">[D]</span>.</li>
+</ul>
+</li>
+<li><strong>2012 canopy.</strong> Metro demolished the plaza slab and added new foundations, columns and a canopy (construction notice, Sep 2012) <span class="tag d">[D]</span>. A copy is saved in <code>01_Research\LAND HISTORY\Bibliography\Present Day\</code>.</li>
+<li><strong>Escalator rehabilitation</strong>, 2016 <span class="tag d">[D, notice titles only]</span>.</li>
+<li><strong>Footprint.</strong> The portal notch scales to about <strong>96 × 91 ft</strong> on Wood Fig. 2 <span class="tag i">[I]</span>.</li>
+<li><strong>Utilities.</strong> A Hill St feeder powers it. Two abandoned LADWP vaults on site were built for its construction <span class="tag d">[D]</span>.</li>
+<li><strong>Rules for new work next to it</strong> (Wood 2018, p.14) <span class="tag d">[D]</span>:<ul>
+<li>Tiebacks must stay <strong>at least 8 ft from the station and tunnels</strong>.</li>
+<li>Shoring may come <strong>within 5 ft</strong> of the entrance corner, with Metro approval.</li>
+</ul>
+</li>
+<li><strong>Angels Landing project.</strong> It keeps the portal and redesigns its arrival plaza as "Hill Street Plaza" (<a href="https://ceqanet.lci.ca.gov/2019039164/4" target="_blank" rel="noopener">EIR</a>).</li>
+<li><strong>Other entrances:</strong><ul>
+<li>NE corner of 4th &amp; Hill: small stair plus up escalator.</li>
+<li>SE corner of 5th &amp; Hill: faces Pershing Square park.</li>
+<li>There are 4 emergency exits <span class="tag d">[D]</span>.</li>
+</ul>
+</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="overview-3" aria-labelledby="t-overview-3"><h3>3. Tunnels under Hill St</h3>
+<ul>
+<li><strong>Type.</strong><ul>
+<li>Twin bores, cut by an <strong>open-face digger shield</strong>, excavated about 22 ft <span class="tag d">[D]</span>.</li>
+<li><strong>8 in precast concrete segment lining, 19 ft 2 in outside diameter</strong>, gasketed <span class="tag d">[D]</span>.</li>
+<li>Inside diameter about 17 ft 10 in <span class="tag d">[D]</span>.</li>
+<li>Segments are 6,500 psi concrete with Type V cement and a <strong>methane-resistant membrane</strong> on the outside <span class="tag d">[D]</span>.</li>
+<li>Sources: MOS-1 book p.30; Ruemmele &amp; Wardwell 1989, SME.</li>
+</ul>
+</li>
+<li><strong>Contracts.</strong><ul>
+<li><strong>A-141</strong>: 5,900 ft from Union Station, south under Hill St to 5th/Hill, about $61.5 M (Tutor-Saliba/Groves) <span class="tag d">[D]</span>.</li>
+<li><strong>A-146</strong>: from 5th/Hill, curving west under 7th St to 7th/Flower (Shank-Ohbayashi) <span class="tag d">[D]</span>.</li>
+</ul>
+</li>
+<li><strong>Profile: 1983 Milestone 10 plans</strong> (drawing AP-16, PRELIMINARY) <span class="tag d">[D/I]</span>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grade</td>
+<td>−0.3 % through the station, −4 % on either side</td>
+</tr>
+<tr>
+<td>Top of rail</td>
+<td>about <strong>226.8 at 3rd St</strong>, about <strong>223.3 at 4th St</strong>, about 222.5–223.8 through the station</td>
+</tr>
+<tr>
+<td>Outer crown at 4th St</td>
+<td>about <strong>240</strong> <span class="tag i">[I]</span></td>
+</tr>
+<tr>
+<td>Outer invert at 4th St</td>
+<td>about <strong>220.5</strong> <span class="tag i">[I]</span></td>
+</tr>
+<tr>
+<td>33 in sewer outfall crossing above</td>
+<td>invert at about 265.3</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Depth.</strong> About 60 ft below Hill St on average <span class="tag d">[D, project management information]</span>. About 85 ft south of 5th St (1989 Metro Bulletin) <span class="tag d">[D]</span>.</li>
+<li><strong>Spacing between the bores.</strong> About <strong>42 ft centre to centre</strong> near the site, widening to about 46 ft toward 5th St. This is measured from Metro's alignment data, not documented <span class="tag i">[I]</span>.</li>
+<li><strong>No as-built profile or structural drawings are online</strong> (A-145 and A-157 as-builts).</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="overview-4" aria-labelledby="t-overview-4"><h3>4. Ground and water around it</h3>
+<ul>
+<li><strong>Rock.</strong><ul>
+<li><strong>Fernando Formation</strong>: weak, poorly cemented clayey siltstone with thin hard cemented beds. Unconfined compressive strength is 36–107 psi, mean 70 (SCRTD 1981).</li>
+<li>Bedding dips about 25° S (range 15–37°).</li>
+<li>Clayey beds air-slake (crumble when they dry) <span class="tag d">[D]</span>.</li>
+</ul>
+</li>
+<li><strong>Over the rock on Hill St.</strong><ul>
+<li>An alluvium wedge 8–20 ft thick, plus 0–14 ft of fill <span class="tag d">[D]</span>.</li>
+<li>Rock top is at <strong>EL 257.5–262.5 between 3rd and 4th</strong>, dropping to <strong>EL 224–238 at 5th/Hill</strong> (a buried channel) <span class="tag d">[D]</span>.</li>
+</ul>
+</li>
+<li><strong>Water.</strong><ul>
+<li>There is no regional water table under the hill. Water is <strong>perched at EL 266–270</strong> under Hill St, 17–24 ft down <span class="tag d">[D/I]</span>.</li>
+<li>Historic-high groundwater nearby is 30–70 ft below grade (Regional Connector EIR) <span class="tag d">[D]</span>.</li>
+</ul>
+</li>
+<li><strong>Gas.</strong><ul>
+<li>The parcel is <strong>outside</strong> the City methane zone and buffer; the nearest buffer is about 1,000 ft N/NW <span class="tag d">[D]</span>.</li>
+<li>The 1985 Fairfax explosion led to tunnelling bans on later segments, not this one <span class="tag d">[D]</span>.</li>
+</ul>
+</li>
+<li><strong>Seismic.</strong> No fault crosses the site. The governing sources are the Puente Hills and Elysian Park blind thrusts <span class="tag d">[D]</span>.</li>
+<li><strong>Borings along Hill St.</strong><ul>
+<li>SCRTD <strong>A140 geotechnical report</strong>, Oct 1983: 13 borings drilled in 1983.<ul>
+<li>A140-8-5 is 312 ft from the site: rock at 258.1, water at 15 ft.</li>
+<li>A140-8-6 is 374 ft from the site: rock at 259.3, water at 15.9 ft.</li>
+</ul>
+</li>
+<li>Leighton 2014: LB-1 to LB-4 at 348 S Hill.</li>
+<li>RW-1, LCA76 B-5, LC93 B-1.</li>
+<li>Details are in <code>05_additional_borings.md/.geojson</code>.</li>
+</ul>
+</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="overview-5" aria-labelledby="t-overview-5"><h3>5. Nearby stations (Regional Connector, opened 16 Jun 2023, A/E Lines)</h3>
+<ul>
+<li><strong>Historic Broadway</strong>, 2nd &amp; Broadway, about 2.5 blocks NE.<ul>
+<li>Metro's first station built by the sequential excavation method.</li>
+<li>Top of rail about 199, about 88 ft deep.</li>
+</ul>
+</li>
+<li><strong>Grand Av Arts/Bunker Hill</strong>, 2nd Pl &amp; Hope, about 3 blocks NW.<ul>
+<li>Metro's deepest station, about 100–120 ft, with high-speed elevators.</li>
+</ul>
+</li>
+<li><strong>Crossing.</strong> The Regional Connector passes about <strong>7 ft under the B/D Line at 2nd &amp; Hill</strong>. Drawing C-403 puts the Red Line centre there at about 245.5 <span class="tag d">[D]</span>. There is no physical link to Pershing Square.</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="overview-6" aria-labelledby="t-overview-6"><h3>6. How the model uses this (and where it disagrees)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Model</th>
+<th>Documents</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tunnel top of rail beside the park</td>
+<td>about 229, falling to 213.9 at the station</td>
+<td>1983 profile: about 223</td>
+<td>The web pages lift the tunnels <strong>+9 ft</strong> to match the 1983 profile <span class="tag i">[I]</span>. Allow ±10 ft.</td>
+</tr>
+<tr>
+<td>Station box</td>
+<td>680 × 70 ft; floor 208.9, top of rail 213.9, roof 263.9</td>
+<td>Platform 450 ft; contract box 850 ft; floor about 218, roof about 276–280 <span class="tag i">[I]</span></td>
+<td>The model box is a low-confidence placeholder <span class="tag g">[G]</span>.</td>
+</tr>
+<tr>
+<td>Box position</td>
+<td>moved 10 ft to sit centred on the two bores</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Portal pit</td>
+<td>EL 291.1 down to 269.7</td>
+<td>Built about 1995</td>
+<td>The project README calls this the park's "SW corner" in the site frame. Wood calls it the parcel's SE corner; both are the same 4th &amp; Hill corner.</td>
+</tr>
+</tbody>
+</table></div>
+</div><div class="panel" role="tabpanel" id="overview-7" aria-labelledby="t-overview-7"><h3>7. Sources</h3>
+<p><strong>Saved on the drive:</strong>
+- <code>01_Site_Data\geology_research\04_subsurface_asbuilts.md</code>, <code>05_additional_borings.md</code>, <code>02_groundwater_contamination.md</code>, <code>01_unit_properties.md</code>, <code>03_structure_seismic.md</code>
+- <code>SAMS EXPERIMENT\gis\tunnels\</code>: tunnels.geojson, tunnels_summary.csv, README.md, build_tunnels.py
+- Under <code>SAMS EXPERIMENT\gis\</code>:
+    - <code>tunnels\raw\metro\</code>: 2023 Metro rail, station and portal GIS
+    - <code>tunnels\drawings\</code>: Regional Connector C-401 to C-404
+    - <code>geotech\raw\</code>: SCRTD 1981 geotechnical report vols 1–2; Wood/Langan 2018 Appendix IS-3
+    - <code>foundations\raw\</code>: Regional Connector FEIR/SEIS; Angels Landing DEIR
+- <code>01_Research\MOCA\40_Reference-Drawings_DTLA\…\Metro-Rail_Rapid-Transit-Final-EIS_1983_SCRTD.pdf</code> and <code>…Final-Supplemental-EIS_1989_LACTC.pdf</code>
+- <code>01_Research\Adopted Sources\02 Environmental\Appendix IS-3 - Geotechnical Report (Wood, 2018 rev 2019).pdf</code></p>
+<p><strong>Online only:</strong>
+- <a href="https://libraryarchives.metro.net:443/DPGTL/scrtd/1986-minimum-operable-segment-1-project-information-book.pdf" target="_blank" rel="noopener">SCRTD 1986 MOS-1 Project Information Book</a>
+- <a href="https://libraryarchives.metro.net/DPGTL/Geotechnical-Reports/metro-rail-project/1983-10-geotechnical-report-metro-rail-project-design-unit-a140.pdf" target="_blank" rel="noopener">SCRTD A140 geotechnical report, 1983</a>. Large, not downloaded; it holds the Hill St borings.
+- <a href="https://libraryarchives.metro.net:443/DPGTL/publications/1996-familiarization-and-characteristics-of-the-metro-red-line.pdf" target="_blank" rel="noopener">1996 Metro Red Line familiarization document</a>
+- <a href="https://libraryarchives.metro.net:443/DPGTL/scrtd/1985-09-board-of-review-report-on-construction-and-operation-in-gaseous-areas.pdf" target="_blank" rel="noopener">Board of review on gaseous areas, 1985</a>
+- <a href="https://onemine.org/documents/temporary-tunnel-support-by-precast-segments" target="_blank" rel="noopener">Precast segment tunnel support, SME 1989</a></p>
+<p><strong>Still missing:</strong>
+- As-built station and tunnel drawings (A-141, A-145, A-157)
+- The true box depth and width</p>
+<p>The best route to these is the <strong>Metro Research Library</strong> (library@metro.net), asking for the A-145 as-built structural and track profile sheets.</p></div></div></div>
+</section>
+<section class="part-panel" role="tabpanel" id="drawings" aria-labelledby="t-drawings">
+<h2 class="part">Drawings: plan and sections</h2>
+<p class="small">Drawn from the documented numbers in “The station today” (no as-built drawings are public). Click a drawing to open it full size.</p>
+<div class="opt-layout"><div class="tabs tabs-vertical" role="tablist" aria-label="Drawings: plan and sections sections"><button type="button" role="tab" id="t-drawings-1" aria-controls="drawings-1" aria-selected="true" tabindex="0">Plan</button><button type="button" role="tab" id="t-drawings-2" aria-controls="drawings-2" aria-selected="false" tabindex="-1">Long section</button><button type="button" role="tab" id="t-drawings-3" aria-controls="drawings-3" aria-selected="false" tabindex="-1">Cross sections</button></div><div class="opt-panels"><div class="panel" role="tabpanel" id="drawings-1" aria-labelledby="t-drawings-1"><h3>Plan</h3><figure class="drawing"><a href="metro/pershing_square_plan.png" target="_blank"><img src="metro/pershing_square_plan.png" alt="Plan — Hill St from 3rd to 5th St with the Angels Knoll site"></a><figcaption>Figure 1. Plan — Hill St from 3rd to 5th St with the Angels Knoll site</figcaption></figure></div><div class="panel" role="tabpanel" id="drawings-2" aria-labelledby="t-drawings-2"><h3>Long section</h3><figure class="drawing"><a href="metro/pershing_square_long_section.png" target="_blank"><img src="metro/pershing_square_long_section.png" alt="Section C — long section along Hill St (vertical ×2)"></a><figcaption>Figure 2. Section C — long section along Hill St (vertical ×2)</figcaption></figure></div><div class="panel" role="tabpanel" id="drawings-3" aria-labelledby="t-drawings-3"><h3>Cross sections</h3><figure class="drawing"><a href="metro/pershing_square_cross_sections.png" target="_blank"><img src="metro/pershing_square_cross_sections.png" alt="Sections A and B — through the platform and the twin bores (true scale)"></a><figcaption>Figure 3. Sections A and B — through the platform and the twin bores (true scale)</figcaption></figure></div></div></div>
+</section>
+<section class="part-panel" role="tabpanel" id="history" aria-labelledby="t-history">
+<h2 class="part">History</h2>
+<p class="note-title">Pershing Square Metro Station (B/D Lines): a sourced history</p>
+<p>Station: under Hill St between 4th and 5th Streets, downtown Los Angeles. Its NW portal (4th &amp; Hill, called the "4th St. west" entrance in Metro notices) sits on Bunker Hill Parcel Y-1 / Angels Knoll, beside the lower station of Angels Flight.</p>
+<p>Compiled 19 Oct 2026. <strong>Key:</strong> <span class="tag d">[V]</span> = verified in a primary or archival source; <span class="tag i">[S]</span> = secondary source only; <span class="tag g">[U]</span> = uncertain or conflicting; "not found" = searched and not located.</p>
+<div class="opt-layout"><div class="tabs tabs-vertical" role="tablist" aria-label="History sections"><button type="button" role="tab" id="t-history-1" aria-controls="history-1" aria-selected="true" tabindex="0">Timeline</button><button type="button" role="tab" id="t-history-2" aria-controls="history-2" aria-selected="false" tabindex="-1">1. Pre-history of the corridor</button><button type="button" role="tab" id="t-history-3" aria-controls="history-3" aria-selected="false" tabindex="-1">2. Planning</button><button type="button" role="tab" id="t-history-4" aria-controls="history-4" aria-selected="false" tabindex="-1">3. Construction, 1986–1993</button><button type="button" role="tab" id="t-history-5" aria-controls="history-5" aria-selected="false" tabindex="-1">4. Opening, 1993</button><button type="button" role="tab" id="t-history-6" aria-controls="history-6" aria-selected="false" tabindex="-1">5. Art</button><button type="button" role="tab" id="t-history-7" aria-controls="history-7" aria-selected="false" tabindex="-1">6. Later changes</button><button type="button" role="tab" id="t-history-8" aria-controls="history-8" aria-selected="false" tabindex="-1">7. Notable facts</button></div><div class="opt-panels"><div class="panel" role="tabpanel" id="history-1" aria-labelledby="t-history-1"><h3>Timeline</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+<th>Status / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>31 Mar 1908</td>
+<td>Los Angeles Pacific opens its Hill Street Station, the forerunner of the Subway Terminal site</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/Subway_Terminal_Building" target="_blank" rel="noopener">Wikipedia, Subway Terminal Bldg</a></td>
+</tr>
+<tr>
+<td>3 May 1924</td>
+<td>Pacific Electric (PE) breaks ground at 1st &amp; Glendale Blvd on a 5,025 ft tunnel "ending at 4th and Hill"</td>
+<td><span class="tag d">[V]</span> <a href="https://metroprimaryresources.info/hub/subways-in-los-angeles-history-legislation-and-resources/" target="_blank" rel="noopener">Metro Primary Resources hub</a>, citing <a href="http://libraryarchives.metro.net/DPGTL/pacificelectric/19240906-electric-railway-journal-subway-tunnel-digging-begun.pdf" target="_blank" rel="noopener">Electric Railway Journal, 6 Sep 1924</a></td>
+</tr>
+<tr>
+<td>1925</td>
+<td>Kelker, De Leuw &amp; Co. Comprehensive Rapid Transit Plan: an underground core with elevated lines. Never adopted; effectively dead by 1930</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/trafficplans/1925_comprehensive_rapid_transit_plan_los_angeles.pdf" target="_blank" rel="noopener">1925 plan PDF</a>; <a href="https://www.erha.org/seveneras.htm" target="_blank" rel="noopener">ERHA "Seven Eras"</a></td>
+</tr>
+<tr>
+<td>29 Nov / 1 Dec 1925</td>
+<td>First train enters the Hollywood Subway (Belmont Tunnel). The Subway Terminal Building at 417 S Hill (Schultze &amp; Weaver) opens</td>
+<td><span class="tag g">[U]</span> the sources give different dates: <a href="https://metroprimaryresources.info/hub/subways-in-los-angeles-history-legislation-and-resources/" target="_blank" rel="noopener">Primary Resources</a> (29 Nov); <a href="https://en.wikipedia.org/wiki/Subway_Terminal_Building" target="_blank" rel="noopener">Wikipedia</a> (1 Dec)</td>
+</tr>
+<tr>
+<td>1933</td>
+<td>Donald Baker report recommends a <strong>subway under Hill Street</strong> ($30M). Not built</td>
+<td><span class="tag i">[S]</span> <a href="https://www.erha.org/seveneras.htm" target="_blank" rel="noopener">ERHA</a></td>
+</tr>
+<tr>
+<td>Feb 1948</td>
+<td><em>Rail Rapid Transit Now!</em> (Rapid Transit Action Group, LA Chamber of Commerce) proposes rail in freeway medians</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/trafficplans/1948_rail_rapid_transit_now.pdf" target="_blank" rel="noopener">1948 report</a>; <a href="https://metroprimaryresources.info/rail-rapid-transit-now-early-freeways-bus-rapid-transit-the-competing-traffic-plans-of-1948/1474/" target="_blank" rel="noopener">Primary Resources</a></td>
+</tr>
+<tr>
+<td>1954–63</td>
+<td>LAMTA plans: monorail (1954), "Backbone Route" (1961), Kaiser expansion (1963). None funded</td>
+<td><span class="tag i">[S]</span> <a href="https://www.erha.org/seveneras.htm" target="_blank" rel="noopener">ERHA</a></td>
+</tr>
+<tr>
+<td>19 Jun 1955</td>
+<td>Last PE passenger train runs through the Hollywood Subway</td>
+<td><span class="tag d">[V/S]</span> <a href="https://metroprimaryresources.info/hub/subways-in-los-angeles-history-legislation-and-resources/" target="_blank" rel="noopener">Primary Resources</a></td>
+</tr>
+<tr>
+<td>1968</td>
+<td>SCRTD Proposition A (89 mi, ½¢ sales tax) fails, about 45% yes</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1968_final_report.pdf" target="_blank" rel="noopener">1968 Final Report</a>; <a href="https://www.erha.org/seveneras.htm" target="_blank" rel="noopener">ERHA</a></td>
+</tr>
+<tr>
+<td>May 1969</td>
+<td>Angels Flight dismantled for Bunker Hill redevelopment; its cars stored</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/Angels_Flight" target="_blank" rel="noopener">Wikipedia, Angels Flight</a></td>
+</tr>
+<tr>
+<td>Nov 1974</td>
+<td>SCRTD Proposition A (1¢, 145 mi) fails, about 47% yes</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1974-possible-alternate-rapid-transit-program-prop-a-does-not-pass.pdf" target="_blank" rel="noopener">1974 fallback plan</a>; <a href="https://www.erha.org/seveneras.htm" target="_blank" rel="noopener">ERHA</a></td>
+</tr>
+<tr>
+<td>4 Nov 1980</td>
+<td>LA County Proposition A (½¢) passes with about 54%. The Wilshire subway is its "cornerstone"</td>
+<td><span class="tag d">[V]</span> <a href="https://metroprimaryresources.info/?p=3448" target="_blank" rel="noopener">Primary Resources</a>; <a href="https://www.erha.org/seveneras.htm" target="_blank" rel="noopener">ERHA</a></td>
+</tr>
+<tr>
+<td>Aug 1983</td>
+<td>Reagan signs a DOT bill with $117.2M to start Metro Rail</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/Press/PressReleases-1997/1997-10-00-PR-red-line-choronology.pdf" target="_blank" rel="noopener">Metro 1997 Red Line chronology</a></td>
+</tr>
+<tr>
+<td>Jun / Nov–Dec 1983</td>
+<td>Draft and Final EIS/EIR: an 18.6 mi subway from Union Station via Wilshire and Fairfax to North Hollywood. The draft also assesses an 8.8 mi "Minimum Operable Segment"</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/eirs/RedLine_MetroRail/1983_rail_rapid_transit_draft_EIR_EIS.pdf" target="_blank" rel="noopener">Draft EIS</a>; <a href="https://libraryarchives.metro.net/DPGTL/eirs/1983_Rail_Rapid_Transit_Environmental_Impact_Statement.pdf" target="_blank" rel="noopener">Final EIS</a></td>
+</tr>
+<tr>
+<td>May 1984</td>
+<td>UMTA says federal funds will not cover the 18.6 or 8.8 mi options. SCRTD adopts the 4.4 mi MOS-1 (Union Station–Wilshire/Alvarado)</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1987-status-of-environmental-mitigation-measures-for-mos-1-july.pdf" target="_blank" rel="noopener">1987 MOS-1 mitigation report</a></td>
+</tr>
+<tr>
+<td>24 Mar 1985</td>
+<td>Methane explosion at the Ross Dress for Less, 3rd &amp; Fairfax; 23 hospitalized</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/primary-resources-in-action/20160223-KCET-Nathan-Masters-When-a-Methane-Explosion-Derailed-L.A.s-Subway-Plans.pdf" target="_blank" rel="noopener">KCET/Nathan Masters 2016 (Metro archive copy)</a></td>
+</tr>
+<tr>
+<td>19 Dec 1985</td>
+<td>P.L. 99-190 (Waxman): no federal funds for tunnelling in the city's mapped methane risk zones</td>
+<td><span class="tag d">[V]</span> <a href="https://www.congress.gov/99/statute/STATUTE-99/STATUTE-99-Pg1185.pdf#page=103" target="_blank" rel="noopener">Statute</a></td>
+</tr>
+<tr>
+<td>27 Aug 1986</td>
+<td>UMTA Administrator Ralph Stanley signs the MOS-1 Full Funding Contract</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1987-status-of-environmental-mitigation-measures-for-mos-1-july.pdf" target="_blank" rel="noopener">1987 MOS-1 report</a>; <a href="https://libraryarchives.metro.net/DPGTL/pressreleases/1989-lactc-pre-merger-press-releases.pdf" target="_blank" rel="noopener">Metro search results citing LACTC release</a></td>
+</tr>
+<tr>
+<td>29 Sep 1986</td>
+<td>Groundbreaking at 1st &amp; Hill (Civic Center site); more than 1,000 attend</td>
+<td><span class="tag d">[V]</span> <a href="https://metroprimaryresources.info/25-years-ago-today-los-angeles-red-line-subway-breaks-ground/1755/" target="_blank" rel="noopener">Primary Resources</a>; <a href="https://libraryarchives.metro.net/DPGTL/employeenews/Headway_1986_Nov.pdf" target="_blank" rel="noopener">Headway Nov 1986</a></td>
+</tr>
+<tr>
+<td>Mar–Apr 1987</td>
+<td>Notice to proceed on A-141 (16 Mar), A-145 (2 Apr) and A-146 (6 Apr)</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1989-metro-rail-project-monthly-status-report-november.pdf" target="_blank" rel="noopener">Nov 1989 status report</a></td>
+</tr>
+<tr>
+<td>5 May 1989</td>
+<td>First Segment 1 tunnel holes through, at Civic Center</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/Press/PressReleases-1997/1997-10-00-PR-red-line-choronology.pdf" target="_blank" rel="noopener">1997 chronology</a></td>
+</tr>
+<tr>
+<td>Dec 1989</td>
+<td>"5th and Hill Street station will be known as the Pershing Square station." Excavation 82% complete</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/employeenews/Headway_1989_Dec.pdf" target="_blank" rel="noopener">Headway Dec 1989</a></td>
+</tr>
+<tr>
+<td>11 Jun 1990</td>
+<td>Segment 1 tunnelling finished</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/Press/PressReleases-1997/1997-10-00-PR-red-line-choronology.pdf" target="_blank" rel="noopener">1997 chronology</a></td>
+</tr>
+<tr>
+<td>29 Jan 1993</td>
+<td>Dedication on the Pershing Square platform, led by Mayor Bradley and Gov. Wilson</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/employeenews/TheSource/20130129-first-phase-of-metro-red-line-celebrates-20th-anniversary.pdf" target="_blank" rel="noopener">Metro Source, 29 Jan 2013</a></td>
+</tr>
+<tr>
+<td>30 Jan 1993</td>
+<td>Public opening of MOS-1 (Union Station–Westlake/MacArthur Park)</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/employeenews/Moves_1993_Feb.pdf" target="_blank" rel="noopener">Metro Moves Feb 1993</a></td>
+</tr>
+<tr>
+<td>17–18 Jan 1994</td>
+<td>Northridge quake: subway inspected, no damage found, service resumes next day</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DPGTL/employeenews/TheSource/20130129-first-phase-of-metro-red-line-celebrates-20th-anniversary.pdf" target="_blank" rel="noopener">Metro Source 2013</a>; <a href="https://metroprimaryresources.info/this-date-in-los-angeles-transportation-history/january/january-18/" target="_blank" rel="noopener">Primary Resources, 18 Jan</a></td>
+</tr>
+<tr>
+<td>24 Feb 1996</td>
+<td>Angels Flight reopens half a block south of its original site, mid-block between 3rd and 4th</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/Angels_Flight" target="_blank" rel="noopener">Wikipedia</a>, citing <a href="https://www.latimes.com/archives/la-xpm-1996-02-25-me-39843-story.html" target="_blank" rel="noopener">LA Times 25 Feb 1996</a></td>
+</tr>
+<tr>
+<td>13 Jul 1996 / 12 Jun 1999 / 24 Jun 2000</td>
+<td>Line extended to Wilshire/Western, then Hollywood/Vine, then North Hollywood</td>
+<td><span class="tag i">[S/U]</span> <a href="https://en.wikipedia.org/wiki/B_Line_(Los_Angeles_Metro)" target="_blank" rel="noopener">B Line Wikipedia</a>; <a href="https://metroprimaryresources.info/this-date-in-los-angeles-transportation-history/june/june-24/" target="_blank" rel="noopener">Primary Resources, 24 Jun</a>. One Metro hub gives 15 Jul 1996</td>
+</tr>
+<tr>
+<td>1 Feb 2001</td>
+<td>Angels Flight crash: one dead, seven injured</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/Angels_Flight" target="_blank" rel="noopener">Wikipedia</a>; <a href="https://web.archive.org/web/20111022062451/&lt;https://www.ntsb.gov/doclib/reports/2003/RAR0303.pdf&gt;" target="_blank" rel="noopener">NTSB RAR-03/03</a></td>
+</tr>
+<tr>
+<td>2006</td>
+<td>Wilshire branch rebranded the Purple Line</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/D_Line_(Los_Angeles_Metro)" target="_blank" rel="noopener">D Line Wikipedia</a></td>
+</tr>
+<tr>
+<td>24 Sep 2012</td>
+<td>Work starts on a canopy at the NW (Hill &amp; 4th) entrance; about two months, night work</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DB_Attachments/120920_Pershing_Square_Northwest_Entrance_Construction_Notice.pdf" target="_blank" rel="noopener">Metro notice 20 Sep 2012</a></td>
+</tr>
+<tr>
+<td>5 Sep 2013</td>
+<td>Angels Flight derailment; NTSB cites an intentional safety bypass</td>
+<td><span class="tag i">[S]</span> <a href="https://www.ntsb.gov/investigations/AccidentReports/Reports/RAB1402.pdf" target="_blank" rel="noopener">NTSB RAB-14/02</a></td>
+</tr>
+<tr>
+<td>Jul/Aug 2013</td>
+<td>Angels Knoll park (Parcel Y-1) fenced off after the CRA is dissolved</td>
+<td><span class="tag i">[S]</span> <a href="https://avclub.com/the-bench-from-500-days-of-summer-has-just-become-the-1798240132" target="_blank" rel="noopener">AV Club, 22 Aug 2013</a></td>
+</tr>
+<tr>
+<td>25 Mar 2015</td>
+<td>Clark Civil wins a $15M contract: oval glass canopy and replacement of five escalators across three portals</td>
+<td><span class="tag d">[V]</span> <a href="https://www.clarkconstruction.com/news/clark-civil-complete-pershing-square-station-enhancements" target="_blank" rel="noopener">Clark</a></td>
+</tr>
+<tr>
+<td>18 Apr 2016 – Jan 2017</td>
+<td>4th St. <strong>east</strong> entrance closed for escalator replacement and plaza regrading; west entrance stays open</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DB_Attachments/160415_Pershing_Square_Escalator_Notice.pdf" target="_blank" rel="noopener">Metro notice</a></td>
+</tr>
+<tr>
+<td>May 2016</td>
+<td>Agence Ter (with SALT) wins the Pershing Square Renew competition</td>
+<td><span class="tag i">[S]</span> <a href="https://worldlandscapearchitect.com/agence-ter-team-win-pershing-square-design-competition/" target="_blank" rel="noopener">WLA</a></td>
+</tr>
+<tr>
+<td>31 Aug 2017</td>
+<td>Angels Flight reopens</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/Angels_Flight" target="_blank" rel="noopener">Wikipedia</a></td>
+</tr>
+<tr>
+<td>Dec 2018 – 2020</td>
+<td>Line letters adopted: Red becomes B, Purple becomes D</td>
+<td><span class="tag d">[V]</span> <a href="https://libraryarchives.metro.net/DB_Attachments/BP-Links/policy-2018-12-06-transit-line-naming-convention.pdf" target="_blank" rel="noopener">Metro policy 2018</a>; <a href="https://libraryarchives.metro.net/DB_Attachments/200106_Line_Letters_Facts.pdf" target="_blank" rel="noopener">Line Letters facts, Jan 2020</a></td>
+</tr>
+<tr>
+<td>19 Dec 2018</td>
+<td>A 14-year-old is shoved onto the tracks at Pershing Square and rescued</td>
+<td><span class="tag i">[S]</span> <a href="https://www.cbsnews.com/losangeles/news/red-line-attacks-downtown-la" target="_blank" rel="noopener">CBS LA</a></td>
+</tr>
+<tr>
+<td>2022</td>
+<td>Angels Landing (Peebles/MacFarlane; Handel Architects, OLIN) receives its entitlements</td>
+<td><span class="tag i">[S]</span> <a href="https://la.urbanize.city/post/la-city-officials-sign-massive-angels-landing-development" target="_blank" rel="noopener">Urbanize</a></td>
+</tr>
+<tr>
+<td>23 Nov 2022</td>
+<td>Fatal stabbing on the platform; service suspended between Pershing Square and Westlake</td>
+<td><span class="tag i">[S]</span> <a href="https://www.cbsnews.com/losangeles/news/man-found-stabbed-on-metro-platform-in-dtla-dies/" target="_blank" rel="noopener">CBS LA</a></td>
+</tr>
+<tr>
+<td>16 Jun 2023</td>
+<td>Regional Connector opens</td>
+<td><span class="tag i">[S]</span> <a href="https://www.audacy.com/knxnews/news/local/la-metros-regional-connector-opens" target="_blank" rel="noopener">KNX</a></td>
+</tr>
+<tr>
+<td>Aug 2023</td>
+<td>Construction starts on Pershing Square park Phase 1A (Olive St side)</td>
+<td><span class="tag i">[S]</span> <a href="https://urbanize.la/post/construction-kicks-latest-pershing-square-revamp" target="_blank" rel="noopener">Urbanize</a></td>
+</tr>
+<tr>
+<td>28–30 Mar 2025</td>
+<td>Pershing Square and Civic Center stations fully closed for Division 20 yard work</td>
+<td><span class="tag i">[S]</span> <a href="https://www.foxla.com/news/metro-downtown-la-construction-project" target="_blank" rel="noopener">Fox LA</a></td>
+</tr>
+<tr>
+<td>30 Sep 2025</td>
+<td>City's option on the Angels Landing site lapses; the state must offer it as surplus land</td>
+<td><span class="tag i">[S]</span> <a href="https://commercialobserver.com/2025/10/la-angels-landing-surplus-land-development/" target="_blank" rel="noopener">Commercial Observer, 23 Oct 2025</a></td>
+</tr>
+<tr>
+<td>4 Sep 2026</td>
+<td>City Council votes 11–0 to rename the park "Biddy Mason Park." No station rename reported</td>
+<td><span class="tag i">[S]</span> <a href="https://mynewsla.com/government/2026/09/04/la-council-oks-name-change-for-downtown-pershing-square-2/" target="_blank" rel="noopener">MyNewsLA</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div><div class="panel" role="tabpanel" id="history-2" aria-labelledby="t-history-2"><h3>1. Pre-history of the corridor</h3>
+<p>The station sits at the old eastern terminus of the PE Hollywood Subway. That tunnel ran about a mile under Bunker Hill from Glendale Blvd and ended "at 4th and Hill." Its terminal platforms lay about 31 ft below Hill St, beneath the Subway Terminal Building at 417 S Hill. Wikipedia says the Red Line station runs north–south past the east end of the old terminal, whose tracks ran west, so the two form a "T" separated by the old station's east wall. I found no primary source for this geometry; it comes from <a href="https://en.wikipedia.org/wiki/Subway_Terminal_Building" target="_blank" rel="noopener">Wikipedia</a> only. No physical connection between the two stations was found. Hill St had been proposed as a subway trunk as early as Baker's 1933 report. The 1925, 1948 and 1950s–60s plans and the 1968 and 1974 ballot measures all failed. Proposition A in 1980 finally supplied the local match for federal money.</p>
+</div><div class="panel" role="tabpanel" id="history-3" aria-labelledby="t-history-3"><h3>2. Planning</h3>
+<ul>
+<li><strong>Name.</strong> Design documents call the station "5th/Hill." Metro's own archive dates the change to "Pershing Square" to late 1989 (<a href="https://libraryarchives.metro.net/DPGTL/employeenews/Headway_1989_Dec.pdf" target="_blank" rel="noopener">Headway Dec 1989</a>). That issue renamed three stations together but gave no reason. That the name refers to the park across 5th &amp; Hill is an inference, not a documented rationale.</li>
+<li><strong>EIS and MOS-1.</strong> The 1983 FEIS route ran through Fairfax. Federal limits forced the 4.4 mi MOS-1 in 1984 (<a href="https://libraryarchives.metro.net/DPGTL/scrtd/1987-status-of-environmental-mitigation-measures-for-mos-1-july.pdf" target="_blank" rel="noopener">1987 report</a>). A Jan 1986 RTD <em>Bulletin</em> reports that Reagan's signature on the continuing resolution funded the 4.4 mi segment and ordered a full-funding contract within 90 days (<a href="https://libraryarchives.metro.net/DPGTL/employeenews/Bulletin_1986_Jan.pdf" target="_blank" rel="noopener">Bulletin Jan 1986</a>). The Waxman methane condition was in P.L. 99-190, the FY1986 continuing resolution of Dec 1985. It appears that the same act funded MOS-1 and barred tunnelling in the methane zones <span class="tag g">[U, inferred from the matching dates]</span>. Claims that the Reagan administration actively tried to kill the project were <strong>not verified</strong>.</li>
+<li><strong>Fairfax blast: what it actually changed.</strong> It did <strong>not</strong> touch the downtown MOS-1 alignment or this station. It changed the middle segment: the route was moved off Wilshire/Fairfax to Vermont/Hollywood, as confirmed by the 1989 Final SEIS (17.3 mi, 16 stations) (<a href="https://metroprimaryresources.info/hub/subways-in-los-angeles-history-legislation-and-resources/" target="_blank" rel="noopener">Primary Resources</a>). The federal ban was repealed in 2007.</li>
+<li><strong>Station architect.</strong> <strong>Arthur Erickson Architects</strong>, which also designed Civic Center. Verified in the LA Times, "Subway Showcase," Miles Corwin, 15 Nov 1992 (<a href="https://stuff.mit.edu/afs/net/user/tytso/usenet/americast/latimes/metro/443" target="_blank" rel="noopener">text archive</a>); archINFORM/PCAD also credit Erickson for "5th St &amp; Hill St."</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="history-4" aria-labelledby="t-history-4"><h3>3. Construction, 1986–1993</h3>
+<p>Contracts are taken from the <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1986-minimum-operable-segment-1-project-information-book.pdf" target="_blank" rel="noopener">1986 MOS-1 Project Information Book</a> and the <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1989-metro-rail-project-monthly-status-report-november.pdf" target="_blank" rel="noopener">Nov 1989 status report</a>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Scope</th>
+<th>Contractor</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A-141</td>
+<td>Line section from Union Station under Macy/Sunset/Broadway/Hill to 5th/Hill, plus Civic Center Stage I (5,900 ft)</td>
+<td>Tutor-Saliba / S.J. Groves &amp; Sons JV</td>
+<td>Bid about $61.5M (1987). Behind schedule because of cobbles and boulders, equipment problems and "contractor inefficiencies." Several overstressed <strong>struts failed</strong> in the Civic Center station box and were repaired, with struts added</td>
+</tr>
+<tr>
+<td>A-145</td>
+<td>5th/Hill Station Stage I: shell, auxiliary power substation, sewer/storm relocation (850 ft)</td>
+<td>Guy F. Atkinson Construction Co.</td>
+<td>Bid about $38.7M. Received +$500k in Oct 1989 to protect the schedule (<a href="https://libraryarchives.metro.net/DPGTL/employeenews/Headway_1989_Dec.pdf" target="_blank" rel="noopener">Headway</a>). Closeout in 1991</td>
+</tr>
+<tr>
+<td>A-146</td>
+<td>Line from 5th/Hill south and west under 7th St to 7th/Flower (2,100 ft)</td>
+<td>Shank-Obayashi</td>
+<td>Bid about $18.2M. Tunnel walkway "rework" in 1991 (<a href="https://libraryarchives.metro.net/dpgtl/StatusReports/rail-program-status-summary-1990-2000/1991-rail-program-status-summary-april.pdf" target="_blank" rel="noopener">Apr 1991 summary</a>)</td>
+</tr>
+<tr>
+<td>A-149</td>
+<td>5th/Hill vault and basement removal, building utility relocation</td>
+<td><strong>Folded into A-145</strong></td>
+<td>Advertised Aug 1986</td>
+</tr>
+<tr>
+<td>A-157</td>
+<td>5th/Hill Station Stage II: architecture, finishes, art, mechanical/electrical</td>
+<td><strong>Contractor not found</strong></td>
+<td>Advertisement planned for Jan 1990, possibly combined with A-147 (Civic Center)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Method.</strong> The station was built as an excavated cut-and-cover box: excavation with a support system, struts and walers, lagging, a roof slab, backfill, then street paving. Specifics of the Hill St traffic decking were <strong>not found</strong> in the documents reviewed.</li>
+<li><strong>Problems near the station.</strong> In 1987, rising crime at the A-145 site led the contractor to increase security (<a href="https://libraryarchives.metro.net/DPGTL/scrtd/1987-monthly-contract-performance-report-for-metro-rail-no-39.pdf" target="_blank" rel="noopener">1987 performance report</a>). Construction also met unmapped utilities on Broadway and old fuel-oil tanks (<a href="https://libraryarchives.metro.net/DPGTL/employeenews/TheSource/20130129-first-phase-of-metro-red-line-celebrates-20th-anniversary.pdf" target="_blank" rel="noopener">Source 2013</a>). Records of ground settlement or Civic Center claims specific to this station were <strong>not found</strong>. The well-known 1994–95 settlement and sinkhole on Hollywood Blvd came from Segment 2 contract B251 and is unrelated to this station (<a href="https://libraryarchives.metro.net/DPGTL/investigations/MetroRedLineSegment2_Sinkhole.pdf" target="_blank" rel="noopener">WJE report</a>).</li>
+<li><strong>Bunker Hill and the CRA.</strong> Angels Flight was removed in 1969 and rebuilt in 1996 mid-block between 3rd and 4th, linking Hill St and California Plaza. In 1995 operation passed from the CRA to a foundation (<a href="https://lapl.org/node/43072" target="_blank" rel="noopener">LAPL</a>). Whether the CRA planned the NW portal plaza together with California Plaza was <strong>not found</strong>.</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="history-5" aria-labelledby="t-history-5"><h3>4. Opening, 1993</h3>
+<p>The dedication took place on 29 Jan 1993 on the Pershing Square platform. Public service began on 30 Jan, with parties at every station. Pershing Square's was "Munch at Grand Central," hosted by Manny Mota. The fare was 25¢ through 28 Feb, then $1.10. Ridership was "more than triple" predictions, at about 25,000 a day in week one (<a href="https://libraryarchives.metro.net/DPGTL/employeenews/Moves_1993_Feb.pdf" target="_blank" rel="noopener">Moves Feb 1993</a>), and averaged 16,350 on weekdays in the first full month. MOS-1 cost $1.431B, 48% of it federal (<a href="https://libraryarchives.metro.net/DPGTL/employeenews/TheSource/20130129-first-phase-of-metro-red-line-celebrates-20th-anniversary.pdf" target="_blank" rel="noopener">Source 2013</a>). Before opening, Pershing Square was projected to be the busiest station on the system (<a href="https://libraryarchives.metro.net/DPGTL/employeenews/Moves_1993_DecJan.pdf" target="_blank" rel="noopener">Moves Dec/Jan 1993</a>). By FY2026 it averaged about 4,469 weekday boardings <span class="tag g">[U, from Wikipedia, which cites Reddit]</span>.</p>
+</div><div class="panel" role="tabpanel" id="history-6" aria-labelledby="t-history-6"><h3>5. Art</h3>
+<p><em>Neons for Pershing Square</em> is by Stephen Antonakos (1926–2013); his own works list dates it to 1991. The LA Times describes 12 neon works hung from the ceilings and columns. Metro and Wikipedia say it honors the first neon sign in the US, hung in the Pershing Square area in 1924 (<a href="https://art.metro.net/artworks/neons-for-pershing-square/" target="_blank" rel="noopener">Metro Art</a>; <a href="https://en.wikipedia.org/wiki/Pershing_Square_station" target="_blank" rel="noopener">Wikipedia</a>). The "first US neon sign" claim is <span class="tag g">[U]</span>: it is repeated by Metro but has no independent historical source here.</p>
+</div><div class="panel" role="tabpanel" id="history-7" aria-labelledby="t-history-7"><h3>6. Later changes</h3>
+<ul>
+<li><strong>NW canopy.</strong> Work began 24 Sep 2012. Clark's 2015–17 contract added the oval glass canopy and replaced five escalators. The NE entrance (4th St. east) was closed from Apr 2016 to Jan 2017 "to coincide with" a planned mixed-use project; the project is unnamed in the notice.</li>
+<li><strong>Pershing Square park.</strong> Legorreta + Olin redesigned it in 1992–94. Agence Ter won the 2016 competition. Phase 1A began in Aug 2023 with completion targeted for fall 2024; whether it actually finished was <strong>not confirmed</strong>. The Hill St edge is a later Phase 2. The park was renamed Biddy Mason Park in Sep 2026.</li>
+<li><strong>Regional Connector, 2023.</strong> Pershing Square was not rebuilt. B/D riders now transfer to the A/E lines at 7th St/Metro Center, and the new Historic Broadway and Grand Av Arts/Bunker Hill stations now serve the area. No measured ridership effect at this station was <strong>found</strong>.</li>
+<li><strong>Angels Landing.</strong> The plan included "Angels Terrace," which would reinterpret the Hill St Metro arrival plaza and link to Angels Flight and California Plaza (<a href="https://handelarchitects.com/project/angels-landing" target="_blank" rel="noopener">Handel</a>). The city terminated the developers' agreement in early 2024. A court ruled the termination unlawful and litigation continues. The site's option lapsed on 30 Sep 2025, and nothing has been built (<a href="https://commercialobserver.com/2025/10/la-angels-landing-surplus-land-development/" target="_blank" rel="noopener">Commercial Observer</a>).</li>
+<li><strong>2024–26.</strong> The 28–30 Mar 2025 Division 20 closure is the only item found. No 2026 station news was found.</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="history-8" aria-labelledby="t-history-8"><h3>7. Notable facts</h3>
+<ul>
+<li>The station's opening-day role: it hosted the 1993 dedication.</li>
+<li><em>Speed</em> (1994) staged its subway scenes on the Red Line, but no source names this station; the scenes may have used a scale model (<a href="https://libraryarchives.metro.net/dpgtl/employeenews/mymetro/20090929-metro-film-history.pdf" target="_blank" rel="noopener">Metro film history</a>). Angels Knoll, above the NW portal, was a key location in <em>(500) Days of Summer</em> (2009) (<a href="https://www.laconservancy.org/wp-content/uploads/2022/10/500DaysOfSummer_selfguided.pdf" target="_blank" rel="noopener">LA Conservancy guide</a>).</li>
+<li>Northridge (1994): no structural damage to the subway.</li>
+</ul></div></div></div>
+</section>
+<section class="part-panel" role="tabpanel" id="use" aria-labelledby="t-use">
+<h2 class="part">Riders, routes &amp; complaints</h2>
+<p class="note-title">08 Metro use, complaints and shortcomings at Pershing Square / Angels Knoll</p>
+<p>Compiled 19 Oct 2026 from public web sources. This file follows <code>06_metro_pershing_square.md</code> and <code>07_metro_pershing_square_history.md</code>.</p>
+<p><strong>Labels:</strong>
+- <strong><span class="tag d">[F]</span></strong> fact from a primary or major-media source.
+- <strong><span class="tag i">[S]</span></strong> secondary, community-maintained or unofficial source.
+- <strong><span class="tag g">[R]</span></strong> Reddit or individual-rider anecdote.
+- <strong><span class="tag i">[I]</span></strong> inference or analysis by the compiler.</p>
+<p>"Not found" means I searched and found nothing reliable.</p>
+<blockquote>
+<p><strong>Note on the name.</strong> The brief says the park was renamed Biddy Mason Park in Sept 2026. I could not confirm this online. The newest source I found (Bisnow, 21 Nov 2025) still calls it "the former Angels Knoll property." A separate <strong>Biddy Mason Memorial Park</strong> already exists off Spring St/Broadway. Two parks with similar names a few blocks apart is a wayfinding risk <span class="tag i">[I]</span>.</p>
+</blockquote>
+<div class="opt-layout"><div class="tabs tabs-vertical" role="tablist" aria-label="Riders, routes &amp; complaints sections"><button type="button" role="tab" id="t-use-1" aria-controls="use-1" aria-selected="true" tabindex="0">1. Complaints and Metro's responses (2024–2026)</button><button type="button" role="tab" id="t-use-2" aria-controls="use-2" aria-selected="false" tabindex="-1">2. Who uses it</button><button type="button" role="tab" id="t-use-3" aria-controls="use-3" aria-selected="false" tabindex="-1">3. Where riders are going</button><button type="button" role="tab" id="t-use-4" aria-controls="use-4" aria-selected="false" tabindex="-1">4. Routes through and around the station</button><button type="button" role="tab" id="t-use-5" aria-controls="use-5" aria-selected="false" tabindex="-1">5. Inferred shortcomings and design opportunities [I]</button></div><div class="opt-panels"><div class="panel" role="tabpanel" id="use-1" aria-labelledby="t-use-1"><h3>1. Complaints and Metro's responses (2024–2026)</h3>
+<h4>1a. Station-specific evidence</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Finding</th>
+<th>Source / date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Violent incident</td>
+<td>A 23-year-old man, Jesse Rodriguez, was fatally stabbed on a train at the Pershing Square platform (5th &amp; Hill) around 5:20 pm. This is the most recent station-specific violent incident I found.</td>
+<td><span class="tag d">[F]</span> CBS LA, 7–8 Sep 2023: <a href="https://www.cbsnews.com/losangeles/news/1-person-stabbed-to-death-at-pershing-square-metro-station" target="_blank" rel="noopener">https://www.cbsnews.com/losangeles/news/1-person-stabbed-to-death-at-pershing-square-metro-station</a></td>
+</tr>
+<tr>
+<td>2024–2026 incidents at Pershing Sq</td>
+<td>Not found. Searches of CBS, KTLA, NBC, LAist and LA Times returned no dated Pershing-specific incident in this period. Absence of coverage is not absence of incidents.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Fare gates</td>
+<td>Pershing Square was one of 10 "Phase 1" stations to get 7-ft-plus anti-climb gates. Metro chose these stations for "significant" fare evasion and misuse of emergency swing gates.</td>
+<td><span class="tag d">[F]</span> Streetsblog LA, 11 Dec 2024: <a href="https://la.streetsblog.org/2024/12/11/metro-to-strengthen-station-fare-gates" target="_blank" rel="noopener">https://la.streetsblog.org/2024/12/11/metro-to-strengthen-station-fare-gates</a> ; KTLA, 22 Apr 2025: <a href="https://digital-release.ktla.com/?p=3746979" target="_blank" rel="noopener">https://digital-release.ktla.com/?p=3746979</a></td>
+</tr>
+<tr>
+<td>TAP-to-Exit</td>
+<td>No evidence that it is active at Pershing Square. It runs at Union Station, Pomona North, North Hollywood and others, and 7 more stations are planned for 2026.</td>
+<td><span class="tag d">[F]</span> Metro, 27 Feb 2026: <a href="https://www.metro.net/about/media-relations/metro-public-safety-strategy-delivers-measurable-results-in-2025/" target="_blank" rel="noopener">https://www.metro.net/about/media-relations/metro-public-safety-strategy-delivers-measurable-results-in-2025/</a></td>
+</tr>
+<tr>
+<td>Entrances / accessibility</td>
+<td>The Transit app lists 3 entrances: Hill/4th NE, Hill/5th, and a Hill/5th elevator. It flags its own accessibility data as out of date.</td>
+<td><span class="tag i">[S]</span> <a href="https://transitapp.com/en/region/los-angeles/metro/stations/pershing-square" target="_blank" rel="noopener">https://transitapp.com/en/region/los-angeles/metro/stations/pershing-square</a></td>
+</tr>
+<tr>
+<td>Escalators</td>
+<td>The 4th St east portal was closed 18 Apr 2016 – Jan 2017 to replace escalators. The 4th St <strong>west</strong> portal (the one on the site) stayed open. No 2024–26 outage reporting was found.</td>
+<td><span class="tag d">[F]</span> Metro notice: <a href="https://libraryarchives.metro.net/DB_Attachments/160415_Pershing_Square_Escalator_Notice.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DB_Attachments/160415_Pershing_Square_Escalator_Notice.pdf</a></td>
+</tr>
+<tr>
+<td>Drug use, smoking, odour, homelessness at this station</td>
+<td>Not found specific to Pershing Square in 2024–26. The issues are documented systemwide, for example KCAL's report on drug residue in stations.</td>
+<td><span class="tag d">[F]</span> <a href="https://www.cbsnews.com/losangeles/news/kcal-news-investigates-dangerous-toxic-conditions-in-some-of-las-metro-stations/" target="_blank" rel="noopener">https://www.cbsnews.com/losangeles/news/kcal-news-investigates-dangerous-toxic-conditions-in-some-of-las-metro-stations/</a></td>
+</tr>
+<tr>
+<td>Station perception</td>
+<td>An LA2050 proposal says ridership "halved to 6,000" after COVID and calls for wayfinding and cultural programming. This is an advocacy claim, not Metro data.</td>
+<td><span class="tag i">[S]</span> <a href="https://la2050.org/ideas/2024/transformative-transit-experience:-pershing-square" target="_blank" rel="noopener">https://la2050.org/ideas/2024/transformative-transit-experience:-pershing-square</a> (2024)</td>
+</tr>
+<tr>
+<td>Reddit</td>
+<td>Not retrievable: the research tool is blocked from reddit.com. The Wikipedia FY2026 ridership figure comes from a r/LAMetro post by user misken67.</td>
+<td><span class="tag g">[R]</span></td>
+</tr>
+</tbody>
+</table></div>
+<h4>1b. The closed park at the portal</h4>
+<ul>
+<li>The park has been closed and fenced since <strong>2013</strong>, when the Community Redevelopment Agency (CRA) was dissolved <span class="tag d">[F]</span> (Esotouric campaign, Dec 2024: <a href="https://esotouric.substack.com/p/angelsknoll2" target="_blank" rel="noopener">https://esotouric.substack.com/p/angelsknoll2</a>).</li>
+<li><strong>Feb 2024:</strong> The city terminated the Angels Landing agreement. <strong>Jan 2025:</strong> Peebles and MacFarlane sued for about $20M <span class="tag i">[S]</span> (https://en.wikipedia.org/wiki/Angels_Landing_(Los_Angeles)).</li>
+<li><strong>Late Oct 2025:</strong> The CRA successor agency declared Parcel Y-1 surplus under the Surplus Land Act. It must first be offered to affordable-housing developers for 60 days, then auctioned <span class="tag d">[F]</span> (Bisnow, 21 Nov 2025: <a href="https://www.bisnow.com/news/los-angeles/construction-development/downtowns-former-angels-landing-site-could-be-on-the-auction-block-soon-132018" target="_blank" rel="noopener">https://www.bisnow.com/news/los-angeles/construction-development/downtowns-former-angels-landing-site-could-be-on-the-auction-block-soon-132018</a>).</li>
+<li><strong>Sale outcome and reopening date:</strong> not found.</li>
+</ul>
+<h4>1c. Metro's systemwide responses</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Status</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Law-enforcement surge and unified command</td>
+<td>Mayor Bass ordered it after attacks in May 2024.</td>
+<td><span class="tag d">[F]</span> NBC LA, 16 May 2024: <a href="https://www.nbclosangeles.com/news/local/la-metro-attacks-safety-mayor-bass/3414089/" target="_blank" rel="noopener">https://www.nbclosangeles.com/news/local/la-metro-attacks-safety-mayor-bass/3414089/</a></td>
+</tr>
+<tr>
+<td>2025 results</td>
+<td><strong>Violent crime:</strong> −6.7% vs 2024. <strong>Crimes against society:</strong> −33%. <strong>Arrests:</strong> 2,300+. <strong>Narcan:</strong> 129 lives saved. <strong>Homelessness on the system:</strong> −38% (Point-in-Time count). <strong>Transit Watch incidents at new-gate stations:</strong> −69%. <strong>Pulse survey satisfaction:</strong> 87%.</td>
+<td><span class="tag d">[F]</span> Metro press release, 27 Feb 2026 (link above)</td>
+</tr>
+<tr>
+<td>Ambassadors</td>
+<td>Now an in-house department, with coverage expanded to more lines. No current headcount was found. The Sept 2025 activity data is attached to board report 2025-0891 (20 Nov 2025).</td>
+<td><span class="tag d">[F]</span> <a href="https://boardagendas.metro.net/board-report/2025-0891/" target="_blank" rel="noopener">https://boardagendas.metro.net/board-report/2025-0891/</a></td>
+</tr>
+<tr>
+<td>Weapons screening</td>
+<td>A 12-month pilot at <strong>12 undisclosed stations</strong>. Apr–Aug 2025 results: 1 firearm and several blades found. Whether Pershing Square is included: not found.</td>
+<td><span class="tag d">[F]</span> CBS LA 2025: <a href="https://www.cbsnews.com/losangeles/news/los-angeles-metro-expand-weapon-screenings-stations" target="_blank" rel="noopener">https://www.cbsnews.com/losangeles/news/los-angeles-metro-expand-weapon-screenings-stations</a></td>
+</tr>
+<tr>
+<td>Drug-Free Metro</td>
+<td>Launched 13 Feb 2023. It reported trespass and narcotics arrest spikes in its early months.</td>
+<td><span class="tag d">[F]</span> Metro crime stats May 2023: <a href="https://libraryarchives.metro.net/DPGTL/CrimeStatReports/2023-May-CrimeStats.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/CrimeStatReports/2023-May-CrimeStats.pdf</a></td>
+</tr>
+<tr>
+<td>Safety Hub dashboard</td>
+<td>Launched Apr 2026. Data runs about 6 weeks behind. Metro's deputy safety chief concedes that perception lags the statistics.</td>
+<td><span class="tag d">[F]</span> Spectrum News, 6 Apr 2026: <a href="https://spectrumnews1.com/ca/la/transportation/2026/04/06/metro-rolls-out-safety-hub-and-data-dashboard-as-crime-drops" target="_blank" rel="noopener">https://spectrumnews1.com/ca/la/transportation/2026/04/06/metro-rolls-out-safety-hub-and-data-dashboard-as-crime-drops</a></td>
+</tr>
+<tr>
+<td>FY27 budget</td>
+<td>$29.6M for station experience: elevator modernization, lighting, and taller ADA-compliant gates.</td>
+<td><span class="tag d">[F]</span> <a href="https://thesource.metro.net/putting-people-first-metros-fiscal-year-2027-adopted-budget-now-available/" target="_blank" rel="noopener">https://thesource.metro.net/putting-people-first-metros-fiscal-year-2027-adopted-budget-now-available/</a></td>
+</tr>
+<tr>
+<td>Station-closure or "Operation"-style surges at Pershing Square</td>
+<td>Not found.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h4>1d. Rider perception: Fall 2025 On-Board Survey, rail only (N = 4,908, Nov–Dec 2025)</h4>
+<p>Source <span class="tag d">[F]</span>: <a href="https://cdn.beta.metro.net/wp-content/uploads/2026/05/14091051/Rail-Results-Fall-2025.pdf" target="_blank" rel="noopener">https://cdn.beta.metro.net/wp-content/uploads/2026/05/14091051/Rail-Results-Fall-2025.pdf</a></p>
+<p>The PDF's text layout separates labels from their values, so I matched them by position. Treat the exact pairings as approximate.</p>
+<ul>
+<li><strong>Overall satisfaction with Metro Rail:</strong> about 86–88%.</li>
+<li><strong>"Safety from crime":</strong> about 66% satisfied, 34% dissatisfied.</li>
+<li><strong>"How well Metro addresses homelessness on trains":</strong> about 53% satisfied, <strong>47% dissatisfied</strong>. This is the weakest score.</li>
+<li><strong>Safety at night:</strong> about 62–63% satisfied, compared with about 77–87% during the day.</li>
+<li><strong>Sexual harassment:</strong> 27% reported experiencing some type in the past 6 months.</li>
+</ul>
+<hr />
+</div><div class="panel" role="tabpanel" id="use-2" aria-labelledby="t-use-2"><h3>2. Who uses it</h3>
+<h4>2a. Station boardings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Period</th>
+<th>Pershing Sq figure</th>
+<th>Basis</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FY2000</td>
+<td>21,560</td>
+<td>Daily boardings <strong>plus alightings</strong>; ranked 4th busiest subway station</td>
+<td><span class="tag d">[F]</span> Metro PR, 18 Jul 2000: <a href="https://libraryarchives.metro.net/Press/PressReleases-2000/2000-07-18-PR-ridership-at-universal-city-high.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/Press/PressReleases-2000/2000-07-18-PR-ridership-at-universal-city-high.pdf</a></td>
+</tr>
+<tr>
+<td>2014</td>
+<td>10,803</td>
+<td>Weekday boardings</td>
+<td><span class="tag i">[S]</span> <a href="https://transitism.wordpress.com/2015/05/30/la-metro-rail-ridership-breakdown-2014/" target="_blank" rel="noopener">https://transitism.wordpress.com/2015/05/30/la-metro-rail-ridership-breakdown-2014/</a></td>
+</tr>
+<tr>
+<td>FY2019 (pre-COVID)</td>
+<td>Not found</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>FY2023 → FY2024</td>
+<td>−15%</td>
+<td>Change only. Partly attributed to the Regional Connector removing transfers.</td>
+<td><span class="tag i">[S]</span> Streetsblog/SM Next, 14–15 Aug 2024: <a href="https://la.streetsblog.org/2024/08/14/a-peek-into-metro-rail-ridership-details-station-by-station" target="_blank" rel="noopener">https://la.streetsblog.org/2024/08/14/a-peek-into-metro-rail-ridership-details-station-by-station</a></td>
+</tr>
+<tr>
+<td>FY2025</td>
+<td>4,973</td>
+<td>Average weekday boardings, rail only</td>
+<td><span class="tag i">[S]</span> Wikipedia (older revision, via search snippet)</td>
+</tr>
+<tr>
+<td>FY2026</td>
+<td><strong>4,469</strong></td>
+<td>Average weekday boardings, rail only (Metro records via misken67, Aug 2026)</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/Pershing_Square_station" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/Pershing_Square_station</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Line context:</strong>
+- B+D annual boardings fell from <strong>41.8M (2019)</strong> to <strong>21.0M (2025)</strong>. Weekday B/D boardings were <strong>63,451</strong> in March 2026 <span class="tag i">[S]</span> (https://en.wikipedia.org/wiki/B_Line_(Los_Angeles_Metro)).
+- Systemwide rail reached its highest level in six years in May 2026, at 6.47M boardings (+9.5% YoY) <span class="tag d">[F]</span> (https://www.metro.net/about/media-relations/metro-d-line-expansion-helps-drive-rail-ridership-to-highest-numbers-in-more-than-six-years/).</p>
+<p><strong>Reading <span class="tag i">[I]</span>:</strong> Pershing Square is a busy downtown stop that has shrunk by about 80% since 2000 (the bases differ) and by about 60% since 2014. It is still falling (FY25→FY26 about −10%) while the system grows.</p>
+<h4>2b. Rider demographics: Fall 2025, rail only (same PDF)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Household income</td>
+<td><strong>Median $31,387</strong>, mean $47,888. 74% are at or below HUD "Very Low Income". 19% report under $5,000.</td>
+</tr>
+<tr>
+<td>Race / ethnicity</td>
+<td>Hispanic/Latino 51%, White 18%, Black 17%, Asian 10%, others about 1% each</td>
+</tr>
+<tr>
+<td>Car available for this trip</td>
+<td>about 29% yes / 71% no (pairing approximate)</td>
+</tr>
+<tr>
+<td>Trip purpose</td>
+<td>Work 56%, school 12%, errands 11%, leisure 11%, other 10%</td>
+</tr>
+<tr>
+<td>Access to first vehicle</td>
+<td>Walked 72%, dropped off 11%, drove 10%, biked 4%</td>
+</tr>
+<tr>
+<td>Frequency</td>
+<td>49% ride 5+ days a week</td>
+</tr>
+<tr>
+<td>Gender / age</td>
+<td>55% male. Largest age group is 25–34 (28%).</td>
+</tr>
+<tr>
+<td>Discounts</td>
+<td>36% receive one, most often LIFE (26% of those)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In 2022, 72% of rail riders had household incomes under $50k <span class="tag d">[F]</span> (https://www.metro.net/about/survey-results-2/). Station-level demographics for Pershing Square: not found.</p>
+<h4>2c. Nearby workers and residents</h4>
+<ul>
+<li>DTLA has about <strong>58,000 housing units and about 99,000 residents</strong>. Apartment occupancy is about 91%. Downtown holds about 19–21% of the city's jobs <span class="tag d">[F/S]</span> (DTLA Alliance Q1 2025 via The Real Deal: <a href="https://therealdeal.com/data/la/2025/downtown-la-plans-33000-new-apartments/" target="_blank" rel="noopener">https://therealdeal.com/data/la/2025/downtown-la-plans-33000-new-apartments/</a>).</li>
+<li>Office vacancy is about 21–30%, depending on the source <span class="tag i">[S]</span>.</li>
+<li>Unit counts within ¼ mile of the station: not found.</li>
+<li>The main nearby generators are named in the brief: Bunker Hill / California Plaza towers, Grand Central Market (directly across Hill St), Broadway theatres, the Jewelry District to the south, the courts and civic center to the north, and The Broad, MOCA and Disney Hall on Grand Ave.</li>
+<li>Employee or visitor counts for each of these: not found.</li>
+</ul>
+<hr />
+</div><div class="panel" role="tabpanel" id="use-3" aria-labelledby="t-use-3"><h3>3. Where riders are going</h3>
+<ul>
+<li><strong>Rail reach:</strong><ul>
+<li>The B Line runs northwest to Hollywood, Universal City and North Hollywood.</li>
+<li>The D Line runs west through Koreatown/Wilshire to <strong>Wilshire/La Brea, Fairfax and La Cienega</strong>.</li>
+<li>Both lines run east to <strong>Union Station</strong>, two stops away, for Metrolink, Amtrak, the A Line (Pasadena–Pomona), the J Line and regional buses.</li>
+<li><strong>7th St/Metro Center</strong> is one stop south. It connects to the A, E and J Lines.</li>
+<li>The former L Line was folded into the A and E Lines in 2023, so "L/A/E" is now just A/E <span class="tag d">[F]</span>.</li>
+</ul>
+</li>
+<li><strong>D Line Extension Section 1:</strong><ul>
+<li>Opened at <strong>12:30 pm, Fri 8 May 2026</strong>. It is 3.92 mi long and cost $3.51B, about three years later than the original target <span class="tag d">[F]</span> (https://thesource.metro.net/how-to-ride-the-d-line-extensions-section-1-opening-this-friday-may-8/).</li>
+<li>In May 2026 it added about <strong>8,000–10,000 rides a day</strong>. D Line ridership was +62% YoY (about +80% on weekends), and the parallel 720 bus fell 6.5% <span class="tag d">[F]</span> (Metro, 15 Jun 2026).</li>
+<li>The D Line was closed for about 70 days for the tie-in and reopened 26 Jul 2025 <span class="tag d">[F]</span> (https://www.yahoo.com/news/articles/metro-d-line-reopens-saturday-194701335.html).</li>
+<li>Section 2 (Rodeo, Century City) and Section 3 (Westwood) are forecast for 2027 <span class="tag d">[F]</span>.</li>
+<li>Any Pershing Square-specific effect: not found. The station's FY2026 figure (Jul 2025 – Jun 2026) includes only about 7 weeks after the opening <span class="tag i">[I]</span>.</li>
+</ul>
+</li>
+<li><strong>Origin–destination data for this station:</strong> not found. Systemwide, 56% of rail trips are work commutes <span class="tag d">[F]</span>. With Grand Central Market and Broadway nearby, leisure and errand trips are probably above that average here <span class="tag i">[I]</span>.</li>
+</ul>
+<hr />
+</div><div class="panel" role="tabpanel" id="use-4" aria-labelledby="t-use-4"><h3>4. Routes through and around the station</h3>
+<h4>Rail</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Stop</th>
+<th>Peak headway</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B</td>
+<td>Pershing Sq</td>
+<td>about 10 min (peak), about 20 min (early and late)</td>
+<td><span class="tag i">[S]</span> Wikipedia; service about 4:30 am – midnight</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Pershing Sq</td>
+<td>about 10 min (peak), about 20 min (early and late)</td>
+<td><span class="tag i">[S]</span> Wikipedia D Line</td>
+</tr>
+<tr>
+<td>B+D trunk</td>
+<td>Union Station – Wilshire/Vermont</td>
+<td>about 5–6 min combined</td>
+<td><span class="tag d">[F/I]</span> Streetsblog, 8 Sep 2023 (12-min lines, 6-min trunk); the current combined figure is inferred</td>
+</tr>
+<tr>
+<td>A/E</td>
+<td>Historic Broadway (2nd &amp; Broadway); Grand Av Arts/Bunker Hill (2nd &amp; Hope)</td>
+<td>not checked</td>
+<td>No in-system transfer to Pershing Sq; about 2–4 blocks on the street <span class="tag i">[I]</span></td>
+</tr>
+<tr>
+<td>J (busway)</td>
+<td>Olive/5th and Grand/5th</td>
+<td>4–10 min (peak), 10 min (midday), 20 min (evening)</td>
+<td><span class="tag i">[S]</span> <a href="https://en.wikipedia.org/wiki/J_Line_(Los_Angeles_Metro)" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/J_Line_(Los_Angeles_Metro)</a></td>
+</tr>
+</tbody>
+</table></div>
+<h4>Bus routes listed for the station</h4>
+<ul>
+<li><strong>Transit app</strong> <span class="tag i">[S]</span>, undated:<ul>
+<li>Metro: 4, 10, 14, 16, 18, 20, 28, 30, 33, 37, 40, 45, 48, 51, 53, 55, 60, 62, 70, 76, 78, 81, 92, 94, 460, 487, 489, 720, J Line.</li>
+<li>DASH: B, D, E.</li>
+<li>Other operators: Foothill Silver Streak; Montebello 40, 50 and 90; Torrance 4X; Commuter Express 419; Commerce 600; AVTA 785.</li>
+</ul>
+</li>
+<li><strong>Wikipedia</strong> <span class="tag i">[S]</span>, as of 10 Sep 2023: largely the same Metro list, plus 38, without 20, 51, 60 and 70. It lists DASH B and D only.</li>
+<li><strong>Stops at 4th &amp; Hill (the site corner):</strong> OpenStreetMap shows <strong>Metro 10 (westbound)</strong> and <strong>81 (northbound)</strong>. A timetable site lists <strong>Line 4</strong> at Hill/4th <span class="tag i">[S]</span> (https://osm.org/node/6279600790). The other lines stop on Broadway, Olive, 5th and nearby streets.</li>
+<li><strong>Not verified:</strong> the exact street and stop for each line listed, and whether Lines 2, 66 or 70-series stop here. Check the Metro trip planner.</li>
+<li><strong>Bus lanes:</strong> Olive St has had a northbound bus lane from Pico to 2nd since Dec 2021 <span class="tag d">[F]</span> (https://ladot.lacity.gov/dotnews/ladot-launches-new-priority-bus-lanes-downtown-los-angeles).</li>
+<li><strong>Frequency data for the listed lines</strong> (other than J and DASH): not found. NextGen's Tier 1 routes are designed for about 10-minute or better service, but I did not verify which listed lines are Tier 1 <span class="tag i">[I]</span>.</li>
+</ul>
+<h4>Other links</h4>
+<ul>
+<li><strong>Angels Flight:</strong><ul>
+<li>Hours: 6:45 am – 10 pm daily.</li>
+<li>Fare: $1.50, or $0.75 with TAP stored value. 5- and 40-ride ticket books are also sold <span class="tag d">[F]</span> (https://angelsflight.org/).</li>
+<li>Current ridership: not found. The historical figure is 1,200–1,500 trips a day <span class="tag i">[S]</span>.</li>
+</ul>
+</li>
+<li><strong>DASH Downtown:</strong> In 2021, weekday headways were A 7, B 8, D 7 and E 5 min, with service about 6 am – 9 pm <span class="tag d">[F]</span> (https://wegotogetherla.ladottransit.com/). 2025–26 headways: not found.</li>
+</ul>
+<hr />
+</div><div class="panel" role="tabpanel" id="use-5" aria-labelledby="t-use-5"><h3>5. Inferred shortcomings and design opportunities <span class="tag i">[I]</span></h3>
+<p>All points in this section are the compiler's analysis, built from the evidence above.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Shortcoming</th>
+<th>Evidence</th>
+<th>Design opportunity for Angels Knoll</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Steep, single-mode vertical access.</strong> The NW portal is a long diagonal escalator and stair bank in a notch about 96 × 91 ft (file 06). The only public link up to Bunker Hill, about 90 ft above, is Angels Flight, which costs a fare and closes at 10 pm.</td>
+<td>Files 06/07; Angels Flight hours</td>
+<td>Free, 24-hour, accessible terraced paths and ramps through the knoll, linking the portal to California Plaza and Grand Ave. Treat Angels Flight as one option among several, not the only way up.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Low perceived safety, especially at night.</strong></td>
+<td>Rail safety-at-night satisfaction about 62%. Homelessness scores lowest (about 47% dissatisfied). There was a 2023 platform homicide.</td>
+<td>Clear sightlines from Hill St into the plaza; warm, even lighting (not floodlighting); kiosks, food or ambassador posts at the portal that keep people there in the evening; no hidden recesses.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>The fenced park leaves the portal isolated.</strong></td>
+<td>Closed since 2013, with the site's sale pending.</td>
+<td>Open the frontage first as an interim phase (a pop-up garden, Grand Central Market spill-over seating), so the portal plaza becomes a place to stay, not a corridor.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Weak transfer to the Regional Connector.</strong></td>
+<td>No in-system link to Historic Broadway or Grand Av Arts. Ridership fell 15% after the Connector opened.</td>
+<td>A signed "Connector walk" from 4th &amp; Hill north to 2nd &amp; Broadway, plus an uphill route to 2nd &amp; Hope through the site.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Trunk headways.</strong></td>
+<td>About 10-minute peak headway per line, about 20 minutes late at night.</td>
+<td>Waiting areas worth spending time in at street level: shade, water, and real-time arrival displays at the plaza.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Dated 1990s portal and lighting.</strong></td>
+<td>Portal built about 1995. Metro is now funding lighting upgrades through the FY27 budget.</td>
+<td>Coordinate the canopy, planting and lighting with Metro's upgrades; plant to soften the hard notch.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Weak first and last mile, especially uphill.</strong></td>
+<td>72% of riders walk to their first vehicle. The Bunker Hill destinations are uphill.</td>
+<td>Shaded, planted walking routes; bike and scooter parking at the portal; DASH and bus stops shown on-site.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Uncertainty left by the failed Angels Landing project.</strong></td>
+<td>Agreement terminated 2024; lawsuit filed 2025; surplus sale 2025–26.</td>
+<td>Design phases that work without a tower, and keep the portal clearances any future developer must respect (file 06: shoring within 5 ft).</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Accessibility gaps.</strong></td>
+<td>The only station elevator is at 5th &amp; Hill. The 4th St portals are not step-free (per Transit app).</td>
+<td>A step-free route from 4th &amp; Hill to Bunker Hill would fix a real gap. Test whether an accessible lift or ramp can reach the mezzanine through the site.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Wayfinding.</strong></td>
+<td>Three entrances; a similarly named park nearby; Angels Flight vs. Connector routes are unclear. LA2050 flags wayfinding.</td>
+<td>Landscape-led wayfinding: distinct planting palettes or ground materials for "up to Bunker Hill", "to Broadway" and "to the Connector".</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Gaps to close next:</strong>
+- Metro's official station-level ridership tables for FY2019–FY2026.
+- Elevator and escalator outage logs for Pershing Square.
+- Transit Watch reports for the station.
+- Current DASH and bus headways.
+- Whether the weapons-screening pilot covers Pershing Square.
+- The outcome of the Parcel Y-1 surplus sale and the reported Sept 2026 renaming.</p></div></div></div>
+</section>
+<section class="part-panel" role="tabpanel" id="unbuilt" aria-labelledby="t-unbuilt">
+<h2 class="part">Unbuilt proposals</h2>
+<p class="note-title">09 — Unbuilt and rejected proposals: Pershing Square station / Angels Knoll (Parcel Y-1)</p>
+<p>Compiled 19 Oct 2026 from web sources. Station: B/D Lines, under Hill St between 4th and 5th, opened 1993. The NW entrance is on Angels Knoll (Bunker Hill Parcel Y-1, NW corner of 4th &amp; Hill).</p>
+<p><strong>Confidence tags:</strong> <strong><span class="tag d">[V]</span></strong> = verified in a primary or archival document I read (text pulled from the Metro Library PDF). <strong><span class="tag i">[S]</span></strong> = secondary source (news, blog, Wikipedia). <strong><span class="tag g">[?]</span></strong> = uncertain or conflicting. <strong>"Not found"</strong> = I searched and found nothing. Nothing here is inferred without a tag.</p>
+<div class="opt-layout"><div class="tabs tabs-vertical" role="tablist" aria-label="Unbuilt proposals sections"><button type="button" role="tab" id="t-unbuilt-1" aria-controls="unbuilt-1" aria-selected="true" tabindex="0">Summary table</button><button type="button" role="tab" id="t-unbuilt-2" aria-controls="unbuilt-2" aria-selected="false" tabindex="-1">1. Earlier transit plans (1924–1981)</button><button type="button" role="tab" id="t-unbuilt-3" aria-controls="unbuilt-3" aria-selected="false" tabindex="-1">2. Metro Rail planning, 1980–86</button><button type="button" role="tab" id="t-unbuilt-4" aria-controls="unbuilt-4" aria-selected="false" tabindex="-1">3. Later proposals at the station and on Y-1</button><button type="button" role="tab" id="t-unbuilt-5" aria-controls="unbuilt-5" aria-selected="false" tabindex="-1">Gaps to follow up</button></div><div class="opt-panels"><div class="panel" role="tabpanel" id="unbuilt-1" aria-labelledby="t-unbuilt-1"><h3>Summary table</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Year(s)</th>
+<th>Proposal</th>
+<th>Proponent</th>
+<th>Relation to station / site</th>
+<th>Outcome / reason</th>
+<th>Conf.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1924</td>
+<td>Underground PE terminal under the Olive St side of Pershing Square instead of the 4th–5th Hill St terminus</td>
+<td>Kelker, De Leuw &amp; Co. (consultant); Pacific Electric</td>
+<td>Same block as today's station</td>
+<td>Not built. PE built the Subway Terminal Building (417 S Hill), just south of 4th St from Y-1</td>
+<td>S</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1925</td>
+<td>Comprehensive Rapid Transit Plan: downtown subways, Hollywood subway, elevateds</td>
+<td>Kelker, De Leuw for City and County</td>
+<td>Downtown core; exact Hill St stations not found</td>
+<td>City Council refused it. Backlash against elevateds; "over-ambitious, over-priced"</td>
+<td>S</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1933</td>
+<td>Subway under Hill St with four radiating rapid transit lines, about $30M</td>
+<td>Donald N. Baker for the Central Business District Assn.</td>
+<td>Directly the station corridor</td>
+<td>Not built. Hoped-for federal PWA grant never came</td>
+<td>S</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1945–48</td>
+<td>Rail in freeway medians with a "Hill Street Subway" downtown, stations about 2 blocks apart</td>
+<td>De Leuw Cather; Chamber of Commerce Rapid Transit Action Group ("Rail Rapid Transit Now!", 1948)</td>
+<td>Hill St corridor</td>
+<td>City Council would not back a transit district. 1949 legislature favoured buses</td>
+<td>S</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1954 / 1961–63</td>
+<td>LAMTA monorail (45 mi); "Backbone Route" (23 mi, El Monte–Century City)</td>
+<td>LA Metropolitan Transit Authority</td>
+<td>Downtown; station locations not found</td>
+<td>Feasibility and engineering doubts; federal government refused financing</td>
+<td>S</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1968</td>
+<td>89-mile, five-corridor system</td>
+<td>SCRTD</td>
+<td>Trunk under <strong>Broadway</strong> (Civic Center, 6th &amp; Broadway, 7th &amp; Broadway interchange) plus an Airport line with a "Bunker Hill" station. No Hill St station found</td>
+<td>Half-cent sales tax lost 45–55% (Nov 1968)</td>
+<td>V / S</td>
+</tr>
+<tr>
+<td>7</td>
+<td>1974</td>
+<td>145-mile, $6.6B first phase; plus a contingency plan</td>
+<td>SCRTD</td>
+<td>Downtown station list not found</td>
+<td>One-cent tax lost 47–53%</td>
+<td>S</td>
+</tr>
+<tr>
+<td>8</td>
+<td>1976–81</td>
+<td>Downtown People Mover, 13 stations, including <strong>"Hill Street"</strong> and <strong>"Pershing Square"</strong>, with a Bunker Hill tunnel loop</td>
+<td>City of LA / CRA / SCRTD, UMTA-funded</td>
+<td>Transfer station at Hill St near the site. Tunnel began "next to Angels Flight"</td>
+<td>Reagan administration pulled $111M in Mar 1981. Partly built tunnel later reused as parking</td>
+<td>V / S</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1980–82</td>
+<td>Metro Rail LPA via <strong>Broadway</strong> (starter-line stations at 1st &amp; Broadway and 5th &amp; Broadway)</td>
+<td>SCRTD</td>
+<td>Predecessor of the 5th/Hill station</td>
+<td>Replaced by the Hill St alignment (SCRTD Board, 26 Aug 1982) after the DPM was postponed; also to spare historic Broadway</td>
+<td>V</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1982–83</td>
+<td>Flower St alternative alignment</td>
+<td>SCRTD</td>
+<td>Alternative to Hill</td>
+<td>Dropped in favour of Hill</td>
+<td>V</td>
+</tr>
+<tr>
+<td>11</td>
+<td>1983–84</td>
+<td>Extra or alternate entrances: Pershing Square park portal, Pershing Square Bldg, <strong>Subway Terminal Bldg</strong>, former Broadway Dept Store / Clark Hotel, mid-block, sidewalk</td>
+<td>SCRTD Fixed Facilities Plan; CRA joint development</td>
+<td>Station entrances</td>
+<td>Built as fewer portals; knock-out panels left for future ones. Which were built: see file 07</td>
+<td>V</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1984</td>
+<td>California Plaza portal tied to a 950,000 sf office tower and terraced park with re-installed Angels Flight</td>
+<td>CRA / Bunker Hill Associates</td>
+<td><strong>The NW entrance itself</strong></td>
+<td>Portal built; the tower was not</td>
+<td>V</td>
+</tr>
+<tr>
+<td>13</td>
+<td>1980s–90s</td>
+<td>California Plaza Tower III (Three California Plaza, about 65 storeys, planned MWD HQ)</td>
+<td>Bunker Hill Associates (Metropolitan Structures managing partner)</td>
+<td>Parcel Y-1</td>
+<td>Office glut and early-1990s recession</td>
+<td>S / ?</td>
+</tr>
+<tr>
+<td>14</td>
+<td>1986</td>
+<td>SITE "Magic Carpet" Pershing Square redesign (competition winner)</td>
+<td>Pershing Square Management Assn.; SITE (James Wines)</td>
+<td>Park side of the 5th &amp; Hill portal</td>
+<td>Too costly ($12.5M estimate, ~$20M expected). Legorreta / Hanna-Olin park built 1992–94 instead</td>
+<td>S</td>
+</tr>
+<tr>
+<td>15</td>
+<td>2016–17</td>
+<td>Y-1 RFP finalists: Lowe/Gensler; Onni/Natoma; Trammell Crow/MAD; Peebles-MacFarlane-Claridge/Handel</td>
+<td>City of LA (Huizar motion, 21 Sep 2016)</td>
+<td>Parcel Y-1</td>
+<td>Three teams lost. Peebles team selected Dec 2017</td>
+<td>S</td>
+</tr>
+<tr>
+<td>16</td>
+<td>2017–25</td>
+<td>Angels Landing: two towers (64 and ~42 storeys), "Angels Terrace" over the Metro arrival plaza</td>
+<td>Angels Landing Partners (Peebles / MacFarlane / Claridge); Handel; OLIN</td>
+<td>Over and around the NW portal</td>
+<td>Entitled 2022. City terminated Feb 2024; options expired 30 Sep 2025; now under the Surplus Land Act; litigation ongoing</td>
+<td>S</td>
+</tr>
+<tr>
+<td>17</td>
+<td>2016–</td>
+<td>Agence Ter "radical flatness" Pershing Square, Phase 2 on Hill St (remove garage ramps and walls)</td>
+<td>Pershing Square Renew / City RAP</td>
+<td>Hill St edge, park portal</td>
+<td>Only Phase 1A (Olive St) done (late 2025). Hill St phase not built</td>
+<td>S</td>
+</tr>
+<tr>
+<td>18</td>
+<td>2016</td>
+<td>Losing Pershing Square finalists: JCFO + Frederick Fisher; SWA + Morphosis; wHY + Civitas</td>
+<td>—</td>
+<td>Park</td>
+<td>Agence Ter won (May 2016)</td>
+<td>S</td>
+</tr>
+<tr>
+<td>19</td>
+<td>2008–10</td>
+<td>Regional Connector 5th/Flower station; surface Alt 3B with a 4th St station</td>
+<td>Metro</td>
+<td>Nearest RC stations to Pershing Square</td>
+<td>5th/Flower cut for budget (28 Oct 2010), with a future station not precluded. No Hill St RC station found</td>
+<td>V</td>
+</tr>
+<tr>
+<td>20</td>
+<td>2017–18</td>
+<td>West Santa Ana Branch (Southeast Gateway) terminus at Pershing Square</td>
+<td>Metro</td>
+<td>Possible new transfer at the station</td>
+<td>Removed Nov 2018. 7th St/Metro Center had better connectivity</td>
+<td>S</td>
+</tr>
+<tr>
+<td>21</td>
+<td>2026</td>
+<td>Rename of the station after the park becomes "Biddy Mason Park"</td>
+<td>—</td>
+<td>Station name</td>
+<td>Park renamed 4 Sep 2026 (11–0). <strong>No station rename proposal found</strong></td>
+<td>S</td>
+</tr>
+</tbody>
+</table></div>
+</div><div class="panel" role="tabpanel" id="unbuilt-2" aria-labelledby="t-unbuilt-2"><h3>1. Earlier transit plans (1924–1981)</h3>
+<p><strong>PE terminal and Kelker-De Leuw (1924–25).</strong> In 1924 Kelker, De Leuw advised against ending the Hollywood Subway at grade at Hill St between 4th and 5th. They proposed instead an underground terminal under Olive St at Pershing Square that could later become a through station. PE agreed in principle if extra capital could be found. What was actually built was the at-Hill underground terminal in the Subway Terminal Building (opened 1925, closed 1955), across 4th St from Y-1. The 1925 Comprehensive Plan proposed 153 miles of subway, elevated and surface lines. It was never adopted: the City Council refused it after a 1926 referendum went against elevateds. I did not find the plan's downtown station list. The PDF was too large to fetch and should be read directly. <span class="tag i">[S]</span>
+- <a href="https://libraryarchives.metro.net/DPGTL/primary-resources-in-action/20080711-LAist-LAistory-The-1925-Hollywood-Subway.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/primary-resources-in-action/20080711-LAist-LAistory-The-1925-Hollywood-Subway.pdf</a>
+- <a href="https://libraryarchives.metro.net/DPGTL/trafficplans/1925_comprehensive_rapid_transit_plan_los_angeles.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/trafficplans/1925_comprehensive_rapid_transit_plan_los_angeles.pdf</a> (unread)
+- <a href="https://libraryarchives.metro.net/DPGTL/histories/seven_eras_transit_planning.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/histories/seven_eras_transit_planning.pdf</a> (R. Sechler, ERHA)</p>
+<p><strong>Baker 1933 and the 1948 plans.</strong> Baker's report (15 Nov 1933, for the CBD Association) proposed a Hill St subway, so this corridor has been "the" downtown subway street since 1933. It was not funded. The 1948 "Rail Rapid Transit Now!" plan again routed Hollywood and Valley service through a "Hill Street Subway". Its enabling district legislation never advanced. <span class="tag i">[S]</span>
+- <a href="https://libraryarchives.metro.net/DPGTL/trafficplans/1933_cbda_report_rapid_transit_system_la.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/trafficplans/1933_cbda_report_rapid_transit_system_la.pdf</a>
+- <a href="https://metroprimaryresources.info/rail-rapid-transit-now-early-freeways-bus-rapid-transit-the-competing-traffic-plans-of-1948/1474/" target="_blank" rel="noopener">https://metroprimaryresources.info/rail-rapid-transit-now-early-freeways-bus-rapid-transit-the-competing-traffic-plans-of-1948/1474/</a>
+- <a href="https://libraryarchives.metro.net/DPGTL/trafficplans/1948_rail_rapid_transit_now.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/trafficplans/1948_rail_rapid_transit_now.pdf</a></p>
+<p><strong>LAMTA (1954, 1961–63).</strong> These were a 45-mile suspended monorail and later the Backbone Route. Both were shelved over feasibility, engineering and financing, and the federal government refused to finance the Backbone. Downtown station locations: <strong>not found</strong>. <span class="tag i">[S]</span> (seven_eras PDF above)</p>
+<p><strong>SCRTD 1968 and 1974.</strong> The 1968 Final Report put the trunk subway under <strong>Broadway</strong>. Its stations included a Civic Center station "running under Broadway north from First Street", 6th &amp; Broadway, and a full interchange at 7th &amp; Broadway. The Airport–Southwest line ran through the Bunker Hill Urban Renewal area with a "Bunker Hill" station, then down Flower St. <strong>No Hill St or 5th St station appears.</strong> <span class="tag d">[V, from the PDF text]</span> The 1974 downtown station list was <strong>not found</strong>. Both ballot measures failed. <span class="tag i">[S]</span>
+- <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1968-final-report-to-scrtd-may.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/scrtd/1968-final-report-to-scrtd-may.pdf</a>
+- <a href="https://metroprimaryresources.info/future-stations-of-the-past-downtowns-1968-metroport-express-service-to-lax/1089/" target="_blank" rel="noopener">https://metroprimaryresources.info/future-stations-of-the-past-downtowns-1968-metroport-express-service-to-lax/1089/</a></p>
+<p><strong>Downtown People Mover (1976–81).</strong> The 1978 Draft EIR lists 13 stations: Convention Center, 9th St, 7th St, 5th St, Library, <strong>Pershing Square</strong>, World Trade Center, <strong>Bunker Hill</strong> (underground), <strong>Hill Street</strong>, Civic Center, Little Tokyo, Federal Building and Union Station. A one-way Bunker Hill loop ended at transfer stations at "5th/Fremont and Hill Streets". Its west/southbound leg used a cut-and-cover tunnel west of Hill St, so it started on or beside the Y-1/Cal Plaza block. The same document places the planned rapid transit starter-line stations at 7th &amp; Flower, <strong>5th &amp; Broadway</strong>, 1st &amp; Broadway and Union Station. <span class="tag d">[V]</span> Federal funding of $111M was withdrawn in March 1981. Work on a roughly 1,200 ft Bunker Hill tunnel and tower foundations had begun, and the tunnel was later reused as garage space. <span class="tag i">[S]</span> I could not confirm the stub's exact position relative to the station.
+- <a href="https://libraryarchives.metro.net/dpgtl/ladowntownpeoplemover/1978_deir_exec_summary.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/dpgtl/ladowntownpeoplemover/1978_deir_exec_summary.pdf</a>
+- <a href="https://blogdowntown.com/2011/03/6176-30-years-ago-people-mover-plans-killed-when" target="_blank" rel="noopener">https://blogdowntown.com/2011/03/6176-30-years-ago-people-mover-plans-killed-when</a>
+- <a href="https://transitinglosangeles.com/2022/09/06/pedway/" target="_blank" rel="noopener">https://transitinglosangeles.com/2022/09/06/pedway/</a></p>
+</div><div class="panel" role="tabpanel" id="unbuilt-3" aria-labelledby="t-unbuilt-3"><h3>2. Metro Rail planning, 1980–86</h3>
+<p><strong>Broadway → Hill.</strong> The 1980 preferred alternative ran through the CBD on <strong>Broadway</strong>. The 1983 Draft EIS/EIR states that in the first screening "two alternatives to the Broadway Street route" were considered, Hill and Flower. It says the shift "was primarily a response to the postponement of the Downtown People Mover and the resultant need to better serve the entire CBD." The SCRTD Board adopted the Hill St alignment on 26 Aug 1982. The EIR adds that Broadway was dropped because Hill could serve the west CBD and Broadway "without impacting the buildings in the historic Broadway shopping district". <span class="tag d">[V]</span> I did not find a separately titled "Broadway Street to 7th Street 1981 plan". It is probably this Broadway LPA <span class="tag g">[?]</span>.</p>
+<p><strong>Name and position.</strong> In the 1983 EIR the station is <strong>"Fifth/Hill"</strong>, and the 1984 CRA document calls it <strong>"Hill Street"</strong>. Moving it north would have put it too close to Civic Center, and moving it south too close to 7th/Flower. It was projected to be the busiest station in the system. <strong>No separate 4th &amp; Hill station was proposed</strong>; 4th St was always the station's north end. <span class="tag d">[V]</span></p>
+<p><strong>Entrances.</strong> The 1983 EIR rejected mid-block and sidewalk entrances. It planned initial entrances at the SE corner of 5th &amp; Hill and inside the <strong>Title Guarantee Building</strong>, with the Pershing Square Building and park corners left for later. The 1984 CRA plan listed five initial portals: 4th &amp; Hill NW ("California Plaza portal"), 4th &amp; Hill NE (System Parking lot), 5th &amp; Hill NW, 5th &amp; Hill SE (Jewelry Mart Phase II) and Pershing Square park. Future portals were listed at the Pershing Square Building, the <strong>Subway Terminal Building</strong> (SW corner of 4th &amp; Hill, facing west toward Bunker Hill) and the Broadway Dept Store / Clark Hotel, all enabled by <strong>knock-out panels</strong>. The 1984 document puts the 5th/Hill NW portal in the "Equitable Building" while the 1983 EIR says Title Guarantee <strong><span class="tag g">[?]</span></strong>. <span class="tag d">[V]</span></p>
+<p><strong>Angels Flight / California Plaza link.</strong> The 1984 plan describes the NW portal as the "primary Metro Rail gateway to Bunker Hill", linked "via escalators into California Plaza". It was to sit beside a 950,000 sf office building with "the re-installation of Angel's Flight" in a "terraced park". The portal was built, but the tower and diagonal escalator path were not. Angels Flight reopened in 1996 nearby. <span class="tag d">[V/S]</span>
+- <a href="https://libraryarchives.metro.net/dpgtl/scrtd/1983-los-angeles-rail-rapid-transit-project-metro-rail-project-draft-eir.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/dpgtl/scrtd/1983-los-angeles-rail-rapid-transit-project-metro-rail-project-draft-eir.pdf</a>
+- <a href="https://libraryarchives.metro.net/DPGTL/scrtd/1984-metro-rail-joint-development-central-business-district.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/DPGTL/scrtd/1984-metro-rail-joint-development-central-business-district.pdf</a></p>
+<p><strong>Design competitions or rejected station designs:</strong> <strong>not found</strong>.</p>
+</div><div class="panel" role="tabpanel" id="unbuilt-4" aria-labelledby="t-unbuilt-4"><h3>3. Later proposals at the station and on Y-1</h3>
+<p><strong>California Plaza Tower III.</strong> This was the third of three matching towers, about 65 storeys (one source says 950 ft), planned for 4th/Hill/Olive and reportedly for the MWD headquarters. The developer was Bunker Hill Associates, with Metropolitan Structures as managing partner, Cadillac Fairview as general partner, and Shapell and Goldrich Kest. It stalled in the downtown office glut and early-1990s recession. Two California Plaza opened in 1992 only about 30% leased. The Olive St bridge was reportedly built to be demolishable for a future tower <span class="tag i">[S, forum]</span>. A <strong>"Spiral"</strong> building: <strong>not found</strong>. The CRA later built the interim Angels Knoll park, which closed in 2013 after redevelopment agencies were dissolved. <span class="tag i">[S]</span>
+- <a href="https://la.urbanize.city/post/city-seek-developer-angels-knoll-site" target="_blank" rel="noopener">https://la.urbanize.city/post/city-seek-developer-angels-knoll-site</a>
+- <a href="https://bunkerhilllosangeles.com/2022/05/12/the-great-wall-of-bunker-hill/" target="_blank" rel="noopener">https://bunkerhilllosangeles.com/2022/05/12/the-great-wall-of-bunker-hill/</a>
+- <a href="https://pcad.lib.washington.edu/building/22915/" target="_blank" rel="noopener">https://pcad.lib.washington.edu/building/22915/</a></p>
+<p><strong>2016–17 RFP and Angels Landing.</strong> The RFP followed Huizar's motion of 21 Sep 2016. Four finalists were named on 8 Aug 2017: Lowe/Gensler, Onni/Natoma, Trammell Crow/MAD, and Peebles-MacFarlane-Claridge/Handel. The losing schemes' designs were <strong>not found</strong>. Council awarded the Peebles team in Dec 2017 at about $50M. Their first design had an 88-storey tower, later cut to 64 and ~42 storeys, with about 432 units, two hotels and retail. Handel and OLIN's terraced podium "re-interprets the arrival plaza at the Pershing Square Metro Station". The public plaza, "Angels Terrace", wrapped the Metro portal. Entitlements came in 2022. The developers' feud with CM de León followed the 2022 leaked-audio scandal. The City terminated the deal in Feb 2024, citing an unauthorized minority-stake transfer. The developers sued in 2024/25, and per Peebles a court found the termination unlawful <span class="tag g">[?, one-sided]</span>. Option agreements expired on 30 Sep 2025, and the state-owned site goes through the Surplus Land Act (60-day affordable-housing offer, then possible auction). No 2026 buyer found. <span class="tag i">[S]</span>
+- <a href="https://la.urbanize.city/post/four-finalists-emerge-angels-landing-site" target="_blank" rel="noopener">https://la.urbanize.city/post/four-finalists-emerge-angels-landing-site</a>
+- <a href="https://handelarchitects.com/project/angels-landing" target="_blank" rel="noopener">https://handelarchitects.com/project/angels-landing</a>
+- <a href="https://commercialobserver.com/2025/10/la-angels-landing-surplus-land-development/" target="_blank" rel="noopener">https://commercialobserver.com/2025/10/la-angels-landing-surplus-land-development/</a>
+- <a href="https://therealdeal.com/la/2025/01/17/city-of-los-angeles-faces-lawsuit-for-angels-landing-project/" target="_blank" rel="noopener">https://therealdeal.com/la/2025/01/17/city-of-los-angeles-faces-lawsuit-for-angels-landing-project/</a>
+- <a href="https://www.bisnow.com/los-angeles/news/construction-development/downtowns-former-angels-landing-site-could-be-on-the-auction-block-soon-132018" target="_blank" rel="noopener">https://www.bisnow.com/los-angeles/news/construction-development/downtowns-former-angels-landing-site-could-be-on-the-auction-block-soon-132018</a></p>
+<p><strong>Angels Flight extensions.</strong> Undated renderings show a track spanning Hill St and a route near 4th &amp; Hill <span class="tag i">[S, unverified]</span>. A formal extension proposal: <strong>not found</strong>.</p>
+<p><strong>Regional Connector (2008–12).</strong> The Alternatives Analysis screened 36 concepts. Eight build alternatives were cut to two in 2008. Then: Alt 3B, at-grade with a 4th St surface station on Flower; Alt 5, underground, with 5th/Flower, 2nd/Hope and 2nd/Spring-Main stations; and later a Fully Underground option. The 2nd-street historic core station moved west to Broadway, which is today's Historic Broadway station. On 28 Oct 2010 the Board chose Fully Underground <strong>without 5th/Flower</strong> for budget reasons, while keeping a future station possible. <strong>No Hill St or Pershing Square Regional Connector station was found in any alternative.</strong> "2nd/Hill" was <strong>not found</strong>. <span class="tag d">[V/S]</span>
+- <a href="https://libraryarchives.metro.net/dpgtl/eirs/RegionalConnector/2015-Final-SEIS-and-Supplemental-ROD/report_connector_chapter02.pdf" target="_blank" rel="noopener">https://libraryarchives.metro.net/dpgtl/eirs/RegionalConnector/2015-Final-SEIS-and-Supplemental-ROD/report_connector_chapter02.pdf</a>
+- <a href="https://blogdowntown.com/2008/05/3297-regional-connector-down-to-two-alternatives" target="_blank" rel="noopener">https://blogdowntown.com/2008/05/3297-regional-connector-down-to-two-alternatives</a></p>
+<p><strong>WSAB / Southeast Gateway terminus.</strong> A Pershing Square terminus was considered for the "Downtown Transit Core" and removed in Nov 2018 in favour of 7th St/Metro Center (station box at 8th/Flower). <span class="tag i">[S]</span>
+- <a href="https://la.urbanize.city/post/metro-further-refines-options-dtla-artesia-light-rail-line" target="_blank" rel="noopener">https://la.urbanize.city/post/metro-further-refines-options-dtla-artesia-light-rail-line</a></p>
+<p><strong>Pershing Square park schemes.</strong> SITE's 1986 "Magic Carpet" won the competition but was judged too costly, and the Legorreta / Hanna-Olin park was built in 1992–94. The 1984 CRA plan had pushed for a park portal tied to the Central City Association renovation. In 2016 Agence Ter won over JCFO/Fisher, SWA/Morphosis and wHY/Civitas. Their full ~$110M "flat" plan was phased: Phase 1A on Olive was finished by late 2025. Phase 2 on Hill St (close garage ramps, remove walls, about $16.5M estimate) is not built, so any change to the Hill St/park portal edge remains unbuilt. <span class="tag i">[S]</span>
+- <a href="https://calisphere.org/item/10e5c5c372be7e2f20bf53fd86fb39bf" target="_blank" rel="noopener">https://calisphere.org/item/10e5c5c372be7e2f20bf53fd86fb39bf</a>
+- <a href="https://www.dezeen.com/2016/04/28/competion-pershing-square-downtown-los-angeles-morphosis-james-corner-field-operations-why/amp/" target="_blank" rel="noopener">https://www.dezeen.com/2016/04/28/competion-pershing-square-downtown-los-angeles-morphosis-james-corner-field-operations-why/amp/</a>
+- <a href="https://urbanize.la/post/los-angeles-pershing-square-redesign-2021" target="_blank" rel="noopener">https://urbanize.la/post/los-angeles-pershing-square-redesign-2021</a>
+- <a href="https://urbanize.beehiiv.com/p/urbanize-la-daily-december-26-2025" target="_blank" rel="noopener">https://urbanize.beehiiv.com/p/urbanize-la-daily-december-26-2025</a></p>
+<p><strong>Renaming.</strong> Council approved "Biddy Mason Park" 11–0 on 4 Sep 2026 (CM Jurado; earlier de León motion, CF 24-0751). <strong>No Metro proposal to rename the station was found</strong>, nor any plan to rebuild its entrances apart from the Angels Landing plaza. <span class="tag i">[S]</span>
+- <a href="https://mynewsla.com/government/2026/09/04/la-council-oks-name-change-for-downtown-pershing-square-2/" target="_blank" rel="noopener">https://mynewsla.com/government/2026/09/04/la-council-oks-name-change-for-downtown-pershing-square-2/</a></p>
+</div><div class="panel" role="tabpanel" id="unbuilt-5" aria-labelledby="t-unbuilt-5"><h3>Gaps to follow up</h3>
+<ul>
+<li>Read the 1925 Kelker-De Leuw and 1933 Baker PDFs directly (both too large or unread here) to get downtown station lists.</li>
+<li>1974 SCRTD downtown map; LAMTA 1954 downtown stations.</li>
+<li>Exact position of the DPM tunnel stub relative to Y-1, and whether any of it survives under the knoll.</li>
+<li>LA Times archive coverage of the Tower III cancellation (date, MWD move).</li>
+</ul></div></div></div>
+</section>
+<section class="part-panel" role="tabpanel" id="la28" aria-labelledby="t-la28">
+<h2 class="part">LA28 mobility</h2>
+<p class="note-title">10 LA28 Olympics: plans to expand mobility in Los Angeles, and what they mean for Pershing Square / Angels Knoll</p>
+<p>Compiled 19 Oct 2026 from web sources. This file follows notes 06–09. It covers the transport side of the 2028 Olympic and Paralympic Games: what is planned, what is built, what is funded, and how it touches the station and the site.</p>
+<p><strong>Tags:</strong> <strong><span class="tag d">[V]</span></strong> = verified in a primary or official document (Metro, LA28, state or city). <strong><span class="tag i">[S]</span></strong> = secondary source (news, Wikipedia). <strong><span class="tag i">[I]</span></strong> = inference by the compiler. <strong><span class="tag g">[?]</span></strong> = uncertain, conflicting or not yet confirmed.</p>
+<blockquote>
+<p><strong>In one line.</strong> LA28 is billed as a "no-build", transit-first Games: no public parking at most venues, about 1 million extra trips a day, and a temporary bus network on top of Metro rail. The rail pieces are mostly built or close; the bus network, which carries most of the load, is <strong>not yet funded</strong> <span class="tag d">[V/S]</span>.</p>
+</blockquote>
+<div class="opt-layout"><div class="tabs tabs-vertical" role="tablist" aria-label="LA28 mobility sections"><button type="button" role="tab" id="t-la28-1" aria-controls="la28-1" aria-selected="true" tabindex="0">1. The Games and the "no-car" premise</button><button type="button" role="tab" id="t-la28-2" aria-controls="la28-2" aria-selected="false" tabindex="-1">2. Who does what</button><button type="button" role="tab" id="t-la28-3" aria-controls="la28-3" aria-selected="false" tabindex="-1">3. "Twenty-eight by '28": the projects that matter here</button><button type="button" role="tab" id="t-la28-4" aria-controls="la28-4" aria-selected="false" tabindex="-1">4. The temporary bus network (GETS) and its funding</button><button type="button" role="tab" id="t-la28-5" aria-controls="la28-5" aria-selected="false" tabindex="-1">5. Downtown: what is planned near Pershing Square / Angels Knoll</button><button type="button" role="tab" id="t-la28-6" aria-controls="la28-6" aria-selected="false" tabindex="-1">6. The World Cup as a trial run (Jun–Jul 2026)</button><button type="button" role="tab" id="t-la28-7" aria-controls="la28-7" aria-selected="false" tabindex="-1">7. What this means for Angels Knoll [I]</button><button type="button" role="tab" id="t-la28-8" aria-controls="la28-8" aria-selected="false" tabindex="-1">8. Who lives around the main lines and stations</button><button type="button" role="tab" id="t-la28-9" aria-controls="la28-9" aria-selected="false" tabindex="-1">9. Gaps to follow up</button></div><div class="opt-panels"><div class="panel" role="tabpanel" id="la28-1" aria-labelledby="t-la28-1"><h3>1. The Games and the "no-car" premise</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Finding</th>
+<th>Tag / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dates</td>
+<td>Olympics 14–30 Jul 2028; Paralympics 15–27 Aug 2028 (some Paralympic events start 13 Aug)</td>
+<td><span class="tag i">[S]</span> <a href="https://www.cbsnews.com/losangeles/news/la28-olympic-games-to-begin-on-july-14-run-through-july-30" target="_blank" rel="noopener">CBS LA</a>; <a href="https://www.paralympic.org/news/la28-competition-schedule" target="_blank" rel="noopener">IPC</a></td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>10–15M tickets, 800+ ticketed events, 80+ venues, about 1.2M spectator trips on the peak day; Metro calls it the equivalent of 7 Super Bowls a day</td>
+<td><span class="tag d">[V]</span> <a href="https://catc.ca.gov/-/media/ctc-media/documents/ctc-meetings/2025/2025-08/pinks-and-presentations/tab-21-4-22-pres-a11y.pdf" target="_blank" rel="noopener">Metro to CTC, Aug 2025</a></td>
+</tr>
+<tr>
+<td>Extra demand</td>
+<td>About 1 million additional daily trips across the region</td>
+<td><span class="tag d">[V]</span> <a href="https://scise.senate.ca.gov/system/files/2026-05/committee-background-document.pdf" target="_blank" rel="noopener">CA Senate background paper, 13 May 2026</a></td>
+</tr>
+<tr>
+<td>Parking</td>
+<td>Security rules for a National Special Security Event bar parking at most venues; LA28 will not offer public parking at or near most LA venues</td>
+<td><span class="tag d">[V]</span> Metro to CTC; CA Senate paper</td>
+</tr>
+<tr>
+<td>"No-build"</td>
+<td>Existing venues ("radical reuse"); the Olympic Village is UCLA's existing housing; temporary venues are exempted from CEQA by AB 149 (2025)</td>
+<td><span class="tag d">[V]</span> CA Senate paper</td>
+</tr>
+<tr>
+<td>Who pays</td>
+<td>LA28 is privately funded and its roughly $7.1B budget has <strong>no transit line</strong>. The City of LA and the state backstop overruns</td>
+<td><span class="tag d">[V]</span> Metro to CTC; <span class="tag i">[S]</span> <a href="https://laist.com/news/transportation/metro-olympics-transit-costs-la28-federal-money" target="_blank" rel="noopener">LAist, 15 Sep 2026</a></td>
+</tr>
+</tbody>
+</table></div>
+<h4>Downtown venues (LA28 "DTLA zone")</h4>
+<ul>
+<li><strong>DTLA Arena</strong> (Crypto.com Arena), <strong>LA Convention Center Halls 1–3</strong>, <strong>Peacock Theater</strong>, all at LA Live / Pico, and <strong>Dodger Stadium</strong> (baseball, 13–19 Jul 2028, about 56,000 seats) <span class="tag d">[V]</span> <a href="https://la28.org/en/games-plan/venues.html" target="_blank" rel="noopener">LA28 venues</a>; <span class="tag i">[S]</span> <a href="https://www.nbcolympics.com/post/331511" target="_blank" rel="noopener">NBC Olympics</a>.</li>
+<li><strong>Exposition Park zone</strong>, next stop south: the Coliseum, BMO Stadium and Galen Center <span class="tag d">[V]</span>.</li>
+<li><strong>No venue at Pershing Square, Bunker Hill or Angels Knoll</strong> was found <span class="tag d">[V, LA28 venue list]</span>.</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="la28-2" aria-labelledby="t-la28-2"><h3>2. Who does what</h3>
+<p>Metro's <strong>2028 Games Mobility Concept Plan</strong> splits the work into 14 workstreams. Two are "essential Games projects" (about $2B); the rest are "legacy" projects meant to outlast the Games (about $1B) <span class="tag d">[V]</span> (Metro to CTC, Aug 2025).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Workstream</th>
+<th>Lead</th>
+<th>Status (Aug 2025)</th>
+<th>Funds needed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Games Enhanced Transit Service (GETS), zero-emission buses</td>
+<td>Metro</td>
+<td>Planning</td>
+<td>Aug 2026</td>
+</tr>
+<tr>
+<td>Games Route Network (GRN) and traffic management</td>
+<td>Caltrans</td>
+<td>Planning</td>
+<td>Jul 2026</td>
+</tr>
+<tr>
+<td>Mobility hubs</td>
+<td>Metro</td>
+<td>Planning + design</td>
+<td>Jan 2026</td>
+</tr>
+<tr>
+<td>Bus-only lanes</td>
+<td>Metro</td>
+<td>Planning + design</td>
+<td>Jan 2026</td>
+</tr>
+<tr>
+<td>First/last mile and Open Streets</td>
+<td>LADOT</td>
+<td>Planning + design</td>
+<td>Jan 2026</td>
+</tr>
+<tr>
+<td>Key station improvements</td>
+<td>Metro</td>
+<td>Planning</td>
+<td>Jan 2026</td>
+</tr>
+<tr>
+<td>Light-rail speed and reliability</td>
+<td>Metro</td>
+<td>Planning</td>
+<td>Jan 2026</td>
+</tr>
+<tr>
+<td>Travel and freight demand management</td>
+<td>SCAG</td>
+<td>Strategy</td>
+<td>Jan 2027</td>
+</tr>
+<tr>
+<td>Accessibility / universal design</td>
+<td>City of LA</td>
+<td>Strategy</td>
+<td>Jul 2026</td>
+</tr>
+<tr>
+<td>Wayfinding</td>
+<td>Metro</td>
+<td>Strategy</td>
+<td>Jan 2027</td>
+</tr>
+<tr>
+<td>Heat</td>
+<td>Metro</td>
+<td>Strategy</td>
+<td>Jan 2027</td>
+</tr>
+<tr>
+<td>Regional rail</td>
+<td>Metrolink</td>
+<td>Design</td>
+<td>Jan 2027</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>City of LA.</strong> Mayor Bass's "Games for All" vision and Executive Directive 16 (17 Oct 2025, 1,000 days out) set up an Office of Major Events (Paul Krekorian) and order city departments to speed up street projects and permits <span class="tag d">[V/S]</span> (<a href="https://spectrumnews1.com/ca/la/sports/2025/10/17/bass-games-for-all-vision-olympics-directive" target="_blank" rel="noopener">Spectrum News, 17 Oct 2025</a>; CA Senate paper). The directive's street-by-street commitments were <strong>not found</strong>.</li>
+<li><strong>SCAG</strong> frames its role in four pillars: passenger demand management, freight demand management, quick-build safety projects and community hubs <span class="tag d">[V]</span> (<a href="https://scag.ca.gov/LA28" target="_blank" rel="noopener">SCAG LA28</a>).</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="la28-3" aria-labelledby="t-la28-3"><h3>3. "Twenty-eight by '28": the projects that matter here</h3>
+<p>Metro's 2018 list of 28 projects to finish before the Games was revised in <strong>March 2024</strong>: 11 projects unlikely to be ready (Sepulveda Transit Corridor, East San Fernando Valley LRT, Southeast Gateway Line, K Line to Torrance and others) were swapped for smaller or already-finished ones <span class="tag d">[V/S]</span> (<a href="https://en.wikipedia.org/wiki/Twenty-eight_by_'28" target="_blank" rel="noopener">Wikipedia</a>; CA Senate paper).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Status (Oct 2026)</th>
+<th>Why it matters for Pershing Square</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>D Line Extension, Section 1</strong> (Wilshire/Western–La Cienega)</td>
+<td>Opened 8 May 2026</td>
+<td>Runs straight through Pershing Square; downtown to Beverly Hills in about 20 min</td>
+<td><span class="tag d">[V]</span> CA Senate paper</td>
+</tr>
+<tr>
+<td><strong>D Line Sections 2–3</strong> (Century City; Westwood/UCLA = Olympic Village)</td>
+<td>Under construction; projected 2027</td>
+<td>One-seat ride from Pershing Square to the Village</td>
+<td><span class="tag d">[V]</span> CA Senate paper; <span class="tag g">[?]</span> Metro's project page gives no dates</td>
+</tr>
+<tr>
+<td><strong>Regional Connector</strong></td>
+<td>Open since Jun 2023</td>
+<td>A/E Lines to Expo Park and LA Live via 7th St/Metro Center, one stop south</td>
+<td><span class="tag d">[V]</span></td>
+</tr>
+<tr>
+<td><strong>LAX/Metro Transit Center</strong></td>
+<td>Open (2025)</td>
+<td>Airport link via the K Line</td>
+<td><span class="tag i">[S]</span> Wikipedia</td>
+</tr>
+<tr>
+<td><strong>LAX Automated People Mover</strong></td>
+<td>Projected late 2026; opening not confirmed</td>
+<td>Last link from the K Line to the terminals</td>
+<td><span class="tag d">[V]</span> CA Senate paper; <span class="tag g">[?]</span></td>
+</tr>
+<tr>
+<td><strong>Key downtown stations: Union Station, 7th St/Metro Center</strong> (plus Pico in the concept plan)</td>
+<td>Planned for 2028</td>
+<td>The two B/D stops either side of Pershing Square; Pershing Square itself is <strong>not</strong> on the list</td>
+<td><span class="tag d">[V]</span> Metro to CTC</td>
+</tr>
+<tr>
+<td><strong>New bus corridors incl. Broadway</strong></td>
+<td>Planned, 2027</td>
+<td>Broadway is one block east of Hill St (see §5)</td>
+<td><span class="tag d">[V]</span> Metro</td>
+</tr>
+<tr>
+<td><strong>Bus-only lanes on Olympic and Venice Blvds</strong></td>
+<td>Planned, 2027</td>
+<td>Westside venue access</td>
+<td><span class="tag i">[S]</span> Wikipedia</td>
+</tr>
+<tr>
+<td><strong>LRT speed: Washington/Flower junction, A/E interlocks</strong></td>
+<td>Planned, 2028</td>
+<td>Faster A/E trips south from downtown to Expo Park</td>
+<td><span class="tag d">[V]</span> Metro to CTC</td>
+</tr>
+<tr>
+<td><strong>Arts District/6th St station</strong> (B/D)</td>
+<td>Planned, no date</td>
+<td>A future B/D stop east of downtown</td>
+<td><span class="tag i">[S]</span> Wikipedia</td>
+</tr>
+</tbody>
+</table></div>
+<p>Funding the full 2018 list was estimated at <strong>$26.2B</strong> (Measure R and M money). In late 2024 only about 5% of Metro's $3.3B Olympic-specific list was reported funded <span class="tag i">[S]</span> (Wikipedia).</p>
+</div><div class="panel" role="tabpanel" id="la28-4" aria-labelledby="t-la28-4"><h3>4. The temporary bus network (GETS) and its funding</h3>
+<p>GETS is the core of the plan: a temporary bus network for spectators and the workforce, with <strong>about 25 park-and-ride sites</strong> and <strong>13 temporary bus malls</strong> next to venues, on top of normal service <span class="tag i">[S]</span> (<a href="https://www.thesportsexaminer.com/los-angeles-2028-los-angeles-metro-details-games-enhanced-transit-system-in-new-report/" target="_blank" rel="noopener">Sports Examiner</a>). Bus numbers have changed as the venue plan firmed up:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>Buses</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Early plan</td>
+<td>2,700 buses; about $3.2B</td>
+<td><span class="tag i">[S]</span> <a href="https://laist.com/brief/transportation/trump-budget-2028-olympics-metro" target="_blank" rel="noopener">LAist</a>; CA Senate paper still cites 2,700</td>
+</tr>
+<tr>
+<td>2025–26</td>
+<td>About 1,750 extra buses, about $1B of a $2B federal request</td>
+<td><span class="tag i">[S]</span> LAist, 15 Sep 2026</td>
+</tr>
+<tr>
+<td>May 2026</td>
+<td>28 transit agencies have pledged 1,000+ buses and 300+ staff on loan; idle summer electric school buses (Highland Electric, LA28 partner) to fill gaps</td>
+<td><span class="tag i">[S]</span> LAist; <span class="tag d">[V]</span> CA Senate paper</td>
+</tr>
+<tr>
+<td>Aug 2026</td>
+<td>About 1,700 buses, "nearly doubling" the system; origin still under discussion</td>
+<td><span class="tag i">[S]</span> <a href="https://beverlypress.com/2026/08/la28-olympics-transit-plan-gets-rolling/" target="_blank" rel="noopener">Beverly Press, 26 Aug 2026</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Funding timeline:</strong>
+- <strong>Apr 2024:</strong> $139M federal Reconnecting Communities grant to Metro for bus priority, first/last mile and mobility hubs (35 mi of bus priority, 5 hubs, 5 first/last-mile corridors, 3 Open Streets, 60 bikeshare stations) <span class="tag d">[V]</span> (<a href="https://www.padilla.senate.gov/?p=79442" target="_blank" rel="noopener">Sen. Padilla</a>; Metro to CTC).
+- <strong>Feb 2026:</strong> Congress approves about $89–94M for Games transit in the FY2026 bill, against Metro's <strong>$2B</strong> ask [S/?] (Beverly Press gives $94.3M; Streetsblog and the CA Senate paper give about $89–90M).
+- <strong>Apr 2026:</strong> The President's budget request includes none of the $2B <span class="tag i">[S]</span> (LAist).
+- <strong>23 Jul 2026:</strong> The Metro Board approves up to <strong>$69M</strong> for early construction of the "Games Multimodal Infrastructure Projects" (mobility hubs, key stations, first/last mile, bus corridors, electric-bus chargers), nearly all from the $139M grant, and accepts the $89M federal allocation <span class="tag i">[S]</span> (<a href="https://la.streetsblog.org/2026/07/23/metro-board-july-2026-recap-open-streets-funding-governance-freeway-expansion-and-more" target="_blank" rel="noopener">Streetsblog LA</a>).
+- <strong>Pending:</strong> A House transportation bill would authorize <strong>$875M</strong> for Olympic transit, partly by rescinding rail funds elsewhere <span class="tag i">[S]</span> (LAist).
+- <strong>Sep 2026 ultimatum:</strong> Metro says that without a federal guarantee <strong>by the end of 2026</strong> it will provide <strong>no extra buses</strong>, and LA28 would need another delivery partner. LA28's CEO says he is confident the money will come <span class="tag i">[S]</span> (LAist, 15 Sep 2026).</p>
+</div><div class="panel" role="tabpanel" id="la28-5" aria-labelledby="t-la28-5"><h3>5. Downtown: what is planned near Pershing Square / Angels Knoll</h3>
+<ul>
+<li><strong>No Olympic project names Pershing Square station, Hill St or Parcel Y-1</strong> in any source reviewed <span class="tag d">[V, absence in Metro and LA28 lists]</span>. The money goes to the stations either side.</li>
+<li><strong>7th St/Metro Center</strong> (one stop south) and <strong>Union Station</strong> (two stops north) are the "key stations" for upgrades; <strong>Pico</strong> serves LA Live and the Convention Center <span class="tag d">[V]</span> (Metro to CTC).</li>
+<li><strong>Pico Bl / Flower St</strong> is one of the named first/last-mile corridors, around the DTLA venue cluster <span class="tag d">[V]</span> (Metro to CTC).</li>
+<li><strong>Broadway Bus Priority Lanes:</strong> full-time painted bus lanes on about 4 mi of Broadway, Cesar Chavez Av to MLK Jr Bl, for Line 45; planning phase, completion estimated <strong>winter 2027</strong>; up to about 15% faster buses. Metro does not tie it to the Games, though Broadway is on the concept plan's bus-enhancement list <span class="tag d">[V]</span> (<a href="https://www.metro.net/projects/broadway-bl-bus-priority-lanes/" target="_blank" rel="noopener">Metro project page</a>).</li>
+<li><strong>Dodger Stadium (baseball):</strong> the existing <strong>Dodger Stadium Express</strong> runs from Union Station every 5–10 min on game days <span class="tag d">[V]</span> (<a href="https://unionstationla.com/happenings/dodger-stadium-express-2026/" target="_blank" rel="noopener">Union Station LA</a>). The <strong>Union Station–Dodger Stadium gondola</strong> (LA ART, about $500M) is stalled: in May 2025 an appeals court set aside its environmental approval, and on 13 Nov 2025 the City Council voted 12–1 urging Metro to drop it <span class="tag i">[S]</span> (<a href="https://kfiam640.iheart.com/content/2025-05-02-dodger-stadium-gondola-project-faces-court-setback/" target="_blank" rel="noopener">KFI</a>; <a href="https://www.timeout.com/los-angeles/news/whatever-happened-to-the-gondola-set-to-carry-dodger-fans-to-through-l-a-via-air-112525" target="_blank" rel="noopener">Time Out</a>). It is very unlikely to be ready for 2028 <span class="tag i">[I]</span>.</li>
+<li><strong>Older downtown bus and bike lanes</strong> on 5th and 6th Streets (weekdays 7 am–7 pm) already pass the south end of the station <span class="tag i">[S]</span> (<a href="https://www.masstransitmag.com/bus/vehicles/press-release/21149786/los-angeles-county-metropolitan-transportation-authority-metro-la-metro-announces-new-dedicated-bus-lanes-and-protected-bike-lanes-on-5th-and-6th-streets-in-downtown-la" target="_blank" rel="noopener">Mass Transit</a>).</li>
+<li><strong>Angels Flight</strong> does not appear in any Games mobility document found <span class="tag d">[V, absence]</span>.</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="la28-6" aria-labelledby="t-la28-6"><h3>6. The World Cup as a trial run (Jun–Jul 2026)</h3>
+<ul>
+<li>Metro ran <strong>15 shuttle lines</strong> to SoFi Stadium from rail stations, since no rail reaches it. More than 100,000 shuttle rides over the first four Inglewood matches, and over 30,000 on 2 Jul alone <span class="tag i">[S]</span> (<a href="https://www.ksl.com/article/sports/national/la-uses-world-cup-to-show-off-upgraded-public-transit-and-test-plans-to-hold-car-free-olympics/51596031" target="_blank" rel="noopener">AP via KSL, 9 Jul 2026</a>; <a href="https://laist.com/brief/news/transportation/sofi-watch-parties-metro-ridership-world-cup" target="_blank" rel="noopener">LAist</a>).</li>
+<li>Rail carried nearly 50,000 rides on the 2 Jul match day; Expo/USC fare-gate taps rose nearly 600% on the first match day <span class="tag i">[S]</span>.</li>
+<li>Metro <strong>borrowed about 200 buses</strong> for the World Cup; officials say the Olympics needs about 3,000, more than other sources give [S/?].</li>
+<li>Metro credits more than 18 months of planning and plans to reuse the approach <span class="tag i">[S]</span> (Beverly Press).</li>
+<li>Rider worries about reliability, safety, drug use and cleanliness came up again; Metro is building its own police force, fully deployed by about 2029 <span class="tag i">[S]</span> (AP).</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="la28-7" aria-labelledby="t-la28-7"><h3>7. What this means for Angels Knoll <span class="tag i">[I]</span></h3>
+<p>All points in this section are the compiler's analysis.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Observation</th>
+<th>Design opportunity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Pershing Square sits <strong>between</strong> the two funded key stations (Union Station, 7th St/Metro Center) and on the D Line to the Olympic Village, but gets no upgrade of its own.</td>
+<td>Make the 4th &amp; Hill portal the "quiet" downtown arrival: a garden plaza that relieves crowds at 7th St/Metro Center and Union Station.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Dodger Stadium baseball (13–19 Jul 2028) will lean on Union Station and the shuttle; the gondola is unlikely.</td>
+<td>A signed walking route north from the site toward Chinatown / Elysian Park as an overflow for fans.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The plan's "Heat" and "Wayfinding" workstreams are only at strategy stage (funds due Jan 2027).</td>
+<td>Shade trees, water and landscape-led wayfinding at the portal can be offered as ready-made pieces of those workstreams.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The bus network may not happen at all if federal money does not arrive by end-2026.</td>
+<td>Design phases that work whether or not GETS runs: walking and rail first, buses as a bonus.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Temporary Games installations are CEQA-exempt (AB 149), and the City is fast-tracking street permits (ED 16).</td>
+<td>A temporary 2028 opening of the fenced knoll (interim park, viewing terrace, cooling station) may be easier to permit than a permanent project.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Broadway bus lanes (winter 2027) and Pico/Flower first/last-mile work frame the site to the east and south.</td>
+<td>Tie the site's paths to Broadway (Line 45) and 4th St, not only to the Metro portal.</td>
+</tr>
+</tbody>
+</table></div>
+</div><div class="panel" role="tabpanel" id="la28-8" aria-labelledby="t-la28-8"><h3>8. Who lives around the main lines and stations</h3>
+<p><strong>Method.</strong> Census ACS 2020–2024 5-year estimates for every census tract that touches a roughly half-mile area round each Metro rail station (110 stations: Metro's July 2023 station file plus the three D Line stations opened in May 2026, at approximate positions). Tracts come from the <a href="https://geocoding.geo.census.gov/" target="_blank" rel="noopener">Census geocoder</a> and the figures from the <a href="https://censusreporter.org/" target="_blank" rel="noopener">Census Reporter API</a> <span class="tag d">[V, data; I, method]</span>. Whole tracts are counted, so each "station area" is larger than a true half-mile walkshed, and a tract shared by two stations counts for both. "Income" is a household-weighted average of tract medians, an approximation of the area median. These are <strong>residents</strong>, not riders; rider surveys are in note 08.</p>
+<h4>8a. By line</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Stations</th>
+<th>Residents</th>
+<th>Income</th>
+<th>Latino</th>
+<th>White</th>
+<th>Black</th>
+<th>Asian</th>
+<th>Renters</th>
+<th>No car</th>
+<th>Transit to work</th>
+<th>Poverty</th>
+<th>Foreign-born</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A (Long Beach–Downtown–Pasadena–Azusa)</td>
+<td>42</td>
+<td>527,000</td>
+<td>$81k</td>
+<td>55%</td>
+<td>17%</td>
+<td>9%</td>
+<td>15%</td>
+<td>69%</td>
+<td>15%</td>
+<td>6%</td>
+<td>18%</td>
+<td>34%</td>
+</tr>
+<tr>
+<td>B (Union Station–North Hollywood)</td>
+<td>14</td>
+<td>236,000</td>
+<td>$69k</td>
+<td>37%</td>
+<td>28%</td>
+<td>9%</td>
+<td>20%</td>
+<td>90%</td>
+<td>24%</td>
+<td>13%</td>
+<td>23%</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>C (Norwalk–Redondo Beach)</td>
+<td>14</td>
+<td>186,000</td>
+<td>$92k</td>
+<td>66%</td>
+<td>10%</td>
+<td>15%</td>
+<td>6%</td>
+<td>49%</td>
+<td>9%</td>
+<td>4%</td>
+<td>15%</td>
+<td>33%</td>
+</tr>
+<tr>
+<td>D (Union Station–Wilshire/La Cienega)</td>
+<td>11</td>
+<td>196,000</td>
+<td>$77k</td>
+<td>33%</td>
+<td>25%</td>
+<td>10%</td>
+<td>27%</td>
+<td>89%</td>
+<td>21%</td>
+<td>12%</td>
+<td>22%</td>
+<td>42%</td>
+</tr>
+<tr>
+<td>E (East LA–Downtown–Santa Monica)</td>
+<td>30</td>
+<td>347,000</td>
+<td>$83k</td>
+<td>48%</td>
+<td>22%</td>
+<td>11%</td>
+<td>13%</td>
+<td>76%</td>
+<td>17%</td>
+<td>7%</td>
+<td>19%</td>
+<td>34%</td>
+</tr>
+<tr>
+<td>K (Expo/Crenshaw–LAX)</td>
+<td>9</td>
+<td>97,000</td>
+<td>$69k</td>
+<td>34%</td>
+<td>9%</td>
+<td>46%</td>
+<td>4%</td>
+<td>63%</td>
+<td>13%</td>
+<td>6%</td>
+<td>17%</td>
+<td>22%</td>
+</tr>
+<tr>
+<td><strong>LA County</strong></td>
+<td>—</td>
+<td>9.81M</td>
+<td>$90k</td>
+<td>48%</td>
+<td>25%</td>
+<td>7%</td>
+<td>15%</td>
+<td>54%</td>
+<td>9%</td>
+<td>4%</td>
+<td>14%</td>
+<td>33%</td>
+</tr>
+</tbody>
+</table></div>
+<h4>8b. Key stations</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Station</th>
+<th>Lines</th>
+<th>Residents</th>
+<th>Income</th>
+<th>Largest groups</th>
+<th>Renters</th>
+<th>No car</th>
+<th>Transit to work</th>
+<th>Poverty</th>
+<th>Aged 65+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pershing Square</strong></td>
+<td>B/D</td>
+<td>15,400</td>
+<td>$46k</td>
+<td>Asian 34%, White 28%, Latino 18%</td>
+<td>93%</td>
+<td><strong>38%</strong></td>
+<td>12%</td>
+<td>29%</td>
+<td><strong>20%</strong></td>
+</tr>
+<tr>
+<td>Civic Center/Grand Park</td>
+<td>B/D</td>
+<td>19,000</td>
+<td>$57k</td>
+<td>Asian 43%, White 22%</td>
+<td>95%</td>
+<td>27%</td>
+<td>8%</td>
+<td>26%</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>Grand Av Arts/Bunker Hill</td>
+<td>A/E</td>
+<td>12,500</td>
+<td>$55k</td>
+<td>Latino 33%, Asian 31%</td>
+<td>97%</td>
+<td>26%</td>
+<td>14%</td>
+<td>28%</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>Historic Broadway</td>
+<td>A/E</td>
+<td>10,400</td>
+<td>$45k</td>
+<td>Asian 37%, White 26%</td>
+<td>95%</td>
+<td>31%</td>
+<td>12%</td>
+<td>30%</td>
+<td>21%</td>
+</tr>
+<tr>
+<td>7th St/Metro Center</td>
+<td>A/E/B/D</td>
+<td>34,900</td>
+<td>$75k</td>
+<td>Asian 33%, Latino 26%</td>
+<td>90%</td>
+<td>25%</td>
+<td>10%</td>
+<td>29%</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>Union Station</td>
+<td>A/B/D</td>
+<td>17,500</td>
+<td>$82k</td>
+<td>Latino 34%, Asian 29%</td>
+<td>95%</td>
+<td>19%</td>
+<td>7%</td>
+<td>19%</td>
+<td>8%</td>
+</tr>
+<tr>
+<td>Little Tokyo/Arts District</td>
+<td>A/E</td>
+<td>15,100</td>
+<td>$61k</td>
+<td>Asian 37%, White 22%</td>
+<td>93%</td>
+<td>32%</td>
+<td>10%</td>
+<td>29%</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>Chinatown</td>
+<td>A</td>
+<td>16,400</td>
+<td>$65k</td>
+<td>Latino 37%, Asian 30%</td>
+<td>98%</td>
+<td>25%</td>
+<td>11%</td>
+<td>24%</td>
+<td>11%</td>
+</tr>
+<tr>
+<td>Westlake/MacArthur Park</td>
+<td>B/D</td>
+<td>28,200</td>
+<td>$37k</td>
+<td>Latino 71%</td>
+<td>97%</td>
+<td><strong>44%</strong></td>
+<td><strong>31%</strong></td>
+<td>35%</td>
+<td>12%</td>
+</tr>
+<tr>
+<td>Wilshire/Vermont</td>
+<td>B/D</td>
+<td>22,200</td>
+<td>$52k</td>
+<td>Latino 47%, Asian 38%</td>
+<td>97%</td>
+<td>26%</td>
+<td>21%</td>
+<td>30%</td>
+<td>9%</td>
+</tr>
+<tr>
+<td>Wilshire/La Brea (new 2026)</td>
+<td>D</td>
+<td>19,000</td>
+<td>$129k</td>
+<td>White 44%, Asian 23%</td>
+<td>75%</td>
+<td>6%</td>
+<td>3%</td>
+<td>11%</td>
+<td>13%</td>
+</tr>
+<tr>
+<td>Hollywood/Highland</td>
+<td>B</td>
+<td>13,600</td>
+<td>$65k</td>
+<td>White 52%, Latino 20%</td>
+<td>90%</td>
+<td>21%</td>
+<td>5%</td>
+<td>17%</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>North Hollywood</td>
+<td>B</td>
+<td>16,100</td>
+<td>$75k</td>
+<td>White 44%, Latino 33%</td>
+<td>85%</td>
+<td>9%</td>
+<td>5%</td>
+<td>16%</td>
+<td>9%</td>
+</tr>
+<tr>
+<td>Pico (LA Live, Convention Center)</td>
+<td>A/E</td>
+<td>17,600</td>
+<td>$94k</td>
+<td>Asian 33%, White 23%</td>
+<td>87%</td>
+<td>21%</td>
+<td>6%</td>
+<td>24%</td>
+<td>7%</td>
+</tr>
+<tr>
+<td>Expo Park/USC (Coliseum)</td>
+<td>E</td>
+<td>16,600</td>
+<td>$45k</td>
+<td>Latino 52%, Asian 18%</td>
+<td>90%</td>
+<td>24%</td>
+<td>9%</td>
+<td>35%</td>
+<td>7%</td>
+</tr>
+<tr>
+<td>Westwood/Rancho Park</td>
+<td>E</td>
+<td>16,600</td>
+<td>$151k</td>
+<td>White 60%, Asian 20%</td>
+<td>49%</td>
+<td>5%</td>
+<td>4%</td>
+<td>7%</td>
+<td>17%</td>
+</tr>
+<tr>
+<td>Downtown Santa Monica</td>
+<td>E</td>
+<td>14,400</td>
+<td>$108k</td>
+<td>White 57%, Latino 18%</td>
+<td>90%</td>
+<td>18%</td>
+<td>3%</td>
+<td>17%</td>
+<td>17%</td>
+</tr>
+<tr>
+<td>Mariachi Plaza/Boyle Heights</td>
+<td>E</td>
+<td>12,800</td>
+<td>$57k</td>
+<td>Latino 81%</td>
+<td>87%</td>
+<td>17%</td>
+<td>11%</td>
+<td>23%</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>Memorial Park (Pasadena)</td>
+<td>A</td>
+<td>20,000</td>
+<td>$118k</td>
+<td>White 37%, Latino 31%</td>
+<td>80%</td>
+<td>13%</td>
+<td>4%</td>
+<td>19%</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>Downtown Long Beach</td>
+<td>A</td>
+<td>17,000</td>
+<td>$78k</td>
+<td>Latino 34%, White 31%</td>
+<td>79%</td>
+<td>19%</td>
+<td>6%</td>
+<td>13%</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>Leimert Park</td>
+<td>K</td>
+<td>12,600</td>
+<td>$72k</td>
+<td>Black 73%</td>
+<td>59%</td>
+<td>12%</td>
+<td>4%</td>
+<td>15%</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>Downtown Inglewood (SoFi)</td>
+<td>K</td>
+<td>18,500</td>
+<td>$68k</td>
+<td>Black 46%, Latino 35%</td>
+<td>78%</td>
+<td>6%</td>
+<td>3%</td>
+<td>9%</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>LAX/Metro Transit Center</td>
+<td>K</td>
+<td>8,000</td>
+<td>$61k</td>
+<td>Latino 43%, Black 26%</td>
+<td>77%</td>
+<td>11%</td>
+<td>4%</td>
+<td>21%</td>
+<td>16%</td>
+</tr>
+</tbody>
+</table></div>
+<h4>8c. Reading the numbers <span class="tag i">[I]</span></h4>
+<ul>
+<li><strong>The subway corridor (B/D) is the most transit-dependent part of the system.</strong> About 9 in 10 households near B/D stations rent and more than 1 in 5 have no car, over twice the county rate. Westlake/MacArthur Park is the extreme: 44% of households without a car and 31% of workers commuting by transit.</li>
+<li><strong>Pershing Square has the oldest and most car-free station area downtown.</strong> 20% of residents are 65 or over (county 15%) and 38% of households have no car. Only 5% are children. This matches the Skid Row and Historic Core housing south and east of the station, and senior housing on Bunker Hill <span class="tag i">[I]</span>.</li>
+<li><strong>Downtown station areas are over 90% renters and about 40% foreign-born.</strong> No single group is a majority around Pershing Square, Civic Center or Historic Broadway; Asian residents are the largest group at several (Little Tokyo, Chinatown, Civic Center towers).</li>
+<li><strong>Lines differ sharply.</strong> The K Line is the region's Black corridor (46% near its stations; Leimert Park 73%). The A and C Lines are majority Latino. The E Line runs from 81% Latino Boyle Heights to 60% white, $151k Westwood.</li>
+<li><strong>The Olympic venues sit in very different neighbourhoods.</strong> Expo Park/USC (Coliseum) has a $45k income and 35% poverty; Pico (LA Live, Convention Center) $94k; Downtown Inglewood (SoFi) is majority Black and Latino with few car-free households; Westwood (Olympic Village) is the wealthiest station area on the system.</li>
+<li><strong>For Angels Knoll:</strong> the people who live near the portal are older, poorer and less likely to drive than almost anywhere else on the network. Seating, shade, step-free routes and toilets matter more here than for a typical Games crowd, and they would keep serving these residents after 2028.</li>
+</ul>
+</div><div class="panel" role="tabpanel" id="la28-9" aria-labelledby="t-la28-9"><h3>9. Gaps to follow up</h3>
+<ul>
+<li>Whether Congress passes the $875M before the end of 2026, and Metro's decision on GETS.</li>
+<li>Locations of the 13 bus malls and 25 park-and-ride sites, and whether any are downtown.</li>
+<li>Whether the LAX people mover has opened (projected late 2026).</li>
+<li>The text of Executive Directive 16 and the City's Games street project list.</li>
+<li>Any LA28 "celebration site" or live site in downtown (none found).</li>
+<li>Which Games Route Network streets run through downtown, and whether Hill St or 4th St is one.</li>
+</ul></div></div></div>
+</section>
+</main>
+<footer class="small">Angels Knoll studio research · compiled 19 October 2026 from the notes in 01_Site_Data/geology_research (06–10).</footer>
+<script>
+/* tabs and sub-tabs; the address bar keeps #part or #part-N so a view can be linked */
+(function () {
+  var parts = Array.prototype.slice.call(document.querySelectorAll(".part-panel"));
+  var topTabs = Array.prototype.slice.call(document.querySelectorAll(".part-tabs [role=tab]"));
+  function sel(list, btn) {
+    list.forEach(function (b) { var on = b === btn; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  }
+  function showSub(part, id) {
+    var panels = part.querySelectorAll(".opt-panels .panel"), btns = part.querySelectorAll(".tabs-vertical [role=tab]");
+    if (!panels.length) return null;
+    var target = (id && part.querySelector("#" + CSS.escape(id))) || part.querySelector(".opt-panels .panel.on") || panels[0];
+    panels.forEach(function (p) { p.classList.toggle("on", p === target); });
+    sel(Array.prototype.slice.call(btns), part.querySelector("#t-" + CSS.escape(target.id)));
+    return target.id;
+  }
+  function show(id, scroll) {
+    var el = id && document.getElementById(id);
+    var part = el ? (el.classList.contains("part-panel") ? el : el.closest(".part-panel")) : null;
+    part = part || parts[0];
+    parts.forEach(function (p) { p.classList.toggle("on", p === part); });
+    sel(topTabs, document.getElementById("t-" + part.id));
+    var sub = showSub(part, el && el.classList.contains("panel") ? el.id : null);
+    history.replaceState(null, "", "#" + (sub || part.id));
+    if (scroll) document.querySelector(".part-tabs").scrollIntoView({ block: "start" });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[role=tab]");
+    if (!b) return;
+    var vertical = !!b.closest(".tabs-vertical"), bar = document.querySelector(".part-tabs");
+    show(b.getAttribute("aria-controls"), !vertical && bar.getBoundingClientRect().top <= 0);
+    if (vertical) {   // bring the section's top into view if it starts above the screen
+      var p = document.getElementById(b.getAttribute("aria-controls"));
+      if (p && p.getBoundingClientRect().top < 0) window.scrollBy(0, p.getBoundingClientRect().top - 60);
+    }
+  });
+  document.addEventListener("keydown", function (e) {   // arrow keys move along a tab list
+    var b = e.target.closest && e.target.closest("[role=tab]");
+    if (!b || ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].indexOf(e.key) < 0) return;
+    var list = Array.prototype.slice.call(b.parentNode.querySelectorAll("[role=tab]")), i = list.indexOf(b);
+    i = e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : (i + (/Right|Down/.test(e.key) ? 1 : -1) + list.length) % list.length;
+    e.preventDefault(); list[i].focus(); show(list[i].getAttribute("aria-controls"));
+  });
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1), true); });
+  show(location.hash.slice(1));
+})();
+</script>
+</body></html>

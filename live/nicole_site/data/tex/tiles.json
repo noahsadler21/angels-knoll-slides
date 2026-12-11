@@ -1,0 +1,106 @@
+{
+ "af_technosol": {
+  "mean_rgb": [
+   108,
+   113,
+   103
+  ],
+  "lum_sd": 34.9,
+  "crop_px": [
+   614,
+   614
+  ],
+  "source": "af_technosol.jpg"
+ },
+ "af_sanok": {
+  "mean_rgb": [
+   95,
+   87,
+   63
+  ],
+  "lum_sd": 28.2,
+  "crop_px": [
+   384,
+   384
+  ],
+  "source": "af_sanok_fill.jpg"
+ },
+ "qal_cobbles": {
+  "mean_rgb": [
+   95,
+   106,
+   104
+  ],
+  "lum_sd": 53.9,
+  "crop_px": [
+   1176,
+   1176
+  ],
+  "source": "qal_geodil.jpg"
+ },
+ "qal_pebbles": {
+  "mean_rgb": [
+   142,
+   127,
+   114
+  ],
+  "lum_sd": 57.0,
+  "crop_px": [
+   355,
+   355
+  ],
+  "source": "qal_terrace_gravel.jpg"
+ },
+ "tfw_pekin1": {
+  "mean_rgb": [
+   144,
+   140,
+   136
+  ],
+  "lum_sd": 37.6,
+  "crop_px": [
+   1020,
+   1020
+  ],
+  "source": "tfw_pekin_1.jpg"
+ },
+ "tfw_pekin7": {
+  "mean_rgb": [
+   180,
+   174,
+   166
+  ],
+  "lum_sd": 38.7,
+  "crop_px": [
+   1148,
+   1148
+  ],
+  "source": "tfw_pekin_7.jpg"
+ },
+ "tf_pico": {
+  "mean_rgb": [
+   144,
+   133,
+   119
+  ],
+  "lum_sd": 48.2,
+  "crop_px": [
+   281,
+   281
+  ],
+  "source": "pico_formation_santa_clarita_KevinMGill_CCBY4.jpg"
+ },
+ "tf_laminated": {
+  "mean_rgb": [
+   121,
+   115,
+   110
+  ],
+  "lum_sd": 32.3,
+  "crop_px": [
+   330,
+   330
+  ],
+  "source": "tf_bedded_geograph.jpg"
+ }
+}

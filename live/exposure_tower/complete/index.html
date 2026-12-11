@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="present">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The complete model draws itself</title>
+<!-- noah slides (Noah 10 Dec): "plate 12 should be of the complete model not henrys tower".
+     Every object of completerhino.3dm (9 Dec, 23:25) as wire, built in the order a building goes up: the ground works, then
+     structure, envelope and fit-out rising floor by floor, each storey's level lines and each piece's footprint drawn first.
+     The existing site, plaza and Metro station sit faint from the start. Data: extract.py (rhino3dm, one read). Plays once, holds. -->
+<style>
+:root{--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:var(--sans)}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#plab{position:fixed;left:4vw;top:4vh;font-size:max(11px,.95vw);line-height:1.35}
+#plab b{font-weight:900}
+#stream{position:fixed;left:4vw;bottom:7vh;width:38vw;height:52vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  font-family:var(--mono);font-size:max(10px,.8vw);line-height:1.45;white-space:pre;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 60%);mask-image:linear-gradient(to bottom,transparent 0,#000 60%)}
+#stream div{overflow:hidden;text-overflow:ellipsis;opacity:.6}
+#stream div:last-child{opacity:1;font-weight:700}
+#stream .z{display:inline-block;width:6.5em;opacity:.6}
+#pnum{position:fixed;right:3vw;bottom:4vh;font-size:max(11px,.95vw);text-align:right;font-variant-numeric:tabular-nums}
+#count{position:fixed;right:3vw;top:4vh;font-family:var(--mono);font-size:max(10px,.8vw);text-align:right;line-height:1.5;opacity:.85}
+html.idle,html.idle *{cursor:none !important}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<canvas id="cv" aria-label="The complete model built in order as wire, with its construction lines"></canvas>
+<div id="plab"><b>The complete model draws itself</b><br><span id="src"></span></div>
+<div id="count"></div>
+<div id="stream" aria-hidden="true"></div>
+<div id="pnum"></div>
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const M = await (await fetch('comp.meta.json')).json();
+const buf = await new Response((await fetch('comp.segs.gz.bin')).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const S = new Int16Array(buf), Q = M.q, NO = M.obj.length;
+$('src').textContent = `${M.src}, saved 9 Dec 23:25 · ${fmt(NO)} pieces built, the site and the Metro station around them`;
+
+// ------------------------------------------------------------------ geometry: built pieces, construction lines, context
+const nNew = M.nseg_new, nCtx = M.nseg_ctx;
+const oPos = new Float32Array(nNew * 6), oT = new Float32Array(nNew * 2);
+let w = 0;
+for (let i = 0; i < NO; i++) {
+  const [, t, n] = M.obj[i];
+  for (let k = 0; k < n; k++, w++) {
+    for (let j = 0; j < 6; j++) oPos[w * 6 + j] = S[w * 6 + j] / Q;
+    oT[w * 2] = t; oT[w * 2 + 1] = t;
+  }
+}
+const cxPos = new Float32Array(nCtx * 6);
+for (let k = 0; k < nCtx * 6; k++) cxPos[k] = S[nNew * 6 + k] / Q;
+// construction: each piece's footprint at its base, just before it; for the structure, guides up its corners;
+// for every new storey level, a datum cross through the tower; the tower's axis from the start
+const con = [], conT = [];
+const seg = (a, b, t) => { con.push(...a, ...b); conT.push(t, t); };
+const LEAD = 0.009, levels = new Map();
+let R = 0;
+for (const o of M.obj) { const b = o[4]; if (o[3] === 1 && b[2] > M.ground_z) R = Math.max(R, Math.hypot(b[0], b[1]), Math.hypot(b[3], b[4])); }
+R = Math.min(R, 160);
+for (const [, t, , c, b] of M.obj) {
+  const [x0, y0, z0, x1, y1, z1] = b, tc = Math.max(0, t - LEAD);
+  seg([x0, y0, z0], [x1, y0, z0], tc); seg([x1, y0, z0], [x1, y1, z0], tc); seg([x1, y1, z0], [x0, y1, z0], tc); seg([x0, y1, z0], [x0, y0, z0], tc);
+  if (c === 1) {
+    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) seg([x, y, z0 - 4], [x, y, z1 + 4], tc);
+    const zk = Math.round(z0 / 3) * 3;
+    if (!levels.has(zk) || levels.get(zk) > t) levels.set(zk, t);
+  }
+}
+for (const [z, t] of levels) {
+  const tc = Math.max(0, t - 2 * LEAD), L = R + 140;
+  seg([-L, 0, z], [L, 0, z], tc); seg([0, -L, z], [0, L, z], tc);
+}
+seg([0, 0, M.zlo - 20], [0, 0, M.top + 40], 0);
+const cPos = new Float32Array(con), cT = new Float32Array(conT);
+
+const RAMP = `vec3 ramp(float t){
+  vec3 c0 = vec3(86.,104.,128.)/255., c1 = vec3(60.,120.,140.)/255., c2 = vec3(176.,140.,64.)/255., c3 = vec3(160.,60.,52.)/255., c4 = vec3(138.,28.,40.)/255.;
+  t = clamp(t, 0., 1.) * 4.;
+  if (t < 1.) return mix(c0, c1, t); if (t < 2.) return mix(c1, c2, t - 1.); if (t < 3.) return mix(c2, c3, t - 2.); return mix(c3, c4, t - 3.); }`;
+const U = { uNow: { value: 0 }, uWin: { value: 0.004 } };
+const VS = `attribute float t; uniform float uNow, uWin; varying float vVis, vHot, vT;
+  void main(){ vVis = t <= uNow ? 1.0 : 0.0; vHot = (uNow - t) < uWin ? 1.0 : 0.0; vT = t; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const objMat = new THREE.ShaderMaterial({ uniforms: { ...U, uAlpha: { value: 0.3 } }, vertexShader: VS,
+  fragmentShader: `uniform float uAlpha; varying float vVis, vHot, vT; ${RAMP}
+    void main(){ if (vVis < 0.5) discard; vec3 c = mix(ramp(vT), vec3(1.0), 0.35); float a = uAlpha; if (vHot > 0.5) { c = vec3(1.0); a = 0.95; } gl_FragColor = vec4(c, a); }`,
+  transparent: true, depthTest: false, depthWrite: false });
+const conMat = new THREE.ShaderMaterial({ uniforms: { ...U, uAlpha: { value: 0.12 } }, vertexShader: VS,
+  fragmentShader: `uniform float uAlpha; varying float vVis, vHot, vT;
+    void main(){ if (vVis < 0.5) discard; vec3 c = vec3(0.7); float a = uAlpha; if (vHot > 0.5) { c = vec3(1.0); a = 0.8; } gl_FragColor = vec4(c, a); }`,
+  transparent: true, depthTest: false, depthWrite: false });
+const ctxMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, depthTest: false, depthWrite: false });
+const geo = (pos, t) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (t) g.setAttribute('t', new THREE.BufferAttribute(t, 1)); return g; };
+const scene = new THREE.Scene();
+const ctxObj = new THREE.LineSegments(geo(cxPos), ctxMat), conObj = new THREE.LineSegments(geo(cPos, cT), conMat), obj = new THREE.LineSegments(geo(oPos, oT), objMat);
+for (const [o, r] of [[ctxObj, 1], [conObj, 2], [obj, 3]]) { o.frustumCulled = false; o.renderOrder = r; scene.add(o); }
+
+const canvas = $('cv'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setClearColor(0x000000, 1);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -20000, 20000);
+let VW = 1, VH = 1;
+function resize(){ VW = innerWidth; VH = innerHeight; renderer.setSize(VW, VH, false); }
+addEventListener('resize', resize); resize();
+const deg = Math.PI / 180;
+function place(az, el, vh, tz){
+  // every floor now carries its walls, shingles and glass: thin the lines as the view widens so the tower reads as lines, not a solid
+  objMat.uniforms.uAlpha.value = Math.max(0.012, Math.min(0.22, 0.18 * Math.pow(380 / vh, 2.2)));
+  const asp = VW / VH; cam.top = vh / 2; cam.bottom = -vh / 2; cam.left = -vh * asp / 2; cam.right = vh * asp / 2; cam.updateProjectionMatrix();
+  // the tower sits right of centre so the stream has the left
+  const ox = -0.12 * vh * asp, rx = Math.cos(az), ry = Math.sin(az);
+  const tx = rx * ox, ty = ry * ox;
+  const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el));
+  cam.position.set(tx, ty, tz).addScaledVector(dir, 5000); cam.up.set(0, 0, 1); cam.lookAt(tx, ty, tz);
+}
+
+// ------------------------------------------------------------------ scenes: plays once and holds
+const C = M.counts, H = M.top - M.zlo, ZG = M.ground_z;
+const SC = [
+  { name: 'the ground works', dur: 12, t: [0, 0.10], cam: { el: 10, vh: 520, tz: -170 }, con: 1 },
+  { name: 'the tower rises: structure, then envelope, then fit-out', dur: 44, t: [0.10, 0.985], cam: { el: 13, vh: 380, tz: 'follow' }, con: 1 },
+  { name: 'the complete model, with every construction line', dur: 10, t: [1, 1], cam: { el: 16, vh: H * 1.12, tz: (M.top + M.zlo) / 2 }, con: 1.5 },
+];
+let T_ALL = 0; for (const s of SC) { s.t0 = T_ALL; T_ALL += s.dur; }
+const OT = M.obj.map(o => o[1]);
+const upTo = t => { let lo = 0, hi = NO; while (lo < hi) { const m = (lo + hi) >> 1; if (OT[m] <= t) lo = m + 1; else hi = m; } return lo; };
+const LY = M.layers.map(p => { const a = p.split('::'); return (a.length > 1 ? a.slice(-2).join(' · ') : a[0]).replace(/^Sam v14 /, ''); });
+const stream = [], SMAX = 40; let sN = 0;
+function streamTo(n){
+  if (n <= sN) return;
+  for (let i = sN; i < n; i++) { const o = M.obj[i]; stream.push(`<div><span class="z">EL ${Math.round(o[4][2])}</span>${LY[o[0]].replace(/&/g, '&amp;').replace(/</g, '&lt;')}${o[5] ? ' · ' + o[5].replace(/</g, '&lt;') : ''}</div>`); }
+  sN = n; if (stream.length > SMAX) stream.splice(0, stream.length - SMAX);
+  $('stream').innerHTML = stream.join('');
+  let s = 0, e = 0, f = 0; for (let i = 0; i < n; i++) { const c = M.obj[i][3]; if (c === 1) s++; else if (c === 2) e++; else f++; }
+  $('count').innerHTML = `${fmt(n)} / ${fmt(NO)} pieces<br>structure ${fmt(s)} / ${fmt(C.structure)}<br>envelope ${fmt(e)} / ${fmt(C.envelope)}<br>fit-out ${fmt(f)} / ${fmt(C.fitout)}`;
+}
+let clock = 0, paused = false, curS = -1, followZ = M.zlo;
+const camCur = { az: 32 * deg, el: 10 * deg, vh: 520, tz: -170 };
+const sceneAt = t => { for (let i = SC.length - 1; i >= 0; i--) if (t >= SC[i].t0) return i; return 0; };
+function step(dt){
+  if (!paused) clock = Math.min(clock + dt, T_ALL - 1e-3);
+  const i = sceneAt(clock), s = SC[i], tau = clock - s.t0, prev = SC[Math.max(0, i - 1)];
+  if (i !== curS) { curS = i; $('pnum').textContent = `${i + 1} / ${SC.length} · ${s.name}`; }
+  const f = s.t[1] > s.t[0] ? clamp(tau / (s.dur - 1.5), 0, 1) : 1;
+  const now = s.t[0] + (s.t[1] - s.t[0]) * f;
+  U.uNow.value = i === SC.length - 1 ? 2 : now; U.uWin.value = i === SC.length - 1 ? -1 : (i === 0 ? 0.0025 : 0.004);
+  const n = upTo(now); streamTo(i === SC.length - 1 ? NO : n);
+  const k = smooth(tau / 2.5);
+  conMat.uniforms.uAlpha.value = 0.17 * (prev.con + (s.con - prev.con) * k);
+  ctxMat.opacity = 0.035 * smooth(clock / 2);
+  const zN = n ? (M.obj[n - 1][4][2] + M.obj[n - 1][4][5]) / 2 : M.zlo;
+  followZ += (zN - followZ) * (1 - Math.exp(-dt / 0.8));
+  const tzOf = sc => sc.cam.tz === 'follow' ? followZ + 60 : sc.cam.tz;
+  const kc = smooth(tau / 3);
+  const tgt = { az: (32 + 270 * clock / T_ALL) * deg, el: (prev.cam.el + (s.cam.el - prev.cam.el) * kc) * deg, vh: prev.cam.vh + (s.cam.vh - prev.cam.vh) * kc, tz: tzOf(prev) + (tzOf(s) - tzOf(prev)) * kc };
+  const c = 1 - Math.exp(-dt / 0.6);
+  for (const key of ['az', 'el', 'vh', 'tz']) camCur[key] += (tgt[key] - camCur[key]) * c;
+  place(camCur.az, camCur.el, camCur.vh, camCur.tz);
+}
+window.__P12 = { step: dt => { step(dt); renderer.render(scene, cam); }, T_ALL };   // for checking without a visible window
+addEventListener('keydown', e => {
+  if (e.key === ' ') { paused = !paused; e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const i = sceneAt(clock), j = e.key === 'ArrowRight' ? Math.min(SC.length - 1, i + 1) : Math.max(0, i - 1);
+    clock = SC[j].t0 + 0.001; if (j < i) { stream.length = 0; sN = 0; } e.preventDefault();
+  }
+});
+let idleT = 0; const wake = () => { document.documentElement.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.documentElement.classList.add('idle'), 2000); };
+addEventListener('pointermove', wake); wake();
+let last = 0;
+function tick(t){ requestAnimationFrame(tick); const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t; step(dt); renderer.render(scene, cam); }
+step(0); renderer.render(scene, cam); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

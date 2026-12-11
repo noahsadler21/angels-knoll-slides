@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<script>window.SPEED = Math.max(.25, Math.min(8, parseFloat((/[?&]speed=([\d.]+)/.exec(location.search) || [, "1"])[1]) || 1));</script>
+<script>if (/[?&]present\b/.test(location.search)) document.documentElement.classList.add("present");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words on the Tower</title>
+<!-- Page text is drafted by Claude, not by Noah. Noah's own words appear only as the words that light the tower and the quoted messages. -->
+<style>
+:root{--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;--margin:2in}
+html,body{background:#fff;color:#141414}
+body{margin:0;font-family:var(--sans);font-size:9pt;line-height:1.3;padding:48px 2em 64px var(--margin)}
+main{max-width:80ch} p{margin:0 0 .9em}
+.kicker{font-size:7.5pt;margin:0 0 1.4em;opacity:.75} .lead{font-weight:900}
+#piece{position:relative;margin-top:2.4em}
+#stage{position:relative;width:100vw;margin-left:calc(-1 * var(--margin));height:62.5vw;background:#fff}
+#cv,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{cursor:grab} #cv.drag{cursor:grabbing} #ov{pointer-events:none}
+#ctl{position:absolute;top:0;left:calc(-1 * var(--margin) + 16px);width:calc(var(--margin) - 40px);z-index:3;font-size:8pt;line-height:1.35;max-height:100%;overflow:auto;scrollbar-width:none}
+#ctl .h{font-size:7.5pt;opacity:.6;margin:.9em 0 .2em}
+#ctl button{display:block;font:inherit;color:#141414;background:none;border:0;padding:0;cursor:pointer;text-align:left;opacity:.72;white-space:nowrap}
+#ctl button:hover{opacity:1} #ctl button[aria-pressed="true"]{opacity:1;font-weight:900}
+#ctl .wd{font-family:var(--mono)} #ctl .wd span{opacity:.55;font-family:var(--sans);font-size:7pt}
+#ctl a{color:#141414;font-weight:900;display:block;margin:0 0 .6em}
+#readout{font-size:8pt;min-height:6em;margin:1em 0 0;max-width:110ch;opacity:.9}
+#readout .q{display:block;font-size:10pt;margin:.25em 0 .3em;white-space:pre-wrap;max-height:8em;overflow:hidden}
+html,body{height:100%;overflow:hidden} body{padding:0}
+html:not(.present) main{position:fixed;top:22px;left:var(--margin);max-width:80ch;z-index:4;pointer-events:none}
+html:not(.present) #piece{position:fixed;inset:0;margin:0}
+html:not(.present) #stage{position:absolute;inset:0;width:100vw;height:100vh;margin:0}
+html:not(.present) #ctl{position:fixed;top:22px;left:16px;max-height:calc(100vh - 44px)}
+html:not(.present) #readout{position:fixed;left:var(--margin);bottom:150px;max-width:70ch;z-index:4;pointer-events:none;margin:0;min-height:0}
+html.present main,html.present #readout,html.present #ctl{display:none}
+html.present #piece{position:fixed;inset:0;margin:0}
+html.present #stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,160vh);height:min(100vh,62.5vw);margin:0}
+html.present.nocursor,html.present.nocursor *{cursor:none !important}
+/* noah slides copy (2026-12-10): black like the rest of the deck. The piece is drawn for a white ground, so in present mode the canvases are
+   flipped with invert + hue-rotate (light ink on black, hues kept); photos are pre-flipped where they are drawn so they come out true. */
+html.present,html.present body{background:#000}
+html.present #stage{background:#000}
+html.present #cv,html.present #ov{filter:invert(1) hue-rotate(180deg)}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Angels Knoll · <code>completerhino.3dm</code> (9 Dec) and the LA Studio sessions with Claude, <span id="span">…</span></p>
+  <p><span class="lead">Words on the Tower.</span> <span id="lead">…</span></p>
+</main>
+<div id="piece">
+  <div id="ctl"></div>
+  <div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
+</div>
+<div id="readout">Drag to turn, wheel to come closer. Pick a word on the left; point at a dot on the ring to read the message. E explodes the building apart.</div>
+<script src="tower_lines.js"></script>
+<script src="links.js"></script>
+<script src="grades.js"></script>
+<script src="refs.js"></script>
+<script src="srcs.js"></script>
+<script src="../../words/web/data_words.js"></script>
+<script>
+(() => {
+const Q = new URLSearchParams(location.search), PRESENT = Q.has("present"), STILL = Q.has("still");
+const D = window.WORDS, W = D.words, NW = W.length, TW = window.TOWER, LY = TW.layers, NLY = LY.length, LINKS = window.LINKS;
+const fmt = n => n.toLocaleString("en-US");
+// ---------------------------------------------------------------- the tower: Rhino feet, z up -> GL y up
+const raw = Uint8Array.from(atob(TW.b64), c => c.charCodeAt(0)), I16 = new Int16Array(raw.buffer);
+const NS = I16.length / 6, POS = new Float32Array(NS * 6), LID = new Float32Array(NS * 2);
+const BB = LY.map(() => [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
+LY.forEach((l, p) => { for (let s = l.off; s < l.off + l.n; s++) for (let e = 0; e < 2; e++) {
+  const k = s * 6 + e * 3, x = I16[k] * 0.1, y = I16[k + 2] * 0.1, z = -I16[k + 1] * 0.1;
+  POS[k] = x; POS[k + 1] = y; POS[k + 2] = z; LID[s * 2 + e] = p;
+  const b = BB[p]; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.min(b[2], z); b[3] = Math.max(b[3], x); b[4] = Math.max(b[4], y); b[5] = Math.max(b[5], z); } });
+const CEN = BB.map(b => [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2]);
+let CUT = Q.has("cut");
+const TC = (() => { let b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; LY.forEach((l, p) => { if (!/^Sam v14/.test(l.top)) return; for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], BB[p][k]); b[k + 3] = Math.max(b[k + 3], BB[p][k + 3]); } });
+  return [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2]; })();
+const isTower = l => /^Sam v14|^Foundation|^Retaining|^Sunken|^Escalators/.test(l.top);
+// ---------------------------------------------------------------- words: a layer is reached by a word when its name contains the word,
+// or when Claude's code naming the layer was written after a message containing the word (links.js)
+const GENERIC = new Set("open into where still finish finishe back well only running text path field after down left simple place inside between option public light step clear black white grey gray room line link from with beside behind above below then they them this that have what your just make made more less very also like used using only over under near site's".split(" "));
+const fold = x => x.endsWith("s") && !x.endsWith("ss") ? x.slice(0, -1) : x;
+const toks = s => new Set((s.toLowerCase().match(/[a-z][a-z\-]+/g) || []).map(fold).filter(x => x.length > 3 && !GENERIC.has(x)));
+const LT = LY.map(l => toks(l.path));
+const MT = W.map(w => toks(w.w.replace(/\[pasted text, \d+ lines\]/g, "")));
+const M2L = W.map(() => new Set()), M2W = W.map(() => new Set());
+LINKS.forEach((arr, p) => arr.forEach(([m, c, w]) => { M2L[m].add(p); if (w) M2W[m].add(p); }));     // M2W: code that ran or wrote, not only read
+// grade 3: that code's layer also changed in the next saved model (grades.js, from the saved .3dm files)
+const GR = window.GRADES || {chg: LY.map(() => []), saves: []}, CHG = GR.chg.map(a => new Set(a));
+// what each message led to: 0 worked on the model, 1 made or ran other things, 2 only looked or asked, 3 no action
+const OUT = new Uint8Array(NW).fill(3);
+for (let a = 0; a < D.am.length; a++) { const m = D.am[a], k = D.ak[a] % 8; const o = k === 2 || k === 3 ? 1 : 2; if (o < OUT[m]) OUT[m] = o; }
+for (let m = 0; m < NW; m++) if (M2W[m].size) OUT[m] = 0;
+const OUTN = ["worked on the model", "made or ran other things", "only looked or asked", "had no action"];
+const VOC = new Map();                                        // word -> {named: layers, msgs: messages, built: layers}
+LT.forEach((ts, p) => ts.forEach(x => { if (!VOC.has(x)) VOC.set(x, {named: new Set(), msgs: [], built: new Set()}); VOC.get(x).named.add(p); }));
+MT.forEach((ts, i) => ts.forEach(x => { const v = VOC.get(x); if (v) { v.msgs.push(i); M2W[i].forEach(p => v.built.add(p)); } }));
+for (const [x, v] of [...VOC]) if (v.msgs.length < 2) VOC.delete(x);
+// how strong the link from a word to each part is: 3 changed in the next save after its code, 2 its code worked on it, 1 shares the name only
+const grade = w => { const v = VOC.get(w); if (v.g) return v.g; const g = new Map();
+  v.named.forEach(p => g.set(p, 1));
+  for (const m of v.msgs) for (const p of M2W[m]) g.set(p, Math.max(g.get(p) || 0, CHG[p].has(m) ? 3 : 2));
+  return v.g = g; };
+const WORDS = [...VOC.keys()].sort((a, b) => VOC.get(b).msgs.length - VOC.get(a).msgs.length);
+// ---------------------------------------------------------------- the ring: every message a light around the base, the semester clockwise from north
+const t0 = Date.parse(W[0].t.replace(" ", "T")), t1 = Date.parse(W[NW - 1].t.replace(" ", "T")), RING = 260, RY = 0.5;
+const ang = i => (Date.parse(W[i].t.replace(" ", "T")) - t0) / (t1 - t0) * Math.PI * 1.9 - Math.PI / 2;
+const LP = new Float32Array(NW * 3); for (let i = 0; i < NW; i++) { const a = ang(i), r = RING + (i % 5) * 3; LP[i * 3] = Math.cos(a) * r; LP[i * 3 + 1] = RY; LP[i * 3 + 2] = Math.sin(a) * r; }
+// ---------------------------------------------------------------- GL
+const cv = document.getElementById("cv"), ov = document.getElementById("ov"), o2 = ov.getContext("2d");
+const gl = cv.getContext("webgl2", {antialias: true, preserveDrawingBuffer: true}); const FLOAT = !!gl.getExtension("EXT_color_buffer_float");
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; }
+function prog(v, f) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
+  const U = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); U[a.name.replace("[0]", "")] = gl.getUniformLocation(p, a.name); } return {p, U}; }
+const V300 = "#version 300 es\n", FP = "precision highp float;\n";
+const P_TOWER = prog(V300 + `layout(location=0) in vec3 aP; layout(location=1) in float aL; uniform mat4 uM; uniform sampler2D uLit, uOffT; uniform float uBase, uCut, uPass, uExp; uniform vec3 uCutN, uCutC, uEye; uniform vec2 uFog; out vec3 vC; out float vK;
+void main(){ vec3 P = aP + texelFetch(uOffT, ivec2(int(aL), 0), 0).xyz * uExp; gl_Position = uM * vec4(P, 1.0); vec4 lb = texelFetch(uLit, ivec2(int(aL), 0), 0);
+  float w = max(lb.r, max(lb.g, lb.b)); bool lit = w > 0.02;
+  vec3 grey = mix(vec3(1.0), vec3(.3), clamp(uBase * lb.a * 2.4, 0.0, 1.0));
+  vC = lit ? mix(vec3(1.0), lb.rgb / w, clamp(w, 0.0, 1.0)) : grey;          // white ground: grey hairlines, or the colour of the date
+  if (lb.a < 0.99) vC = mix(vC, vec3(1.0), smoothstep(620.0, 1050.0, length(P.xz - uCutC.xz)));   // the city kept to a circle round the site
+  vC = mix(vC, vec3(1.0), smoothstep(uFog.x, uFog.y, length(P - uEye)) * (lit ? .3 : .7));   // air: far lines pale into the ground
+  vK = (uCut > 0.5 && lb.a > 0.99 && uExp < 0.05) ? dot(P - uCutC, uCutN) : -1.0;
+  if (lit != (uPass > 0.5)) vK = 1.0; }`,                                // pass 0 draws the grey parts, pass 1 the coloured ones on top            // section: the tower's near half is cut away
+  V300 + FP + `in vec3 vC; in float vK; out vec4 o; void main(){ if (vK > 0.0) discard; o = vec4(vC, 1.0); }`);
+const P_LINE = prog(V300 + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2) in float aD; uniform mat4 uM; uniform vec2 uOff; out vec3 vC; out float vD;
+void main(){ gl_Position = uM * vec4(aP, 1.0); gl_Position.xy += uOff * gl_Position.w; vC = aC; vD = aD; }`,
+  V300 + FP + `in vec3 vC; in float vD; uniform float uA, uDash; out vec4 o; void main(){ if (uDash > 0.0 && fract(vD / uDash) > .42) discard; o = vec4(vC, uA); }`);
+const P_PT = prog(V300 + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; uniform mat4 uM; uniform float uS; out vec3 vC;
+void main(){ gl_Position = uM * vec4(aP, 1.0); float lit = step(0.06, max(aC.r, max(aC.g, aC.b)) - min(aC.r, min(aC.g, aC.b))) + step(max(aC.r, max(aC.g, aC.b)), 0.3); gl_PointSize = clamp(uS * (lit > 0.0 ? .8 : .38) / gl_Position.w, 1.2, 16.0); vC = aC; }`,
+  V300 + FP + `in vec3 vC; out vec4 o; void main(){ vec2 c = gl_PointCoord * 2.0 - 1.0; float r = dot(c, c); if (r > 1.0) discard; o = vec4(vC, 1.0 - smoothstep(.7, 1.0, r)); }`);           // a flat dot
+const P_TM = prog(V300 + `const vec2 q[4] = vec2[](vec2(-1,-1), vec2(1,-1), vec2(-1,1), vec2(1,1)); out vec2 vU; void main(){ vU = q[gl_VertexID] * .5 + .5; gl_Position = vec4(q[gl_VertexID], 0, 1); }`,
+  V300 + FP + `in vec2 vU; uniform sampler2D uT; uniform float uE; out vec4 o; void main(){ vec3 x = texture(uT, vU).rgb; o = vec4(pow(1.0 - exp(-x * uE), vec3(.85)), 1.0); }`);
+function vao(list) { const v = gl.createVertexArray(); gl.bindVertexArray(v); const bufs = list.map(([d, n, dyn], loc) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, d, dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); return b; }); gl.bindVertexArray(null); return {v, bufs}; }
+const VT = vao([[POS, 3], [LID, 1]]);
+const lB = new Float32Array(NW * 3), lBt = new Float32Array(NW * 3), VLt = vao([[LP, 3], [lB, 3, 1]]);
+const litTex = gl.createTexture(), LIT = new Float32Array(NLY * 3), LITt = new Float32Array(NLY * 3), LRG = new Float32Array(NLY * 4);
+// how strongly each unlit layer shows: the tower clearly, the Metro less, the city context least (dense lines add up)
+const SKIN = LY.map(l => /curtain wall|facade|verandas|balconies|::Balcony::|Steel columns/i.test(l.path) && !/Bridge level/.test(l.path));
+// explode: each system of the building steps out from the tower onto a ring, its layers side by side, so each can be read;
+// the Metro's layers drop apart downward like a section; the city stays where it is. Systems follow the model's own layer names.
+const SYS = [["core", /::Core::/], ["interior", /::Interior /], ["curtain wall", /curtain wall/i], ["balconies, verandas", /balcon|verandas|::Balcony::/i],
+  ["bridge level", /Bridge level|Hall bracing/], ["structure", /^Sam v14/], ["escalators", /^Escalators/], ["foundation, retaining wall", /^Foundation|^Retaining|^Sunken/],
+  ["Metro station", /^Metro station/], ["Metro link tunnel", /^Metro link/]];
+const SYSI = LY.map(l => SYS.findIndex(([, re]) => re.test(l.path)));
+const OFF = new Float32Array(NLY * 4), SYSL = [];                                 // per layer offset (xyz, w unused); SYSL: [name, label point]
+{ const ORD = [2, 3, 5, 0, 1, 4, 6, 7], a0 = Math.atan2(Math.cos(.65), Math.sin(.65)), STEP = 118;     // the curtain wall faces the first view
+  ORD.forEach((s, k) => { const ps = LY.map((l, p) => p).filter(p => SYSI[p] === s).sort((a, b) => LY[b].n - LY[a].n); if (!ps.length) return;
+    const a = a0 + k / ORD.length * Math.PI * 2, d = [Math.cos(a), Math.sin(a)], tg = [-d[1], d[0]], cols = ps.length > 3 ? 2 : 1; let top = -1e9;
+    ps.forEach((p, j) => { const r = 560 + Math.floor(j / cols) * STEP, tt = ((j % cols) - (cols - 1) / 2) * STEP;
+      OFF[p * 4] = TC[0] + d[0] * r + tg[0] * tt - CEN[p][0]; OFF[p * 4 + 2] = TC[2] + d[1] * r + tg[1] * tt - CEN[p][2]; top = Math.max(top, BB[p][4]); });
+    SYSL.push([SYS[s][0], [TC[0] + d[0] * 560, top + 30, TC[2] + d[1] * 560]]); });
+  [8, 9].forEach((s, k) => { const ps = LY.map((l, p) => p).filter(p => SYSI[p] === s).sort((a, b) => CEN[b][1] - CEN[a][1]); if (!ps.length) return;
+    let cx = 0, cz = 0; ps.forEach(p => { cx += CEN[p][0] / ps.length; cz += CEN[p][2] / ps.length; });
+    let a = Math.atan2(cz - TC[2], cx - TC[0]) + (k ? .55 : 0); const sh = 760 + k * 200, y0 = CEN[ps[0]][1];
+    ps.forEach((p, j) => { OFF[p * 4] = Math.cos(a) * sh; OFF[p * 4 + 2] = Math.sin(a) * sh; OFF[p * 4 + 1] = y0 - j * 17 - CEN[p][1]; });
+    SYSL.push([SYS[s][0], [cx + Math.cos(a) * sh, y0 + 30, cz + Math.sin(a) * sh]]); }); }
+let EXP = Q.has("explode") ? 1 : 0, EXPt = EXP, CAMT = null;
+const ec = p => [CEN[p][0] + OFF[p * 4] * EXP, CEN[p][1] + OFF[p * 4 + 1] * EXP, CEN[p][2] + OFF[p * 4 + 2] * EXP];      // a part's centre, exploded
+const eo = (p, v) => p < 0 ? v : [v[0] + OFF[p * 4] * EXP, v[1] + OFF[p * 4 + 1] * EXP, v[2] + OFF[p * 4 + 2] * EXP];
+const offTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, offTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, NLY, 1, 0, gl.RGBA, gl.FLOAT, OFF);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+const BASEW = LY.map(l => isTower(l) ? 1 : /^Metro/.test(l.top) ? .6 : .3);
+gl.bindTexture(gl.TEXTURE_2D, litTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, NLY, 1, 0, gl.RGBA, gl.FLOAT, LRG);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+// one colour per chosen word, in the order chosen
+const RSTOP = [[0, [.29, .42, .53]], [.4, [.27, .52, .56]], [.62, [.66, .55, .24]], [.82, [.68, .31, .2]], [1, [.56, .12, .16]]];
+const ramp = f => { f = Math.max(0, Math.min(1, f)); for (let k = 1; k < RSTOP.length; k++) if (f <= RSTOP[k][0]) { const [a, A] = RSTOP[k - 1], [b, B] = RSTOP[k], s = (f - a) / (b - a); return A.map((v, q) => v + (B[q] - v) * s); } return RSTOP[4][1]; };
+const RM = W.map(w => ramp((Date.parse(w.t.replace(" ", "T")) - t0) / (t1 - t0)));       // each message's colour: when it was said
+const INK = [.08, .08, .08];
+const PAL = [[.56, .12, .16], [.24, .4, .56], [.7, .54, .12], [.2, .5, .5], [.75, .36, .16], [.36, .46, .2], [.46, .26, .5], [.35, .33, .3]];
+const css = (c, a = 1) => `rgba(${c.map(v => Math.round(v * 255)).join(",")},${a})`;
+// threads (rebuilt when the words change): each message -> the five largest parts its word reaches, in the word's colour
+// threads, one set per grade: dotted = shares the name, thin = Claude's code worked on it, thick = it changed in the next saved model
+let TH = [null, null, null, null], thA = 0;
+function threads(groups, keep) {
+  const P = [[], [], [], []], C = [[], [], [], []], Dd = [[], [], [], []];
+  let pos = null; const push = (g, i, p, c) => { const q = ec(p), [x, y, z] = pos(i);
+    P[g].push(x, y, z, q[0], q[1], q[2]); C[g].push(...c, ...c); Dd[g].push(0, Math.hypot(q[0] - x, q[1] - y, q[2] - z)); };
+  for (const gr of groups) { pos = gr.pos || (i => [LP[i * 3], LP[i * 3 + 1], LP[i * 3 + 2]]);
+    const name1 = [...gr.g].filter(([, g]) => g === 1).map(([p]) => p).sort((a, b) => LY[b].n - LY[a].n).slice(0, 3);
+    for (const i of gr.ms) {
+      for (const p of M2W[i]) if (gr.g.has(p)) push(CHG[p].has(i) ? 3 : 2, i, p, gr.c);
+      for (const p of name1) push(1, i, p, gr.c); } }
+  for (let g = 1; g < 4; g++) { if (TH[g]) { gl.deleteVertexArray(TH[g].v); TH[g].bufs.forEach(b => gl.deleteBuffer(b)); }
+    TH[g] = P[g].length ? Object.assign(vao([[new Float32Array(P[g]), 3], [new Float32Array(C[g]), 3], [new Float32Array(Dd[g]), 1]]), {n: P[g].length / 3}) : null; }
+  if (!keep) thA = 0;
+}
+// ---------------------------------------------------------------- orbits: each lit word circles the tower at the height of the parts it reaches
+// (weighted by grade); its messages sit on the orbit at their date, the same angle as on the ground ring. Drawn as construction geometry:
+// the circle, month ticks, a centre cross, a dashed radius to 17 Sep, and a dashed height line down to the ground.
+let ORB = [], ORBP = new Map(), VO = null, VOd = null, VOp = null;
+const opos = (o, i) => { const a = ang(i); return [TC[0] + Math.cos(a) * o.r, o.y, TC[2] + Math.sin(a) * o.r]; };
+function orbits(words, groups) {
+  ORB = words.map((w, k) => { const g = groups[k].g; let s = 0, n = 0;
+    g.forEach((gg, p) => { const wt = [0, .4, .8, 1.2][gg] * Math.log(2 + LY[p].n); s += CEN[p][1] * wt; n += wt; });
+    return {w, c: PAL[k], y: n ? s / n : 0, r: 300 + 62 * k, ms: VOC.get(w).msgs}; });
+  ORBP = new Map(); ORB.forEach(o => o.ms.forEach(i => { if (!ORBP.has(i)) ORBP.set(i, opos(o, i)); }));
+  groups.forEach((g, k) => { if (ORB[k]) g.pos = i => opos(ORB[k], i); });
+  const S = [], SC = [], D = [], DC = [], DD = [], P = [], PC = [];
+  const seg = (A, C, a, b, c) => { A.push(...a, ...b); C.push(...c, ...c); };
+  const dseg = (a, b, c) => { D.push(...a, ...b); DC.push(...c, ...c); DD.push(0, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); };
+  for (const o of ORB) { const c = [.25, .25, .25], cx = TC[0], cz = TC[2], at = (a, r = o.r, y = o.y) => [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r];
+    for (let k = 0; k < 180; k++) seg(S, SC, at(k / 180 * Math.PI * 2), at((k + 1) / 180 * Math.PI * 2), c);
+    for (const [, a] of MONTHS) seg(S, SC, at(a, o.r - 9), at(a, o.r + 9), c);
+    seg(S, SC, [cx - 12, o.y, cz], [cx + 12, o.y, cz], c); seg(S, SC, [cx, o.y, cz - 12], [cx, o.y, cz + 12], c);
+    const a0 = -Math.PI / 2, top = at(a0), bot = at(a0, o.r, 0);
+    dseg([cx, o.y, cz], top, c); dseg(top, bot, c); seg(S, SC, at(a0, o.r - 10, 0), at(a0, o.r + 10, 0), c); seg(S, SC, at(a0, o.r - 10), at(a0, o.r + 10), c);
+    for (const i of o.ms) { const q = opos(o, i); P.push(...q); PC.push(...o.c); dseg(q, [LP[i * 3], LP[i * 3 + 1], LP[i * 3 + 2]], [.78, .78, .78]); } }
+  for (const V of [VO, VOd, VOp]) if (V) { gl.deleteVertexArray(V.v); V.bufs.forEach(b => gl.deleteBuffer(b)); }
+  VO = S.length ? Object.assign(vao([[new Float32Array(S), 3], [new Float32Array(SC), 3]]), {n: S.length / 3}) : null;
+  VOd = D.length ? Object.assign(vao([[new Float32Array(D), 3], [new Float32Array(DC), 3], [new Float32Array(DD), 1]]), {n: D.length / 3}) : null;
+  VOp = P.length ? Object.assign(vao([[new Float32Array(P), 3], [new Float32Array(PC), 3]]), {n: P.length / 3}) : null;
+}
+// ring circle and month ticks
+const RL = []; for (let k = 0; k < 240; k++) { const a = k / 240 * Math.PI * 2, b = (k + 1) / 240 * Math.PI * 2; RL.push(Math.cos(a) * (RING - 6), RY, Math.sin(a) * (RING - 6), Math.cos(b) * (RING - 6), RY, Math.sin(b) * (RING - 6)); }
+const MONTHS = []; { const d = new Date(t0); d.setDate(1); for (;;) { d.setMonth(d.getMonth() + 1); const t = d.getTime(); if (t > t1) break; const a = (t - t0) / (t1 - t0) * Math.PI * 1.9 - Math.PI / 2;
+  MONTHS.push([d.toLocaleDateString("en-US", {month: "short"}).toLowerCase(), a]); RL.push(Math.cos(a) * (RING - 12), RY, Math.sin(a) * (RING - 12), Math.cos(a) * (RING + 22), RY, Math.sin(a) * (RING + 22)); } }
+const VR = vao([[new Float32Array(RL), 3], [new Float32Array(RL.length).fill(.62), 3]]);
+// ---------------------------------------------------------------- sources: what came into the work
+// three rings of images, each image where its message is on the ring: the images Noah sent; the references, drawings and site images
+// Claude opened for that message; the renders and captures of the model Claude made and looked at
+const RR = RING + 130, KR = {sent: [RR, 30], ref: [RR + 60, 22], render: [RR + 115, 22]};
+const REFS = [...(window.REFS || []).map(r => ({...r, kind: "sent"})), ...(window.SRCS || [])];
+const WEB = new Uint16Array(NW); for (let a = 0; a < D.am.length; a++) if (D.ak[a] % 8 === 1) WEB[D.am[a]]++;   // Claude's web searches and pages read
+const URLS = W.map(w => (w.w.match(/https?:\/\/\S+/g) || []).length);                                              // links in Noah's message
+const angT = s => (Date.parse(s.replace(" ", "T")) - t0) / (t1 - t0) * Math.PI * 1.9 - Math.PI / 2;
+// each image goes onto the part of the building its message reached: the part Claude's code worked on most in reply (grade 2/3),
+// else the largest part the message names (grade 1). Along that part, images run in time order up its height (core, facade)
+// or along its length (tunnels, slabs). An image whose message reached no part stays faint on the outer ring.
+const M2C = W.map(() => new Map()); LINKS.forEach((arr, p) => arr.forEach(([m, c, w]) => { if (w) M2C[m].set(p, w); }));
+REFS.forEach(r => { const m = r.m; let best = -1, bs = -1;
+  M2C[m].forEach((c, p) => { const s = c + (isTower(LY[p]) ? 1000 : 0); if (s > bs) { bs = s; best = p; } });
+  r.g = best >= 0 ? (CHG[best].has(m) ? 3 : 2) : 0;
+  if (best < 0) MT[m].forEach(x => { const v = VOC.get(x); if (v) v.named.forEach(p => { const s = LY[p].n + (isTower(LY[p]) ? 1e7 : 0); if (s > bs) { bs = s; best = p; r.g = 1; } }); });
+  r.p = best; });
+const ONP = new Map(); REFS.forEach(r => { if (r.p >= 0) { if (!ONP.has(r.p)) ONP.set(r.p, []); ONP.get(r.p).push(r); } });
+{ let kk = 0; const H = 24;
+  ONP.forEach((rs, p) => { rs.sort((a, b) => a.t < b.t ? -1 : 1); const b = BB[p], ext = [b[3] - b[0], b[4] - b[1], b[5] - b[2]];
+    const ax = ext[1] >= Math.max(ext[0], ext[2]) * .8 ? 1 : ext[0] >= ext[2] ? 0 : 2, c = CEN[p], th = (kk++) * 2.39996;   // golden angle: parts face different ways
+    const per = Math.max(1, Math.floor(ext[ax] / (H + 2))), rad = Math.max(8, Math.min(ext[0], ext[2]) / 2);
+    rs.forEach((r, j) => { const w = Math.min(H * 1.8, H * r.w / r.h), col = Math.floor(j / per), f = ((j % per) + .5) / Math.min(per, rs.length);
+      r.hw = w / 2; r.hh = H / 2; const pos = [c[0], c[1], c[2]];
+      if (ax === 1) { const a = th, ro = rad + 95 + col * (H * 2 + 6); r.anc = [c[0] + Math.cos(a) * rad, b[1] + f * ext[1], c[2] + Math.sin(a) * rad];   // out from the part's surface,
+        pos[0] = c[0] + Math.cos(a) * ro; pos[2] = c[2] + Math.sin(a) * ro; pos[1] = r.anc[1]; }                                                  // at the same height  // on the surface, rising with time
+      else { const lat = ax === 0 ? 2 : 0; pos[ax] = b[ax] + f * ext[ax]; r.anc = [...pos]; r.anc[1] = b[4];                                    // beside a long part, off to one side
+        pos[lat] = b[lat + 3] + 60 + col * (H * 2 + 6); pos[1] = b[4] + H / 2 + 6; }                                                        // on top, running along it
+      r.c = pos; }); }); }
+{ const off = REFS.filter(r => r.p < 0); let last = -9, y = 0; const rad = RING + 150, h = 22;
+  off.sort((a, b) => a.t < b.t ? -1 : 1).forEach(r => { const a = angT(r.t), w = Math.min(h * 1.8, h * r.w / r.h); r.hw = w / 2; r.hh = h / 2;
+    if ((a - last) * rad < w + 3) y += h + 2; else { y = 0; last = a; } r.c = [Math.cos(last) * rad, h / 2 + 2 + y, Math.sin(last) * rad]; }); }
+console.log("images on the building", REFS.filter(r => r.p >= 0).length, "by grade", [1, 2, 3].map(g => REFS.filter(r => r.g === g).length), "off", REFS.filter(r => r.p < 0).length, "parts", ONP.size);
+const P_IMG = prog(V300 + `layout(location=0) in vec3 aC; layout(location=1) in vec2 aS; layout(location=2) in vec4 aUV; layout(location=3) in vec4 aT;
+uniform mat4 uM; uniform vec3 uR; uniform float uN; out vec2 vU, vQ; out vec4 vT; flat out vec4 vUV; flat out vec2 vS; flat out float vI;
+void main(){ vec2 q = vec2(gl_VertexID % 2 == 0 ? -1.0 : 1.0, gl_VertexID < 2 ? -1.0 : 1.0); vec3 p = aC + uR * q.x * aS.x + vec3(0, 1, 0) * q.y * aS.y;
+  gl_Position = uM * vec4(p, 1.0); vQ = q * .5 + .5; vU = mix(aUV.xy, aUV.zw, vec2(vQ.x, 1.0 - vQ.y)); vT = aT; vUV = aUV; vS = aS; vI = float(gl_InstanceID) / uN; }`,
+  V300 + FP + `in vec2 vU, vQ; in vec4 vT; flat in vec4 vUV; flat in vec2 vS; flat in float vI; uniform sampler2D uA; uniform float uSrc, uRev; out vec4 o;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 flip(vec3 t){ return PREFLIP > 0.5 ? clamp(1.0 - vec3(dot(t, vec3(-.574, 1.43, .144)), dot(t, vec3(.426, .43, .144)), dot(t, vec3(.426, 1.43, -.856))), 0.0, 1.0) : t; }   // undoes the page flip
+void main(){ vec2 b = vec2(.035) * vec2(1.0, 1.4); bool e = any(lessThan(vQ, b)) || any(greaterThan(vQ, 1.0 - b));
+  bool on = vT.r + vT.g + vT.b > 0.0;
+  float sl = log2(max(fwidth(vU.x) * 8096.0, fwidth(vU.y) * 8096.0)), ar = vS.y / vS.x;          // screen texels per pixel
+  // resolution rises tile by tile, in the cards' time order: grey -> 24 -> 48 -> 96 -> 192 tiles across -> the sharp image (Noah: finer steps)
+  vec2 g1 = vec2(24.0, max(3.0, floor(24.0 * ar + .5))), t1 = floor(vQ * g1);
+  float hs = h21(t1 + vI * 917.3);
+  float rv = uRev * 1.7 - vI * .7, ph = clamp((rv - hs * .75) / .3, 0.0, 1.0);
+  float L = min(floor(ph * 5.0), 4.0), n = 24.0 * exp2(L);                      // the level this tile has reached
+  vec2 gL = vec2(n, max(3.0, floor(n * ar + .5))), tL = floor(vQ * gL), fL = fract(vQ * gL), cqL = (tL + .5) / gL;
+  vec3 bL = textureLod(uA, mix(vUV.xy, vUV.zw, vec2(cqL.x, 1.0 - cqL.y)), max(log2(352.0 / gL.x), sl)).rgb;
+  vec3 b1 = textureLod(uA, mix(vUV.xy, vUV.zw, vec2((t1.x + .5) / g1.x, 1.0 - (t1.y + .5) / g1.y)), max(log2(352.0 / g1.x), sl)).rgb;
+  vec3 full = textureLod(uA, vU, max(sl, 0.0)).rgb;
+  float hL = h21(tL + vI * 311.9), pptL = 1.0 / max(fwidth(vQ.x * gL.x), 1e-4), gw = .05;
+  float inL = step(gw, fL.x) * step(fL.x, 1.0 - gw) * step(gw, fL.y) * step(fL.y, 1.0 - gw);
+  vec3 c; float gap = 0.0;
+  if (on) c = texture(uA, vU).rgb;
+  else if (uSrc < .001 || ph <= 0.0) { vec3 t = uSrc < .001 ? full : b1; c = mix(vec3(dot(t, vec3(.3, .59, .11))), vec3(1.0), .25); }
+  else if (ph < .999) { c = clamp((bL - .5) * (1.16 - .03 * L) + .5, 0.0, 1.0) * (.92 + .16 * hL * (1.0 - L / 5.0)); gap = (1.0 - inL) * clamp(pptL / 3.0 - .5, 0.0, 1.0); }
+  else c = full;
+  if (!on && uSrc < .999 && ph > 0.0) c = mix(mix(vec3(dot(b1, vec3(.3, .59, .11))), vec3(1.0), .25), c, uSrc);   // back to grey as the scene leaves
+  c = mix(c, vec3(.03), gap * .9);
+  c = flip(c); float fr = (any(lessThan(vQ, vec2(.008, .011))) || any(greaterThan(vQ, vec2(.992, .989)))) ? 1.0 : 0.0;
+  c = mix(c, flip(vec3(.82)), fr * uSrc);
+  c = (e && on) ? vT.rgb : c; o = vec4(c, max(vT.a, uSrc * .97)); }`.replace("PREFLIP", PRESENT ? "1.0" : "0.0"));
+const NR = REFS.length, IC = new Float32Array(NR * 3), IS = new Float32Array(NR * 2), IUV = new Float32Array(NR * 4), IT = new Float32Array(NR * 4).fill(1), ITt = new Float32Array(NR * 4);
+const CELL = 352, NCELL = 23, NCELLY = 23;                                // atlas 8096 x 8096: 23 x 23 cells of 352 px (hd/ images)
+REFS.forEach((r, k) => { IC.set(r.c, k * 3); IS.set([r.hw, r.hh], k * 2); const cx = k % NCELL, cy = Math.floor(k / NCELL), s = CELL / Math.max(r.w, r.h);
+  r.cw = r.w * s; r.ch = r.h * s; IUV.set([cx / NCELL, cy / NCELLY, (cx + r.cw / CELL) / NCELL, (cy + r.ch / CELL) / NCELLY], k * 4); });
+const VI = gl.createVertexArray(); gl.bindVertexArray(VI); const IBUF = [];
+[[IC, 3], [IS, 2], [IUV, 4], [IT, 4]].forEach(([d, n], loc) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, loc === 3 ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(loc, 1); IBUF.push(b); }); gl.bindVertexArray(null);
+const atlas = gl.createTexture(); let atlasReady = false;
+{ const cvA = document.createElement("canvas"); cvA.width = CELL * NCELL; cvA.height = CELL * NCELLY; const a2 = cvA.getContext("2d"); let left = NR;
+  REFS.forEach((r, k) => { const im = new Image(); im.onerror = () => { if (!im.fb) { im.fb = 1; im.src = r.d; return; } if (--left === 0) im.onload(); }; im.onload = () => { if (im.naturalWidth) a2.drawImage(im, (k % NCELL) * CELL, Math.floor(k / NCELL) * CELL, r.cw, r.ch);
+    if (--left === 0) { gl.bindTexture(gl.TEXTURE_2D, atlas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cvA); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); atlasReady = true; dirty = true; } }; im.src = `hd/i${String(k).padStart(3, "0")}.jpg`; }); }
+// stems: image -> its message; bars: Claude's web research for each message, outward from the ring
+const SL = [], BL = [];
+REFS.forEach(r => { const i = r.m; SL.push(r.c[0], r.c[1] - r.hh, r.c[2], LP[i * 3], LP[i * 3 + 1], LP[i * 3 + 2]); });
+for (let i = 0; i < NW; i++) { const a = ang(i), r0 = RING + 16, r1 = r0 + 7 * Math.sqrt(WEB[i]); BL.push(Math.cos(a) * r0, RY, Math.sin(a) * r0, Math.cos(a) * r1, RY, Math.sin(a) * r1); }
+const SC_ = new Float32Array(SL.length), BC = new Float32Array(BL.length);
+// leaders: each image back to the point on the part it belongs to
+const AL = []; REFS.forEach(r => { const a = r.anc || r.c; AL.push(...r.c, ...a); });
+const ALC = new Float32Array(AL.length), ALP = new Float32Array(AL), VA = vao([[ALP, 3, 1], [ALC, 3, 1]]);
+const SLA = new Float32Array(SL), VS = vao([[SLA, 3, 1], [SC_, 3, 1]]), VB = vao([[new Float32Array(BL), 3], [BC, 3, 1]]);
+function placeImages() {                                // move the images, their leaders and stems with the exploded parts
+  REFS.forEach((r, k) => { const c = eo(r.p, r.c); IC.set(c, k * 3); const a = r.anc ? eo(r.p, r.anc) : c; ALP.set(c, k * 6); ALP.set(a, k * 6 + 3); SLA.set([c[0], c[1] - r.hh, c[2]], k * 6); });
+  gl.bindBuffer(gl.ARRAY_BUFFER, IBUF[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, IC); gl.bindBuffer(gl.ARRAY_BUFFER, VA.bufs[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ALP);
+  gl.bindBuffer(gl.ARRAY_BUFFER, VS.bufs[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, SLA); }
+function sources() {                                     // colour the stems, bars and image frames by the words lit
+  REFS.forEach((r, k) => { const e = ORBP.get(r.m) || [LP[r.m * 3], LP[r.m * 3 + 1], LP[r.m * 3 + 2]]; SLA.set(e, k * 6 + 3); });
+  gl.bindBuffer(gl.ARRAY_BUFFER, VS.bufs[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, SLA);
+  const on = i => ON[i] === 1;
+  const any = cur.words.length || cur.all || cur.hold >= 0;
+  const mc = i => [MCOL[i * 3], MCOL[i * 3 + 1], MCOL[i * 3 + 2]];
+  REFS.forEach((r, k) => { const i = r.m, c = on(i) ? mc(i) : null;
+    ITt.set(c ? [...c, 1] : [0, 0, 0, (any ? .22 : .9) * (r.p < 0 ? .35 : 1)], k * 4); for (let e = 0; e < 2; e++) { SC_.set(c ? c : [.95, .95, .95], (k * 2 + e) * 3); ALC.set(r.anc ? c ? c : [.72, .72, .72] : [1, 1, 1], (k * 2 + e) * 3); } });
+  gl.bindBuffer(gl.ARRAY_BUFFER, VA.bufs[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ALC);
+  for (let i = 0; i < NW; i++) { const c = on(i) ? mc(i) : [.8, .8, .8]; BC.set(c, i * 6); BC.set(c, i * 6 + 3); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, VS.bufs[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, SC_); gl.bindBuffer(gl.ARRAY_BUFFER, VB.bufs[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, BC);
+  if (STILL) IT.set(ITt);
+}
+let fbo, tex, FW, FH, dpr = 1, dirty = true;
+function size() { const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
+  FW = cv.width = ov.width = Math.max(2, Math.round(r.width * dpr)); FH = cv.height = ov.height = Math.max(2, Math.round(r.height * dpr));
+  if (tex) gl.deleteTexture(tex); if (fbo) gl.deleteFramebuffer(fbo); tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, FLOAT ? gl.RGBA16F : gl.RGBA8, FW, FH, 0, gl.RGBA, FLOAT ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); dirty = true; }
+// ---------------------------------------------------------------- camera
+const HOME = {yaw: 0.65, pitch: 0.18, dist: 1500, tx: 0, ty: 300, tz: -10};
+const cam = {...HOME}; let M, EYE = [0, 0, 0];
+function mat() { const a = FW / FH, f = 1 / Math.tan(16 * Math.PI / 180), n = 5, fa = 9000;
+  const P = [f / a, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0], cp = Math.cos(cam.pitch);
+  if (!PRESENT) { P[8] = -2 * 100 * dpr / FW; P[9] = 2 * 110 * dpr / FH; }      // lens shift: centre the drawing in the room left by the list and the text
+  const e = [cam.tx + cam.dist * Math.sin(cam.yaw) * cp, cam.ty + cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * Math.cos(cam.yaw) * cp]; EYE = e;
+  let zx = e[0] - cam.tx, zy = e[1] - cam.ty, zz = e[2] - cam.tz, l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = zz, xz = -zx; l = Math.hypot(xx, xz); xx /= l; xz /= l; const yx = zy * xz, yy = zz * xx - zx * xz, yz = -zy * xx;
+  const V = [xx, yx, zx, 0, 0, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1];
+  const R = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) R[c * 4 + r] += P[k * 4 + r] * V[c * 4 + k]; M = new Float32Array(R); }
+function proj(x, y, z) { const w = M[3] * x + M[7] * y + M[11] * z + M[15]; if (w <= 0) return null;
+  return [((M[0] * x + M[4] * y + M[8] * z + M[12]) / w * .5 + .5) * FW, (1 - ((M[1] * x + M[5] * y + M[9] * z + M[13]) / w * .5 + .5)) * FH]; }
+// ---------------------------------------------------------------- state: what is lit
+const ON = new Uint8Array(NW), MCOL = new Float32Array(NW * 3);
+let cur = {words: [], all: false, hold: -1, parts: [], groups: []}, SC = null, si = -1;
+function light(words, hold = -1) {
+  const all = words === "*"; words = all ? [] : (words || []).filter(w => VOC.has(w)).slice(0, PAL.length);
+  LITt.fill(0); const g0 = Math.fround(hold >= 0 ? .9 : .8); ON.fill(0); MCOL.fill(0); for (let i = 0; i < NW * 3; i++) lBt[i] = g0;
+  const add = (arr, k, c, s) => { for (let q = 0; q < 3; q++) arr[k * 3 + q] += c[q] * s; };
+  const parts = new Map(), groups = [];
+  if (all) { for (const [, v] of VOC) { v.named.forEach(p => { for (let q = 0; q < 3; q++) LITt[p * 3 + q] = .5 * INK[q] + .25; });
+    v.msgs.forEach(i => { lBt.set([.35, .35, .35], i * 3); MCOL.set([.3, .3, .3], i * 3); ON[i] = 1; }); } }
+  const GW = [0, .38, .7, 1], cnt = new Float32Array(NLY), namedAny = new Uint8Array(NLY);
+  words.forEach(w => VOC.get(w).named.forEach(p => namedAny[p] = 1));
+  const reach = w => [...grade(w)].filter(([p]) => VOC.get(w).named.has(p) || !namedAny[p]);   // a part one word names keeps that word's colour
+  words.forEach(w => reach(w).forEach(([p]) => cnt[p]++));
+  words.forEach((w, k) => { const v = VOC.get(w), c = PAL[k], g = new Map(reach(w)), ms = v.msgs;
+    const mid = RM[ms[Math.floor(ms.length / 2)]];                     // a part named only: the date the word was mostly said
+    g.forEach((gg, p) => { const pc = c;   // worked on: the date of the last message
+      add(LITt, p, pc, GW[gg] / cnt[p]); if (!parts.has(p) || parts.get(p)[1] < gg) parts.set(p, [pc, gg]); });
+    v.msgs.forEach(i => { lBt.set(c.map(x => x * .45 + .55), i * 3); MCOL.set(c, i * 3); ON[i] = 1; });          // the ground dot pales: the message has risen to its orbit
+    groups.push({c, ms: v.msgs, g}); });
+  // with more than one word lit, the tower's skin (curtain wall, facade study, balconies, verandas) shows as a faint outline so what is inside reads
+  if (words.length > 1) for (let p = 0; p < NLY; p++) if (SKIN[p]) for (let q = 0; q < 3; q++) LITt[p * 3 + q] *= .3;
+  if (hold >= 0) { const c = PAL[0]; lBt.set(c, hold * 3); MCOL.set(c, hold * 3); ON[hold] = 1;
+    const g = new Map(); MT[hold].forEach(x => { const v = VOC.get(x); if (v) v.named.forEach(p => g.set(p, 1)); });
+    M2W[hold].forEach(p => g.set(p, CHG[p].has(hold) ? 3 : 2));
+    g.forEach((gg, p) => { add(LITt, p, c, [0, .38, .7, 1][gg]); parts.set(p, [c, gg]); }); groups.push({c, ms: [hold], g}); }
+  orbits(words, groups); cur = {words, all, hold, parts: [...parts].map(([p, [c, w]]) => [p, c, w]), groups}; threads(groups); sources();
+  if (STILL) { LIT.set(LITt); lB.set(lBt); thA = 1; } dirty = true; list();
+}
+// ---------------------------------------------------------------- frame
+const clockStart = performance.now(); let srcK = 0, srcR = 0;
+function frame() {
+  let mv = false;
+  for (let p = 0; p < NLY * 3; p++) { const d = LITt[p] - LIT[p]; if (Math.abs(d) > .002) { LIT[p] += d * .1; mv = true; } else LIT[p] = LITt[p]; }
+  for (let i = 0; i < NW * 3; i++) { const d = lBt[i] - lB[i]; if (Math.abs(d) > .002) { lB[i] += d * .1; mv = true; } else lB[i] = lBt[i]; }
+  if (thA < 1) { thA = Math.min(1, thA + .03); mv = true; }
+  for (let k = 0; k < NR * 4; k++) { const d = ITt[k] - IT[k]; if (Math.abs(d) > .002) { IT[k] += d * .12; mv = true; } else IT[k] = ITt[k]; }
+  { const st = SC && SC.big === "the sources." ? 1 : 0; if (STILL) { srcK = st; srcR = 9; } else { if (Math.abs(st - srcK) > .002) { srcK += (st - srcK) * .035; mv = true; } else srcK = st;
+    if (st) { const r = (performance.now() - sT0) * SPEED / 7500; if (r < 1.2) mv = true; srcR = r; } } }
+  if (SC && camStep()) mv = true;
+  if (Math.abs(EXPt - EXP) > .001) { EXP += (EXPt - EXP) * .07; if (Math.abs(EXPt - EXP) < .002) EXP = EXPt; placeImages(); threads(cur.groups, true); mv = true; }
+  if (!SC && CAMT) { let far = 0; for (const p in CAMT) { cam[p] += (CAMT[p] - cam[p]) * .07; far = Math.max(far, Math.abs(CAMT[p] - cam[p])); } if (far < .5) CAMT = null; mv = true; }
+  if (!mv && !dirty) return; dirty = false; mat();
+  for (let p = 0; p < NLY; p++) { LRG[p * 4] = LIT[p * 3]; LRG[p * 4 + 1] = LIT[p * 3 + 1]; LRG[p * 4 + 2] = LIT[p * 3 + 2]; LRG[p * 4 + 3] = BASEW[p]; }
+  gl.bindTexture(gl.TEXTURE_2D, litTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NLY, 1, gl.RGBA, gl.FLOAT, LRG);
+  gl.bindBuffer(gl.ARRAY_BUFFER, VLt.bufs[1]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lB);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, FW, FH); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.BLEND);
+  gl.useProgram(P_TOWER.p); gl.uniformMatrix4fv(P_TOWER.U.uM, false, M); gl.uniform1f(P_TOWER.U.uBase, cur.words.length || cur.all || cur.hold >= 0 ? .16 : .24);
+  const cutOn = SC ? !!SC.cut : CUT; gl.uniform1f(P_TOWER.U.uCut, cutOn ? 1 : 0); gl.uniform3f(P_TOWER.U.uCutC, TC[0], TC[1], TC[2]); gl.uniform3f(P_TOWER.U.uEye, ...EYE); gl.uniform2f(P_TOWER.U.uFog, cam.dist * .9, cam.dist * 2.6);
+  gl.uniform3f(P_TOWER.U.uCutN, Math.sin(cam.yaw), 0, Math.cos(cam.yaw));
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, offTex); gl.uniform1i(P_TOWER.U.uOffT, 1); gl.uniform1f(P_TOWER.U.uExp, EXP);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, litTex); gl.uniform1i(P_TOWER.U.uLit, 0); gl.bindVertexArray(VT.v);
+  for (const pass of [0, 1]) { gl.uniform1f(P_TOWER.U.uPass, pass); gl.drawArrays(gl.LINES, 0, NS * 2); }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(P_LINE.p); gl.uniformMatrix4fv(P_LINE.U.uM, false, M);
+  gl.uniform1f(P_LINE.U.uA, 1); gl.uniform1f(P_LINE.U.uDash, 0); gl.uniform2f(P_LINE.U.uOff, 0, 0); gl.bindVertexArray(VR.v); gl.drawArrays(gl.LINES, 0, RL.length / 3);
+  gl.bindVertexArray(VB.v); gl.drawArrays(gl.LINES, 0, NW * 2); gl.uniform1f(P_LINE.U.uA, .8); gl.bindVertexArray(VS.v); gl.drawArrays(gl.LINES, 0, NR * 2);
+  gl.uniform1f(P_LINE.U.uA, .55); gl.bindVertexArray(VA.v); gl.drawArrays(gl.LINES, 0, NR * 2);
+  if (atlasReady) { gl.useProgram(P_IMG.p); gl.uniformMatrix4fv(P_IMG.U.uM, false, M); gl.uniform3f(P_IMG.U.uR, Math.cos(cam.yaw), 0, -Math.sin(cam.yaw));
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(P_IMG.U.uA, 0); gl.uniform1f(P_IMG.U.uSrc, srcK); gl.uniform1f(P_IMG.U.uRev, srcR); gl.uniform1f(P_IMG.U.uN, NR);
+    gl.bindBuffer(gl.ARRAY_BUFFER, IBUF[3]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, IT); gl.bindVertexArray(VI); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, NR); gl.useProgram(P_LINE.p); }
+  const px = [2 / FW, 2 / FH];
+  for (let g = 1; g < 4; g++) { const T = TH[g]; if (!T) continue; const nl = T.n / 2; gl.bindVertexArray(T.v);
+    gl.uniform1f(P_LINE.U.uDash, g === 1 ? 9 : 0); gl.uniform1f(P_LINE.U.uA, thA * (g === 1 ? Math.min(.35, 3 / nl ** .5) : g === 2 ? Math.min(.6, 6 / nl ** .5) : .95));
+    const offs = g === 3 ? [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]] : [[0, 0]];
+    for (const [a, b] of offs) { gl.uniform2f(P_LINE.U.uOff, a * px[0] * dpr, b * px[1] * dpr); gl.drawArrays(gl.LINES, 0, T.n); } }
+  gl.uniform2f(P_LINE.U.uOff, 0, 0); gl.uniform1f(P_LINE.U.uDash, 0);
+  if (VO) { gl.uniform1f(P_LINE.U.uA, .85 * thA); gl.bindVertexArray(VO.v); gl.drawArrays(gl.LINES, 0, VO.n); }
+  if (VOd) { gl.uniform1f(P_LINE.U.uDash, 7); gl.uniform1f(P_LINE.U.uA, .7 * thA); gl.bindVertexArray(VOd.v); gl.drawArrays(gl.LINES, 0, VOd.n); gl.uniform1f(P_LINE.U.uDash, 0); }
+  gl.useProgram(P_PT.p); gl.uniformMatrix4fv(P_PT.U.uM, false, M); gl.uniform1f(P_PT.U.uS, 7 * FH / 2 / Math.tan(16 * Math.PI / 180));
+  gl.bindVertexArray(VLt.v); gl.drawArrays(gl.POINTS, 0, NW);
+  if (VOp) { gl.bindVertexArray(VOp.v); gl.drawArrays(gl.POINTS, 0, VOp.n); }
+  gl.disable(gl.BLEND);
+  overlay();
+}
+function loop() { frame(); requestAnimationFrame(loop); }
+// ---------------------------------------------------------------- overlay: the word, the parts it reaches, named where they are
+const MONO = "ui-monospace,Menlo,Consolas,monospace", SANS = '"Helvetica Neue",Helvetica,Arial,sans-serif';
+function overlay() {
+  o2.setTransform(1, 0, 0, 1, 0, 0); o2.clearRect(0, 0, FW, FH); const u = FH / 1080;
+  BAR = 0; const SUB = "20,20,20"; LX = PRESENT ? 0 : 200 * dpr; TOPY = PRESENT ? 0 : (document.querySelector("main").getBoundingClientRect().bottom + 14) * dpr;                                    // full 16:9 frame, ink on the ground
+  o2.font = `${Math.round(12 * u)}px ${SANS}`; o2.fillStyle = "rgba(20,20,20,.5)"; o2.textAlign = "center"; o2.textBaseline = "middle";
+  for (const [m, a] of MONTHS) { const p = proj(Math.cos(a) * (RING + 40), RY, Math.sin(a) * (RING + 40)); if (p) o2.fillText(m, p[0], p[1]); }
+  if (EXP > .02) { o2.save(); o2.setLineDash([3 * u, 4 * u]); o2.lineWidth = 1 * u; o2.strokeStyle = `rgba(20,20,20,${.22 * EXP})`; o2.beginPath();
+    for (let p = 0; p < NLY; p++) if (SYSI[p] >= 0) { const a = proj(...CEN[p]), b = proj(...ec(p)); if (a && b) { o2.moveTo(...a); o2.lineTo(...b); } } o2.stroke(); o2.setLineDash([]);
+    o2.font = `900 ${Math.round(13 * u)}px ${SANS}`; o2.textAlign = "center"; o2.textBaseline = "bottom"; o2.fillStyle = `rgba(20,20,20,${.85 * EXP})`;
+    for (const [n, q] of SYSL) { const a = proj(...q); if (a) o2.fillText(n, a[0], a[1]); } o2.restore(); }
+  o2.globalAlpha = fadeIn(1.6, 1.2); annotate(u); if (cur.words.length || cur.hold >= 0) legend(u); o2.globalAlpha = 1; selector(u);
+  { const g = o2.createLinearGradient(0, FH - 190 * u, 0, FH - 120 * u); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,.9)");   // the ground rises behind the caption
+    o2.fillStyle = g; o2.fillRect(0, FH - 190 * u, FW * .62, 190 * u); }
+  o2.globalAlpha = fadeIn(.5, .9);
+  // caption
+  const small = SC && SC.small || capSmall(); o2.textAlign = "left"; o2.textBaseline = "alphabetic";
+  const YB = FH - 104 * u;
+  const lead = SC && SC.big || (cur.words.length ? cur.words.join(" + ") + "." : cur.all ? "every word." : cur.hold >= 0 ? "one message." : "");
+  const lit = c => css(c);
+  o2.font = `900 ${Math.round(30 * u)}px ${SANS}`; o2.fillStyle = `rgb(${SUB})`;      // bold run-in lead, each word in its ink
+  if (!(SC && SC.big) && cur.words.length) { let x = LX + 52 * u; cur.words.forEach((w, k) => { const s = w + (k < cur.words.length - 1 ? " + " : "."), sw = o2.measureText(w).width;
+    o2.fillStyle = lit(PAL[k]); o2.fillText(w, x, YB + 10 * u); o2.fillStyle = `rgb(${SUB})`; o2.fillText(s.slice(w.length), x + sw, YB + 10 * u); x += o2.measureText(s).width; }); }
+  else o2.fillText(lead, LX + 52 * u, YB + 10 * u);
+  const c = [null, small], third = SC && SC.small && cur.words.length ? capSmall() : capOut();
+  if (third) { o2.font = `${Math.round(15 * u)}px ${SANS}`; o2.fillStyle = `rgba(${SUB},.6)`; o2.fillText(third, LX + 54 * u, FH - 44 * u); }
+  o2.font = `${Math.round(17 * u)}px ${SANS}`; o2.fillStyle = `rgba(${SUB},.82)`; o2.fillText(c[1], LX + 54 * u, FH - 70 * u);
+  o2.globalAlpha = 1; o2.textAlign = "right"; o2.font = `${Math.round(12 * u)}px ${SANS}`; o2.fillStyle = `rgba(${SUB},.55)`;
+  o2.fillText(`words on the tower · completerhino.3dm, ${NLY} layers · ${fmt(NW)} messages on the ring, Sep → Dec`, FW - 40 * u, 40 * u);
+  if (SC) for (let i = 0; i < SCENES.length; i++) { o2.fillStyle = i === si ? `rgb(${SUB})` : `rgba(${SUB},.25)`; o2.fillRect(FW - 40 * u - (SCENES.length - i) * 14 * u, FH - 50 * u, 9 * u, 2 * u); }
+}
+// ---------------------------------------------------------------- the selector: as the film plays, it steps through what is on screen,
+// a part, the message that reached it and the image beside it, one at a time (in place of a hover nobody will make in the room)
+let ANN = [], SELP = -1, SELC = {key: ""};
+const IMG = new Map(), imgOf = r => { let im = IMG.get(r); if (!im) { im = new Image(); im.onload = () => { dirty = true; }; im.src = r.d; IMG.set(r, im);
+  const big = new Image(); big.onload = () => { IMG.set(r, big); dirty = true; }; big.src = `hd/big/i${String(REFS.indexOf(r)).padStart(3, "0")}.jpg`; } return im; };   // the 1024 px copy replaces the thumbnail once loaded
+const spread = (a, n) => a.length <= n ? a : Array.from({length: n}, (_, k) => a[Math.floor((k + .5) * a.length / n)]);
+function selItems() {
+  const key = si + "|" + cur.words.join() + "|" + ANN.map(x => x[0]).join();
+  if (SELC.key === key) return SELC.items;
+  let it = [];
+  if (cur.words.length) { const all = cur.words.flatMap(w => VOC.get(w).msgs);
+    it = ANN.map(([p, col]) => { const ms = all.filter(m => M2W[m].has(p)).sort((a, b) => a - b), rs = ONP.get(p) || [];
+      const r = rs.filter(r => ms.includes(r.m)).pop() || rs[rs.length - 1] || null;
+      const m = ms.length ? ms[ms.length - 1] : r ? r.m : (all.find(m => [...MT[m]].some(x => new Set(LT[p]).has(x))) ?? -1);
+      return {p, col, m, r}; }); }
+  else if (SC && (SC.big === "the sources." || cur.all)) it = spread(REFS.filter(r => r.p >= 0).sort((a, b) => a.t < b.t ? -1 : 1), 10).map(r => ({p: r.p, col: INK, m: r.m, r}));
+  else if (SC && SC.big === "the words.") it = spread([...Array(NW).keys()].filter(i => OUT[i] === 0), 8).map(m => ({p: -1, col: INK, m, r: REFS.find(r => r.m === m) || null}));
+  else it = spread([...ONP.keys()].filter(p => isTower(LY[p])).sort((a, b) => CEN[a][1] - CEN[b][1]), 6).map(p => ({p, col: INK, m: -1, r: (ONP.get(p) || [])[0] || null}));
+  SELC = {key, items: it}; return it;
+}
+function wrap(s, w, n) { const out = []; let line = ""; for (const x of s.split(" ")) { const tt = line ? line + " " + x : x;
+  if (o2.measureText(tt).width > w && line) { out.push(line); line = x; if (out.length === n) break; } else line = tt; }
+  if (out.length < n && line) out.push(line); else if (out.length === n) out[n - 1] = out[n - 1].replace(/\s*\S*$/, " …"); return out; }
+function selector(u) {
+  SELP = -1; if (!PRESENT || !SC) return;
+  const items = selItems(), t = STILL ? 2.4 : (performance.now() - sT0) * SPEED / 1000, T0 = 1.8, STEP = 1.4;
+  if (!items.length || t < T0) return;
+  const k = Math.floor((t - T0) / STEP), f = ((t - T0) % STEP) / STEP, s = items[k % items.length];
+  SELP = s.p; o2.save(); o2.globalAlpha = STILL ? 1 : Math.min(1, f * 6, (1 - f) * 10 + .15);
+  const ink = css(s.col), dark = "#141414";
+  // the part, boxed where it stands
+  if (s.p >= 0) { const b = BB[s.p], C = [0, 1, 2, 3, 4, 5, 6, 7].map(i => proj(...eo(s.p, [b[i & 1 ? 3 : 0], b[i & 2 ? 4 : 1], b[i & 4 ? 5 : 2]])));
+    o2.strokeStyle = ink; o2.lineWidth = 1.4 * u; o2.setLineDash([]); o2.beginPath();
+    for (const [a, c] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) if (C[a] && C[c]) { o2.moveTo(...C[a]); o2.lineTo(...C[c]); }
+    o2.stroke(); const top = C.filter(Boolean).sort((a, b) => a[1] - b[1])[0];
+    if (top) { o2.font = `900 ${Math.round(14 * u)}px ${SANS}`; o2.fillStyle = ink; o2.textAlign = "left"; o2.textBaseline = "bottom";
+      o2.fillText(LY[s.p].leaf.replace(/\s*\([^)]*\)\s*$/, ""), top[0] + 6 * u, top[1] - 6 * u); } }
+  // the message on the ring, circled
+  const mp = s.m >= 0 ? proj(LP[s.m * 3], LP[s.m * 3 + 1], LP[s.m * 3 + 2]) : null;
+  if (mp) { o2.strokeStyle = dark; o2.lineWidth = 1.2 * u; o2.beginPath(); o2.arc(mp[0], mp[1], 9 * u, 0, 7); o2.stroke(); }
+  // the card: the image as sent or opened, and the message in Noah's words
+  if (s.m < 0 && !s.r) { o2.restore(); return; }
+  const cx = 52 * u, cw = 360 * u, im = s.r ? imgOf(s.r) : null, ih = im && im.complete && im.naturalWidth ? Math.min(210 * u, cw * im.naturalHeight / im.naturalWidth) : 0;
+  const iw = ih ? ih * im.naturalWidth / im.naturalHeight : 0;
+  o2.font = `${Math.round(13 * u)}px ${SANS}`; const q = s.m >= 0 ? wrap("“" + W[s.m].w.replace(/\[pasted text, \d+ lines\]/g, "").replace(/\s+/g, " ").trim() + "”", cw, 3) : [];
+  const chH = ih + (ih ? 10 * u : 0) + 18 * u + q.length * 17 * u, cy = FH - 205 * u - chH;
+  o2.fillStyle = "rgba(255,255,255,.93)"; o2.fillRect(cx - 10 * u, cy - 10 * u, cw + 20 * u, chH + 16 * u);
+  if (ih) { if (PRESENT) o2.filter = "invert(1) hue-rotate(180deg)"; o2.drawImage(im, cx, cy, iw, ih); o2.filter = "none"; }
+  let y = cy + ih + (ih ? 10 * u : 0); o2.textAlign = "left"; o2.textBaseline = "top";
+  const when = s.m >= 0 ? W[s.m].t : s.r.t, what = s.r ? s.r.kind === "sent" ? "image Noah sent" : s.r.kind === "render" ? "render checked" : "reference opened" : "message";
+  o2.font = `900 ${Math.round(12 * u)}px ${SANS}`; o2.fillStyle = ink; o2.fillText(`${when}  ·  ${what}`, cx, y); y += 18 * u;
+  o2.font = `${Math.round(13 * u)}px ${SANS}`; o2.fillStyle = dark; for (const l of q) { o2.fillText(l, cx, y); y += 17 * u; }
+  // leaders: from the card to the image on the building, and to the message on the ring
+  const ip = s.r && s.r.c ? proj(...eo(s.r.p, s.r.c)) : null; o2.strokeStyle = ink; o2.lineWidth = 1 * u;
+  for (const [P, yy] of [[ip, cy + (ih || 20 * u) / 2], [mp, cy + chH - 8 * u]]) if (P) { o2.beginPath(); o2.moveTo(cx + Math.max(iw, 200 * u) + 14 * u, yy); o2.lineTo(cx + cw + 30 * u, yy); o2.lineTo(P[0], P[1]); o2.stroke(); }
+  o2.restore();
+}
+function counts(w) { const g = [0, 0, 0, 0]; grade(w).forEach(x => g[x]++); return g; }
+const MARK = ["", "name", "code", "changed"];
+function annotate(u) {
+  // orbit labels: name, height and radius at the orbit's right-hand point; the height written beside the dashed height line
+  o2.textBaseline = "middle";
+  for (const o of ORB) { let best = null; for (let k = 0; k < 72; k++) { const a = k / 72 * Math.PI * 2, q = proj(TC[0] + Math.cos(a) * o.r, o.y, TC[2] + Math.sin(a) * o.r); if (q && (!best || q[0] < best[0])) best = q; }
+    const col = css(o.c, .9 * thA);
+    if (best) { o2.font = `${Math.round(13 * u)}px ${SANS}`; o2.textAlign = "right"; o2.fillStyle = col; o2.fillText(`${o.w}  ·  orbit r ${Math.round(o.r)}′`, best[0] - 10 * u, best[1]); }
+    const a0 = -Math.PI / 2, m = proj(TC[0] + Math.cos(a0) * o.r, o.y / 2, TC[2] + Math.sin(a0) * o.r);
+    if (m) { o2.font = `${Math.round(11 * u)}px ${SANS}`; o2.textAlign = "right"; o2.fillStyle = col; o2.fillText(`z ${Math.round(o.y)}′`, m[0] - 8 * u, m[1]); } }
+  // numbered callouts: each lit part gets a number where it is and a note in the right margin
+  const many = cur.words.length > 1, N = cur.hold >= 0 ? 8 : many ? Math.min(14, 4 + 3 * cur.words.length) : 10;
+  const pick = cur.parts.slice().sort((a, b) => b[2] - a[2] || LY[b[0]].n - LY[a[0]].n).map(x => [...x, proj(...ec(x[0]))]).filter(x => x[3]).slice(0, N);
+  pick.sort((a, b) => a[3][1] - b[3][1]); ANN = pick; const GA = o2.globalAlpha;
+  const x0 = FW - 420 * u, y0 = BAR ? BAR + 40 * u : 96 * u + (PRESENT ? 0 : 20 * u), dy = Math.min(48 * u, (FH - 2 * BAR - (BAR ? 190 : 330) * u) / Math.max(1, pick.length));
+  pick.forEach(([p, col, g, q], n) => { o2.globalAlpha = GA * (SELP < 0 || SELP === p ? 1 : .28); const y = y0 + n * dy, cc = css(col, .95), cl = css(col, .6);
+    o2.strokeStyle = cl; o2.lineWidth = 1 * u; o2.setLineDash(g === 1 ? [3 * u, 3 * u] : []);
+    o2.beginPath(); o2.moveTo(q[0], q[1]); o2.lineTo(x0 - 40 * u, y); o2.lineTo(x0 - 14 * u, y); o2.stroke(); o2.setLineDash([]);
+    for (const [cx, cy, r] of [[q[0], q[1], 7 * u], [x0, y, 10 * u]]) { o2.beginPath(); o2.arc(cx, cy, r, 0, Math.PI * 2); o2.fillStyle = "rgba(255,255,255,.95)"; o2.fill(); o2.strokeStyle = cc; o2.stroke();
+      o2.fillStyle = cc; o2.font = `${Math.round(r * 1.15)}px ${SANS}`; o2.textAlign = "center"; o2.fillText(n + 1, cx, cy + .5 * u); }
+    let s = LY[p].leaf.replace(/\s*\((?:v\d+[^)]*|[^)]*)\)\s*$/, ""); if (s.length > 40) s = s.slice(0, 39) + "…";
+    o2.textAlign = "left"; o2.font = `${Math.round(13 * u)}px ${SANS}`; o2.fillStyle = cc; o2.fillText(s, x0 + 18 * u, y - 7 * u);
+    const top = LY[p].top.split(" (")[0], notes = (cur.hold >= 0 ? [["this message", cur.hold]] : cur.words.map(w => [w, -1])).map(([w, h]) => {
+      const gg = h >= 0 ? g : grade(w).get(p); if (!gg) return ""; const ms = h >= 0 ? [h] : VOC.get(w).msgs, nm = ms.filter(m => M2W[m].has(p)).length;
+      return `${w}: ${MARK[gg]}${nm ? ", " + nm + " msg" + (nm > 1 ? "s" : "") : ""}`; }).filter(Boolean).join("   ");
+    o2.font = `${Math.round(11 * u)}px ${SANS}`; o2.fillStyle = "rgba(20,20,20,.5)"; let s2 = `${top}  ·  ${notes}`; if (s2.length > 64) s2 = s2.slice(0, 63) + "…"; o2.fillText(s2, x0 + 18 * u, y + 8 * u); });
+  o2.globalAlpha = GA;
+  // sparklines: when each lit word was said, week by week, Sep 17 to Dec 10
+  const WK = Math.ceil((t1 - t0) / 6048e5), sx = LX + 52 * u, sw = 250 * u, sh = 22 * u;
+  cur.words.forEach((w, k) => { const v = VOC.get(w), b = new Array(WK).fill(0), y = BAR + TOPY + 64 * u + k * 58 * u, c = css(PAL[k]);
+    v.msgs.forEach(i => b[Math.min(WK - 1, Math.floor((Date.parse(W[i].t.replace(" ", "T")) - t0) / 6048e5))]++); const mx = Math.max(...b, 1);
+    o2.font = `900 ${Math.round(13 * u)}px ${SANS}`; o2.textAlign = "left"; o2.fillStyle = c; o2.fillText(w, sx, y);
+    v.msgs.forEach(i => { const X = sx + (Date.parse(W[i].t.replace(" ", "T")) - t0) / (t1 - t0) * sw; o2.fillStyle = css(PAL[k]); o2.fillRect(X - .8 * u, y + 12 * u + sh + 3 * u, 1.6 * u, 4 * u); });
+    o2.strokeStyle = c; o2.lineWidth = 1 * u; o2.beginPath(); b.forEach((n, j) => { const X = sx + j / (WK - 1) * sw, Y = y + 12 * u + sh - n / mx * sh; j ? o2.lineTo(X, Y) : o2.moveTo(X, Y); }); o2.stroke();
+    const jm = b.indexOf(mx); o2.fillStyle = c; o2.beginPath(); o2.arc(sx + jm / (WK - 1) * sw, y + 12 * u, 2.5 * u, 0, 7); o2.fill();
+    const gc = counts(w); o2.font = `${Math.round(11 * u)}px ${SANS}`; o2.fillStyle = "rgba(20,20,20,.55)";
+    o2.fillText(`${v.msgs.length} msgs, most in wk of ${new Date(t0 + jm * 6048e5).toLocaleDateString("en-US", {month: "short", day: "numeric"})}  ·  changed ${gc[3]}  code ${gc[2]}  name ${gc[1]}`, sx + sw + 14 * u, y + 12 * u + sh / 2); });
+  if (cur.words.length) { o2.font = `${Math.round(10 * u)}px ${SANS}`; o2.fillStyle = "rgba(20,20,20,.35)"; const yb = BAR + TOPY + 64 * u + cur.words.length * 58 * u - 4 * u;
+    o2.textAlign = "left"; o2.fillText("17 Sep", sx, yb); o2.textAlign = "right"; o2.fillText("10 Dec", sx + sw, yb); }
+  o2.textBaseline = "alphabetic";
+}
+function capSmall() {
+  if (cur.hold >= 0) { let s = W[cur.hold].w.replace(/\s+/g, " "); if (s.length > 90) s = s.slice(0, 89) + "…"; return `${W[cur.hold].t} · “${s}”`; }
+  if (cur.all) return `every word Noah used that names a part of the tower`;
+  if (!cur.words.length) return `${fmt(NS)} lines from ${NLY} layers`;
+  if (cur.words.length === 1) { const g = counts(cur.words[0]), n = g[1] + g[2] + g[3];
+    return `reaches ${n} part${n > 1 ? "s" : ""}:  ${g[3]} changed in the next saved model,  ${g[2]} Claude's code worked on,  ${g[1]} share the name only`; }
+  return cur.words.map(w => { const g = counts(w); return `${w}: changed ${g[3]}, code ${g[2]}, name ${g[1]}`; }).join("     ");
+}
+function srcs(ms) { const S = new Set(ms), n = k => REFS.filter(r => r.kind === k && S.has(r.m)).length, ln = ms.reduce((s, m) => s + URLS[m], 0), wb = ms.reduce((s, m) => s + WEB[m], 0);
+  return `with them: ${n("sent")} images Noah sent, ${n("ref")} references opened, ${n("render")} renders checked, ${ln} links, ${fmt(wb)} web searches and pages read`; }
+function capOut() {                                                  // what the word's messages led to
+  if (cur.hold >= 0) return `this message ${OUTN[OUT[cur.hold]]}   ·   ` + srcs([cur.hold]);
+  if (!cur.words.length) return "";
+  if (cur.words.length === 1) { const ms = VOC.get(cur.words[0]).msgs, o = [0, 0, 0, 0]; ms.forEach(m => o[OUT[m]]++);
+    return `${ms.length} messages: ` + o.map((n, k) => n ? `${n} ${OUTN[k]}` : "").filter(Boolean).join(", ") + "   ·   " + srcs(ms); }
+  return "messages that worked on the model:  " + cur.words.map(w => { const ms = VOC.get(w).msgs; return `${w} ${ms.filter(m => OUT[m] === 0).length} of ${ms.length}`; }).join("   ");
+}
+function legend(u) {
+  const x = FW - 330 * u, y0 = FH - BAR - (BAR ? 100 : 150) * u; o2.font = `${Math.round(13 * u)}px ${SANS}`; o2.textAlign = "left"; o2.textBaseline = "middle";
+  [["shares the name only", [4 * u, 5 * u], 1, .55], ["Claude's code worked on it", [], 1, .75], ["changed in the next saved model", [], 3, 1]].forEach(([s, dash, lw, a], k) => {
+    const y = y0 + k * 22 * u; o2.strokeStyle = `rgba(20,20,20,${a})`; o2.lineWidth = lw * u; o2.setLineDash(dash);
+    o2.beginPath(); o2.moveTo(x, y); o2.lineTo(x + 40 * u, y); o2.stroke(); o2.fillStyle = `rgba(20,20,20,${a})`; o2.fillText(s, x + 52 * u, y); });
+  o2.setLineDash([]);
+  o2.fillStyle = "rgba(20,20,20,.4)"; o2.font = `${Math.round(11 * u)}px ${SANS}`;
+  if (GR.saves.length) o2.fillText(`${GR.saves.length} saved models, ${GR.saves[0].d} – ${GR.saves[GR.saves.length - 1].d}; earlier code can reach "code" at most`, x, y0 + 66 * u);
+  o2.textBaseline = "alphabetic";
+}
+// ---------------------------------------------------------------- the presentation
+const pick = ws => ws.filter(w => VOC.has(w) && VOC.get(w).named.size);
+const SEQ = pick(["metro", "core", "facade", "stair"]);
+const camFor = w => { const ps = [...VOC.get(w).named]; let b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+  for (const p of ps) { const q = BB[p]; if (!isTower(LY[p]) && ps.some(pp => isTower(LY[pp]))) continue; for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], q[k]); b[k + 3] = Math.max(b[k + 3], q[k + 3]); } }
+  const span = Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]); return {yaw: 0.65, pitch: .16, dist: Math.min(2400, Math.max(500, span * 2.2)), tx: (b[0] + b[3]) / 2, ty: (b[1] + b[4]) / 2, tz: (b[2] + b[5]) / 2}; };
+const MV = (a, b) => ({a: {...HOME, ...a}, b: {...HOME, ...b}});
+const SCENES = [
+  {dur: 8, ...MV({yaw: -.25, pitch: -.1, dist: 620, ty: 90}, {yaw: .3, pitch: .1, dist: 1450, ty: 380}), words: [], big: "the tower.", small: `completerhino.3dm, 9 Dec: ${NLY} layers drawn as ${fmt(NS)} construction lines`},
+  {dur: 11, ...MV({yaw: -.15, pitch: .16, dist: 1250, ty: 300}, {yaw: -.55, pitch: .26, dist: 1400, ty: 260}), words: [], big: "the sources.", small: `${NR} images behind the model, each set beside the part its message reached, in time order up or along it, with a leader back to the part; ${REFS.filter(r => r.p < 0).length} that reached no part stay faint on the outer ring`},
+  {dur: 9, ...MV({yaw: .2, pitch: .4, dist: 1900}, {yaw: .75, pitch: .72, dist: 1650}), words: [], big: "the words.", small: `${fmt(NW)} messages Noah typed, a dot each on a ring round the base, Sep 17 to Dec 10 clockwise`},
+  ...SEQ.map((w, k) => { if (!k) { const m = camFor(w), b = {...m, dist: m.dist * 1.3}; return {dur: 11, a: {...b, yaw: b.yaw - .35, dist: b.dist * 1.15, pitch: b.pitch + .08}, b, words: [w]}; }
+    return {dur: 9, ...MV({yaw: .5 + .14 * k, dist: 1650 + 40 * k, pitch: .2}, {yaw: .72 + .14 * k, dist: 1520 + 40 * k, pitch: .16}), words: SEQ.slice(0, k + 1)}; }),
+  {dur: 11, a: {yaw: .95, pitch: .2, dist: 1250, tx: TC[0], ty: 160, tz: TC[2]}, b: {yaw: 1.3, pitch: .1, dist: 980, tx: TC[0], ty: 140, tz: TC[2]}, cut: true, words: SEQ},
+  {dur: 12, ...MV({yaw: 1.1, pitch: .1, dist: 1500}, {yaw: 1.7, pitch: .34, dist: 2300, ty: 360}), words: "*", big: "every word.", small: `${VOC.size} words Noah used are names of parts; together they reach all ${NLY} layers`},
+];
+let sT0 = 0, from = null, timer = null, BAR = 0, LX = 0, TOPY = 0;
+const sm = x => .5 - .5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));
+function camStep() { const now = performance.now(), T = STILL ? 1 : (now - sT0) / (SC.dur * 1000 / SPEED), s = sm(T);
+  const k = STILL ? 1 : Math.min(1, (now - sT0) / (2600 / SPEED)), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;   // blend out of the last move
+  for (const p of ["yaw", "pitch", "dist", "tx", "ty", "tz"]) { const v = SC.a[p] + (SC.b[p] - SC.a[p]) * s; cam[p] = from[p] + (v - from[p]) * e; } return true; }
+const fadeIn = (d0, d1) => !PRESENT || STILL || !SC ? 1 : Math.max(0, Math.min(1, ((performance.now() - sT0) * SPEED / 1000 - d0) / d1));
+function go(i) { si = (i + SCENES.length) % SCENES.length; SC = SCENES[si]; from = {...cam}; sT0 = performance.now(); light(SC.words);
+  clearTimeout(timer); if (!STILL && !paused) timer = setTimeout(() => go(si + 1), SC.dur * 1000 / SPEED); }
+let paused = false;
+function toggleExplode() { EXPt = EXPt ? 0 : 1; if (!SC) CAMT = EXPt ? {dist: Math.max(cam.dist, 3900), ty: 120, pitch: Math.max(cam.pitch, .62)} : {dist: 1800, ty: 300, pitch: .18}; list(); }
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "e" && !e.ctrlKey && !e.metaKey) toggleExplode(); });
+// ---------------------------------------------------------------- controls, pointing
+const ctl = document.getElementById("ctl"), ro = document.getElementById("readout");
+function list() { if (PRESENT) return; ctl.innerHTML = '<a href="?present">play the presentation →</a>';
+  const h = t => { const d = document.createElement("div"); d.className = "h"; d.textContent = t; ctl.appendChild(d); };
+  const btn = (html, on, fn) => { const b = document.createElement("button"); b.className = "wd"; b.innerHTML = html; b.setAttribute("aria-pressed", on); b.onclick = fn; ctl.appendChild(b); };
+  btn(CUT ? "close the tower" : "cut the tower open", CUT, () => { CUT = !CUT; dirty = true; list(); }); btn(EXPt ? "put it back together" : "explode it apart", EXPt > 0, toggleExplode); btn("every word", cur.all, () => light("*")); btn("clear", !cur.words.length && !cur.all && cur.hold < 0, () => light([]));
+  h("click words to add or remove them · messages · parts");
+  for (const w of WORDS.slice(0, 60)) { const v = VOC.get(w), k = cur.words.indexOf(w);
+    btn(`${w} <span>${v.msgs.length} · ${v.named.size}</span>`, k >= 0,
+      () => light(k >= 0 ? cur.words.filter(x => x !== w) : [...cur.words, w])); } }
+function nearest(ev) { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * dpr, y = (ev.clientY - r.top) * dpr; let best = -1, bd = 12 * dpr;
+  for (const q of REFS) { const qc = eo(q.p, q.c), a = proj(...qc), b = proj(qc[0], qc[1] + q.hh, qc[2]); if (!a || !b) continue; const hh = Math.abs(a[1] - b[1]);
+    if (Math.abs(x - a[0]) < hh * q.hw / q.hh && Math.abs(y - a[1]) < hh) return q.m; }
+  for (let i = 0; i < NW; i++) { const p = proj(LP[i * 3], LP[i * 3 + 1], LP[i * 3 + 2]); if (!p) continue; const d = Math.hypot(p[0] - x, p[1] - y) - (lB[i * 3] + lB[i * 3 + 1] + lB[i * 3 + 2]) * 1.3; if (d < bd) { bd = d; best = i; } } return best; }
+const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+function read(i) { if (i < 0) return; const w = W[i]; const ps = [...M2L[i]].map(p => LY[p].leaf).slice(0, 6);
+  ro.innerHTML = `<b>${w.t}</b><span class="q">“${esc(w.w.slice(0, 700))}”</span>${fmt(w.n)} actions` + (REFS.some(r => r.m === i) ? `, with ${REFS.filter(r => r.m === i).length} image(s)` : "") + (WEB[i] ? `, ${WEB[i]} web searches or pages read` : "") + "." + (ps.length ? ` Claude's code then named: ${ps.map(esc).join("; ")}.` : "") + " Click to show this message alone."; }
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: false}; cv.setPointerCapture(e.pointerId); cv.classList.add("drag"); });
+cv.addEventListener("pointermove", e => { if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 3) drag.moved = true;
+  cam.yaw = drag.yaw - dx * .005; cam.pitch = Math.max(-.3, Math.min(1.45, drag.pitch + dy * .004)); dirty = true; return; } read(nearest(e)); });
+cv.addEventListener("pointerup", e => { cv.classList.remove("drag"); const d = drag; drag = null; if (d && !d.moved) { const i = nearest(e); if (i >= 0) light([], i); } });
+cv.addEventListener("wheel", e => { e.preventDefault(); cam.dist = Math.max(80, Math.min(6000, cam.dist * Math.exp(e.deltaY * .001))); dirty = true; }, {passive: false});
+addEventListener("resize", size);
+document.getElementById("span").textContent = `${W[0].t.slice(0, 10)} – ${W[NW - 1].t.slice(0, 10)}`;
+document.getElementById("lead").textContent = `The complete Rhino tower, drawn in construction lines, with every message Noah typed to Claude as a dot on a ring round its base. The images behind the model (those Noah sent, references Claude opened, renders Claude checked) stand beside the part of the building their message reached, in time order up or along it, with a leader back to the part; images that reached no part stay faint on an outer ring; bars outside the ring are Claude's web research for each message. Pick one or more words, each in its own colour: the messages that use it take its colour, and threads run from them to the parts they reach, drawn by how strong the link is: dotted where the part only shares the word's name, thin where Claude's code worked on the part in reply, thick where that part then changed in the next saved model. ${VOC.size} of Noah's words are names of parts of the building.`;
+if (!PRESENT) { cam.dist = EXP ? 3900 : 1800; if (EXP) { cam.pitch = .62; cam.ty = 120; } }
+size(); placeImages(); light((Q.get("words") || Q.get("word") || "").split(",").filter(Boolean));
+if (PRESENT) { go(Q.get("scene") ? +Q.get("scene") : 0); Object.assign(cam, SC.a); from = {...cam};
+  let idle; addEventListener("mousemove", () => { document.documentElement.classList.remove("nocursor"); clearTimeout(idle); idle = setTimeout(() => document.documentElement.classList.add("nocursor"), 2000); });
+  addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "PageDown") go(si + 1); else if (e.key === "ArrowLeft" || e.key === "PageUp") go(si - 1);
+    else if (e.key === " ") { paused = !paused; if (!paused) go(si); else clearTimeout(timer); } else if (e.key.toLowerCase() === "f") document.documentElement.requestFullscreen?.(); }); }
+loop();
+console.log("wordstower", NS, "lines", NLY, "layers", VOC.size, "words", SEQ.join(","));
+})();
+</script>
+</body>
+</html>

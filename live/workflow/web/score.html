@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The score</title>
+<!-- noah slides (Noah, 11 Dec): workflow plate 2 of 3. Every action as a tick on a score, one row per kind of work, 14 Sep to 11 Dec;
+     under it the same actions by hour of the day, so the nights show. Data: Claude's session logs on Noah's laptop, LA Studio + LA FINALS
+     projects (deck_source/flow_extract.py). Plays once, holds. -->
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Every action of the semester as a score, and by hour of the day"></canvas>
+<div id="plab"><b>The score</b><br><span id="src"></span></div>
+<div id="count"></div>
+<div class="stream" id="st" style="left:50vw;top:3.2vh;width:32vw;height:8.5vh;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 70%);mask-image:linear-gradient(to bottom,transparent 0,#000 70%)"></div>
+<div id="pnum"></div>
+<script type="module">
+import { $, clamp, fmt, clock, dayLabel, hourOf, loadActs, loadMeta, canvas, stream, esc, run } from './flow.js';
+const [A, M] = await Promise.all([loadActs(), loadMeta()]);
+const NOW = M.now, DUR = 60;
+$('src').textContent = `${fmt(M.nacts)} actions in Noah's Claude sessions, one tick each. Below: the same actions by hour of the day`;
+const ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const LABEL = { 0: 'prompts typed', 1: 'web searches', 2: 'web pages read', 3: 'files read', 4: 'images pasted', 5: 'scripts run', 6: 'files written', 7: 'Rhino runs', 8: 'remote GPU jobs', 9: 'images sent back', 10: 'agents + sessions' };
+const C = canvas('cv'), cx = C.cx;
+const ink = document.createElement('canvas'), ix = ink.getContext('2d');
+function fitInk() { const r = devicePixelRatio || 1; ink.width = innerWidth * r; ink.height = innerHeight * r; ix.setTransform(r, 0, 0, r, 0, 0); }
+fitInk(); addEventListener('resize', () => { C.fit(); fitInk(); restart(); });
+// hour-of-day for every action, once
+const HR = A.map(a => hourOf(a[0]));
+const st = stream('st', 6);
+const n = new Array(11).fill(0); let ptr = 0;
+function restart() { ptr = 0; n.fill(0); ix.clearRect(0, 0, C.W, C.H); st.clear(); }
+const G = () => { const W = C.W, H = C.H; return { W, H, x0: W * .15, x1: W * .885, y0: H * .17, y1: H * .6, c0: H * .67, c1: H * .9 }; };
+function step(dt, t) {
+  const g = G(), { W, H, x0, x1, y0, y1, c0, c1 } = g, rh = (y1 - y0) / ROWS.length;
+  const min = clamp(t / DUR, 0, 1) * NOW, X = m => x0 + (x1 - x0) * m / NOW;
+  ix.globalCompositeOperation = 'lighter';
+  let shown = 0;
+  while (ptr < A.length && A[ptr][0] <= min) {
+    const [m, k, , det] = A[ptr]; const h = HR[ptr]; ptr++; n[k]++;
+    const x = X(m), r = ROWS.indexOf(k);
+    ix.fillStyle = 'rgba(255,255,255,.17)'; ix.fillRect(x, y0 + r * rh + rh * .18, .9, rh * .64);
+    ix.fillStyle = 'rgba(255,255,255,.42)'; ix.fillRect(x, c0 + (c1 - c0) * h / 24, 1.1, 1.1);
+    if (det && shown < 2) { shown++; st.push(`<span class="k">${LABEL[k]}</span>${esc(det)}`); }
+  }
+  cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+  // frame: row lines, week ticks, hour lines
+  const fs = Math.max(11, W * .0098);
+  cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.lineWidth = 1; cx.textBaseline = 'middle';
+  for (let i = 0; i <= ROWS.length; i++) { const y = y0 + i * rh; cx.beginPath(); cx.moveTo(x0, y); cx.lineTo(x1, y); cx.stroke(); }
+  cx.font = `${fs * .72}px ui-monospace,Menlo,Consolas,monospace`; cx.fillStyle = 'rgba(255,255,255,.45)'; cx.textAlign = 'center';
+  for (let d = 0; d * 1440 <= NOW; d += 7) { const x = X(d * 1440); cx.fillRect(x, y0 - 6, 1, 4); cx.fillText(dayLabel(d * 1440 + 720), x, y0 - 16); cx.fillStyle = 'rgba(255,255,255,.07)'; cx.fillRect(x, y0, 1, c1 - y0); cx.fillStyle = 'rgba(255,255,255,.45)'; }
+  cx.textAlign = 'right';
+  for (const h of [0, 6, 12, 18, 24]) { const y = c0 + (c1 - c0) * h / 24; cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(x0, y, x1 - x0, 1); cx.fillStyle = 'rgba(255,255,255,.45)'; cx.fillText(h === 24 ? 'midnight' : h === 0 ? 'midnight' : h === 12 ? 'noon' : String(h).padStart(2, '0') + ':00', x0 - 12, y); }
+  cx.font = `${fs * .82}px "Helvetica Neue",Helvetica,Arial,sans-serif`; cx.fillStyle = 'rgba(255,255,255,.6)';
+  cx.save(); cx.translate(W * .04, (c0 + c1) / 2); cx.rotate(-Math.PI / 2); cx.textAlign = 'center'; cx.fillText('hour of the day', 0, 0); cx.restore();
+  // ink
+  cx.drawImage(ink, 0, 0, W, H);
+  // row labels left, counts right
+  for (let i = 0; i < ROWS.length; i++) {
+    const k = ROWS[i], y = y0 + (i + .5) * rh;
+    cx.textAlign = 'right'; cx.font = `${fs * .86}px "Helvetica Neue",Helvetica,Arial,sans-serif`; cx.fillStyle = 'rgba(255,255,255,.75)';
+    cx.fillText(LABEL[k], x0 - 12, y);
+    cx.textAlign = 'left'; cx.font = `700 ${fs}px ui-monospace,Menlo,Consolas,monospace`; cx.fillStyle = '#fff';
+    cx.fillText(fmt(n[k]), x1 + 14, y);
+  }
+  // playhead
+  if (t < DUR) { const px = X(min); cx.fillStyle = '#fff'; cx.fillRect(px, y0 - 4, 1.5, c1 - y0 + 8); }
+  const tot = n.reduce((a, b) => a + b, 0);
+  $('count').innerHTML = `<b>${fmt(tot)}</b> <i>actions</i><br><i>${fmt(M.nsessions)} sessions</i>`;
+  $('pnum').innerHTML = `${clock(min)}<small>${t >= DUR ? 'the whole semester' : 'Eastern time'}</small>`;
+  st.draw();
+}
+run(step, restart);
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angels Knoll Geological Survey</title>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Cesium.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+:root { --ink:#1b1f24; --mid:#5b6470; --line:#c9cfd6; }
+html,body { margin:0; height:100%; overflow:hidden; font:12px/1.4 "Segoe UI","Helvetica Neue",Arial,sans-serif; color:var(--ink);
+  background:#fff; }
+#map { position:absolute; inset:0; }
+.cesium-widget, .cesium-widget canvas { background: transparent !important; }
+.panel { position:absolute; background:rgba(255,255,255,.93); border:1px solid var(--line); box-shadow:0 2px 10px rgba(30,40,60,.18); }
+#leg { top:10px; left:10px; width:285px; max-height:calc(100% - 100px); overflow:auto; padding:10px 12px; }
+h1 { margin:0; font-size:14px; letter-spacing:.03em; } .sub { color:var(--mid); font-size:11px; margin:2px 0 6px; }
+h3 { margin:9px 0 3px; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--mid); }
+.r { display:flex; gap:7px; align-items:flex-start; margin:2px 0; } .sw { width:12px; height:12px; flex:none; margin-top:2px; border:1px solid #0003; }
+.ramp { height:10px; background:linear-gradient(90deg,#1e3cc8,#14aadc,#28be5a,#ebe13c,#f08c28,#d2281e); margin:3px 0 1px; border:1px solid #0002; }
+.k { color:var(--mid); font-size:10.5px; } .tag { font-size:9.5px; border:1px solid #333; padding:0 3px; margin-right:2px; }
+#meters { left:50%; transform:translateX(-50%); bottom:10px; width:min(680px, calc(100% - 20px)); padding:6px 12px; font-size:11.5px; }
+#meters .m { display:flex; align-items:center; gap:8px; margin:2px 0; } #meters input { flex:1; }
+#meters .lab { font-weight:600; width:38px; } #meters b { width:56px; text-align:right; }
+#title { right:10px; top:10px; padding:6px 10px; font-size:11px; text-align:right; }
+.cesium-viewer-bottom { display:none; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<details id="leg" class="panel" open><summary style="cursor:pointer"><h1 style="display:inline">Angels Knoll &middot; geological model</h1></summary>
+  <div class="sub">Bunker Hill Parcel Y-1, NW corner 4th &amp; Hill St, Los Angeles. 3D block model, vertical exaggeration &times;2.
+    The model is built from the 10 borings (1968&ndash;2018), the 2023 LiDAR, City/County GIS and the 1886&ndash;1925 surveys.
+    Tags: <span class="tag">D</span>documented <span class="tag">I</span>inferred <span class="tag">G</span>guess.</div>
+  <h3>Units</h3>
+  <div class="r"><span class="sw" style="background:#ec70aa"></span><span><b>af</b> artificial fill: regrade fill, brick and concrete debris; 1&ndash;18 ft [D at borings / I]</span></div>
+  <div class="r"><span class="sw" style="background:#fac41e"></span><span><b>Qal</b> Quaternary alluvium and colluvium: silty sand, gravel, cobbles; Hill St wedge 7&ndash;21 ft [D/I]</span></div>
+  <div class="r"><span class="sw" style="background:#3cc846"></span><span><b>Tfw</b> Fernando Fm siltstone, weathered/oxidised, top ~18 ft [I]</span></div>
+  <div class="r"><span class="sw" style="background:#e12828"></span><span><b>Tf</b> Fernando Fm siltstone/claystone, Pliocene marine, fresh [D/I]</span></div>
+  <div class="r"><span class="sw" style="background:#00bef0"></span><span>perched groundwater on the rock, 17&ndash;24 ft below grade [D at borings / I]</span></div>
+  <h3>Horizon: top of rock (Fernando)</h3>
+  <div class="r"><span class="sw" style="background:#7030be"></span><span>solid purple surface; the units are drawn as wireframe meshes, GeoModeller-style</span></div>
+  <div class="k">5 ft contours, 25 ft index. The envelope shows the rock top &plusmn;1.28&sigma; (P10 blue, P90 red); &sigma; grows from 2 ft at a boring to 15 ft at 400 ft away. This is a studio assumption, not a geostatistical run [G].</div>
+  <h3>Drillholes</h3>
+  <div class="r"><span class="sw" style="background:#fff"></span><span>10 borings, with collar label, year and total depth. Lithology is shown by interval colour [D].</span></div>
+  <div class="r"><span class="sw" style="background:#fff6dd"></span><span><b>P-1&ndash;P-6 planned:</b> sited where the model is least certain, 85&ndash;143 ft from the nearest boring [G]. Faint intervals show the units the model predicts [I].</span></div>
+  <h3>Also in the block</h3>
+  <div class="k">
+    <ul style="margin:3px 0; padding-left:16px">
+      <li>Metro B/D bores, Pershing Sq station, tunnels [D/I]</li>
+      <li>utilities [D route / G depth]</li>
+      <li>Hill St walls [D]</li>
+      <li>possible basements and fuel tanks [I/G]</li>
+      <li>California Plaza deck and garage [D/G]</li>
+      <li>base map: LiDAR hillshade with 5 ft contours at EL 160 [D]</li>
+    </ul>
+  </div>
+</details>
+<div id="title" class="panel"><b>N</b> &uarr; &nbsp; site frame: x along Olive St (4th &rarr; 3rd), y Olive &rarr; Hill &nbsp;&middot;&nbsp; ft, NAVD88</div>
+<div id="meters" class="panel">
+  <div class="m"><span class="lab">X cut</span><span class="k">4th St</span><input type="range" id="rx" min="-300" max="260" step="5" value="-40"><span class="k">3rd St</span><b id="vx">-40 ft</b></div>
+  <div class="m"><span class="lab">Y cut</span><span class="k">Olive St</span><input type="range" id="ry" min="-300" max="340" step="5" value="-300"><span class="k">Hill St</span><b id="vy">off</b></div>
+</div>
+<script>
+const ROOT = location.href.replace(/[^/]*$/, "").replace(/\?.*$/, "");
+const FT = 0.3048006096, BEARING = (37 + 48/60 + 49/3600) * Math.PI / 180, VEX = 2.0;
+const viewer = new Cesium.Viewer("map", { baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
+  navigationHelpButton: false, timeline: false, animation: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
+  terrainProvider: new Cesium.EllipsoidTerrainProvider(), orderIndependentTranslucency: true,
+  contextOptions: { webgl: { alpha: true, preserveDrawingBuffer: new URLSearchParams(location.search).has("shot") } } });
+const scene = viewer.scene;
+scene.globe.show = false; scene.skyBox.show = false; scene.skyAtmosphere.show = false; scene.sun.show = false; scene.moon.show = false;
+scene.backgroundColor = Cesium.Color.WHITE; scene.fog.enabled = false;
+scene.screenSpaceCameraController.enableCollisionDetection = false;
+viewer.clock.currentTime = Cesium.JulianDate.fromIso8601("2026-06-21T21:00:00Z"); viewer.clock.shouldAnimate = false;
+let meta, vol, info, ENU;
+const CUT = { xOn: 1, x: -40, yOn: 0, y: -300 }, SH = [];
+// unit colours (geologic-map convention, Leapfrog-like saturation)
+// GeoModeller-style high contrast: units as coloured wireframe, one solid horizon
+const UNIT = { strata_fill: [236, 112, 170], strata_alluvium: [250, 196, 30], strata_weathered: [60, 200, 70], strata_fresh: [225, 40, 40] };
+const enu0 = () => Cesium.Transforms.eastNorthUpToFixedFrame(Cesium.Cartesian3.fromDegrees(meta.center[0], meta.center[1], meta.center[2]));
+const vexM = () => Cesium.Matrix4.multiply(enu0(), Cesium.Matrix4.fromScale(new Cesium.Cartesian3(1, 1, VEX)), new Cesium.Matrix4());
+
+function shader(opt) {
+  const b = BEARING, xg = [Math.sin(b), 0, -Math.cos(b)], zg = [Math.sin(b + Math.PI/2), 0, -Math.cos(b + Math.PI/2)], c = vol.center_site;
+  const col = opt.unit ? `vec3(${opt.unit.map(v => (v / 255).toFixed(3)).join(",")})` : "";
+  const s = new Cesium.CustomShader({ lightingModel: Cesium.LightingModel.UNLIT,
+    translucencyMode: opt.translucent ? Cesium.CustomShaderTranslucencyMode.TRANSLUCENT : Cesium.CustomShaderTranslucencyMode.INHERIT,
+    uniforms: { u_cut: { type: Cesium.UniformType.VEC4, value: new Cesium.Cartesian4(CUT.xOn, CUT.x, CUT.yOn, CUT.y) } },
+    fragmentShaderText: `
+    void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+      vec3 p = fsInput.attributes.positionMC;
+      float sx = ${c[0].toFixed(3)} + dot(p, vec3(${xg.join(",")})) / ${FT};
+      float sz = ${c[1].toFixed(3)} + dot(p, vec3(${zg.join(",")})) / ${FT};
+      float el = (p.y + ${meta.center[2].toFixed(4)} - (${meta.geoid_n_m})) / ${FT};
+      ${opt.nocut ? "" : "if (u_cut.x > 0.5 && sx > u_cut.y) discard; if (u_cut.z > 0.5 && sz < u_cut.w) discard;"}
+      vec4 cv = fsInput.attributes.color_0;
+      vec3 base = ${opt.unit ? col : "pow(cv.rgb, vec3(1.0 / 2.2))"};
+      vec3 n = normalize(fsInput.attributes.normalEC + vec3(1e-6));
+      float sh = gl_FrontFacing ? 0.62 + 0.38 * max(dot(n, czm_lightDirectionEC), 0.0) : 0.9;
+      ${opt.grid ? `
+      // PetraSim-like cell grid on the block faces: 20 ft in plan, 10 ft in elevation
+      float gx = abs(fract(sx / 20.0 + 0.5) - 0.5) * 20.0, gz = abs(fract(sz / 20.0 + 0.5) - 0.5) * 20.0, ge = abs(fract(el / 10.0 + 0.5) - 0.5) * 10.0;
+      float line = min(min(gx, gz), ge);
+      if (line < 0.35) sh *= 0.78;` : ""}
+      ${opt.wire ? `
+      // triangulated wireframe look: plan grid, elevation grid and diagonals, 15 ft (elevation 7.5 ft; x2 exaggeration)
+      float w = 0.045;
+      vec4 g = vec4(sx / 25.0, sz / 25.0, el / 10.0, (sx + sz) / 25.0);
+      vec4 d4 = abs(fract(g + 0.5) - 0.5);
+      vec4 px = max(fwidth(g), vec4(1e-4));                 // screen-space width: lines stay ~1.3 px at any distance
+      vec4 r4 = d4 / px;
+      bool onLine = min(min(r4.x, r4.y), min(r4.z, r4.w)) < 0.65;
+      ${opt.solidWire ? `
+      material.diffuse = pow(onLine ? base : mix(base, vec3(1.0), 0.72), vec3(2.2)) * (gl_FrontFacing ? sh : 0.9);
+      material.alpha = 1.0;` : `
+      material.diffuse = pow(base, vec3(2.2)) * (gl_FrontFacing ? 1.0 : 0.8);
+      material.alpha = onLine ? 0.95 : ${(opt.faceAlpha || 0.06).toFixed(2)};`}` : `
+      material.diffuse = ${opt.unit ? "pow(base, vec3(2.2))" : "base"} * sh;
+      material.alpha = ${opt.alpha !== undefined ? opt.alpha.toFixed(2) : "cv.a"};`}
+    }` });
+  SH.push(s); return s;
+}
+async function add(file, opt = {}) {
+  const m = await Cesium.Model.fromGltfAsync({ url: ROOT + "models/" + file + ".glb", modelMatrix: vexM(), backFaceCulling: false,
+                                               shadows: Cesium.ShadowMode.DISABLED, customShader: shader(opt) });
+  scene.primitives.add(m); return m;
+}
+function setCut() {
+  const v = new Cesium.Cartesian4(CUT.xOn, CUT.x, CUT.yOn, CUT.y);
+  for (const s of SH) s.setUniform("u_cut", v);
+  document.getElementById("vx").textContent = CUT.xOn ? CUT.x + " ft" : "off";
+  document.getElementById("vy").textContent = CUT.yOn ? CUT.y + " ft" : "off";
+}
+function world(x, el, z) {   // site ft + elevation ft -> world, with the vertical exaggeration about the model origin
+  const dx = (x - vol.center_site[0]) * FT, dz = (z - vol.center_site[1]) * FT, b = BEARING;
+  const up = (el * FT + meta.geoid_n_m - meta.center[2]) * VEX;
+  return Cesium.Matrix4.multiplyByPoint(enu0(), new Cesium.Cartesian3(Math.sin(b) * dx + Math.sin(b + Math.PI / 2) * dz,
+                                                                     Math.cos(b) * dx + Math.cos(b + Math.PI / 2) * dz, up), new Cesium.Cartesian3());
+}
+const lab = (pos, text, opt = {}) => viewer.entities.add({ position: pos, label: Object.assign({ text, font: "11px Segoe UI, Arial",
+  fillColor: Cesium.Color.fromCssColorString("#1b1f24"), showBackground: true, backgroundColor: Cesium.Color.WHITE.withAlpha(0.75),
+  backgroundPadding: new Cesium.Cartesian2(4, 2), disableDepthTestDistance: Number.POSITIVE_INFINITY,
+  horizontalOrigin: Cesium.HorizontalOrigin.LEFT, verticalOrigin: Cesium.VerticalOrigin.BOTTOM }, opt) });
+
+async function main() {
+  meta = await (await fetch(ROOT + "data/meta.json")).json();
+  vol = await (await fetch(ROOT + "data/volumes.json")).json();
+  info = await (await fetch(ROOT + "data/survey.json")).json();
+  scene.light = new Cesium.DirectionalLight({ direction: Cesium.Matrix4.multiplyByPointAsVector(enu0(),
+    Cesium.Cartesian3.normalize(new Cesium.Cartesian3(0.45, 0.55, -0.7), new Cesium.Cartesian3()), new Cesium.Cartesian3()), intensity: 2.2 });
+  // camera: oblique from the 3rd St / Hill St corner, looking into the cut block
+  const centre = Cesium.Matrix4.multiplyByPoint(enu0(), new Cesium.Cartesian3(0, 0, -20 * VEX), new Cesium.Cartesian3());
+  const Q = new URLSearchParams(location.search);
+  const V = { oblique: [BEARING + Math.PI + 0.55, -24, 430], plan: [BEARING + Math.PI, -70, 520], section: [BEARING + Math.PI, -6, 380],
+              hill: [BEARING - Math.PI / 2 + 0.4, -18, 420] }[Q.get("view") || "oblique"];
+  viewer.camera.lookAt(centre, new Cesium.HeadingPitchRange(V[0], Cesium.Math.toRadians(V[1]), V[2]));
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+  if (Q.has("x")) { CUT.x = +Q.get("x"); CUT.xOn = CUT.x < 260 ? 1 : 0; document.getElementById("rx").value = CUT.x; }
+  if (Q.has("y")) { CUT.y = +Q.get("y"); CUT.yOn = CUT.y > -300 ? 1 : 0; document.getElementById("ry").value = CUT.y; }
+  const jobs = [];
+  // the soft units are see-through so the rock-top horizon (and its envelope) shows, as in Petrel / Leapfrog
+  for (const [n, c] of Object.entries(UNIT)) {
+    const rock = n === "strata_weathered" || n === "strata_fresh";      // rock: solid pale faces + strong wire; soils: see-through wire
+    jobs.push(add(n, rock ? { unit: c, wire: true, solidWire: true } : { unit: c, wire: true, translucent: true, faceAlpha: n === "strata_fill" ? 0.03 : 0.07 }));
+  }
+  jobs.push(add("survey_rocktop", { unit: [112, 48, 190], alpha: 0.96 }),                       // top of rock: one solid purple horizon
+            add("survey_watertable", { unit: [0, 190, 240], alpha: 0.85, translucent: true }),
+            add("survey_drillholes", { nocut: true }),
+            add("survey_planned", { nocut: true, alpha: 0.85, translucent: true }),
+            add("tunnels", { unit: [150, 150, 158], alpha: 0.5, translucent: true }), add("walls", { unit: [60, 60, 66] }), add("remains", { unit: [40, 40, 46] }));
+  setCut();
+  // drillhole collar labels + elevation scale on the 4th St / Olive corner
+  info.labels.sort((a, b) => a.x - b.x).forEach((l, i) => lab(world(l.x, l.top + (i % 3) * 14, l.z),
+    l.planned ? `${l.id} planned · TD ${l.td.toFixed(0)} ft` : `${l.id} · ${l.year} · TD ${l.td.toFixed(0)} ft`,
+    l.planned ? { font: "10px Segoe UI, Arial", fillColor: Cesium.Color.fromCssColorString("#8a6a10"), backgroundColor: Cesium.Color.fromCssColorString("#fff6dd").withAlpha(0.85) }
+              : { font: "10px Segoe UI, Arial" }));
+  for (let el = 180; el <= 380; el += 20) {
+    lab(world(-300, el, 340), "EL " + el, { font: "10px Segoe UI, Arial", horizontalOrigin: Cesium.HorizontalOrigin.RIGHT, showBackground: false,
+        fillColor: Cesium.Color.fromCssColorString("#3a4048") });
+    viewer.entities.add({ polyline: { positions: [world(-300, el, 340), world(-300, el, 352)], width: 1, material: Cesium.Color.fromCssColorString("#3a4048") } });
+  }
+  viewer.entities.add({ polyline: { positions: [world(-300, 170, 340), world(-300, 390, 340)], width: 1.5, material: Cesium.Color.fromCssColorString("#3a4048") } });
+  lab(world(-300, 170, 340), "Hill St side", { font: "11px Segoe UI, Arial" }); lab(world(260, 170, -300), "3rd St side", { font: "11px Segoe UI, Arial" });
+  // bounding box (GeoModeller-style) with coordinate ticks every 100 ft
+  const BX = [-300, 260], BZ = [-300, 340], BE = [170, 400], ink = Cesium.Color.fromCssColorString("#33373d");
+  const edge = (a, b) => viewer.entities.add({ polyline: { positions: [world(...a), world(...b)], width: 1, material: ink } });
+  for (const e of BE) { edge([BX[0], e, BZ[0]], [BX[1], e, BZ[0]]); edge([BX[1], e, BZ[0]], [BX[1], e, BZ[1]]); edge([BX[1], e, BZ[1]], [BX[0], e, BZ[1]]); edge([BX[0], e, BZ[1]], [BX[0], e, BZ[0]]); }
+  for (const x of BX) for (const z of BZ) edge([x, BE[0], z], [x, BE[1], z]);
+  for (let x = -300; x <= 260; x += 100) lab(world(x, BE[0], BZ[0] - 8), "x " + x, { font: "9.5px Segoe UI, Arial", showBackground: false, fillColor: ink });
+  for (let z = -300; z <= 340; z += 100) lab(world(BX[1] + 8, BE[0], z), "y " + z, { font: "9.5px Segoe UI, Arial", showBackground: false, fillColor: ink });
+  window._ak = { viewer };
+  await Promise.allSettled(jobs);
+}
+document.getElementById("rx").addEventListener("input", e => { CUT.x = +e.target.value; CUT.xOn = CUT.x < 260 ? 1 : 0; setCut(); });
+document.getElementById("ry").addEventListener("input", e => { CUT.y = +e.target.value; CUT.yOn = CUT.y > -300 ? 1 : 0; setCut(); });
+main();
+</script>
+</body>
+</html>

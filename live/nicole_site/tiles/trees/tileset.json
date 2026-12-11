@@ -1,0 +1,1 @@
+{"asset": {"version": "1.0"}, "geometricError": 50.0, "root": {"boundingVolume": {"region": [-2.0638736969005556, 0.5942936500967372, -2.0638502300909796, 0.5943108828255657, 50.12082805003242, 83.39469419804209]}, "geometricError": 0, "refine": "ADD", "content": {"uri": "c.pnts"}}}

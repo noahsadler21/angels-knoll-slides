@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* deck-keys (added for the deck copy): inside the deck, Shift+Space or Down = next slide, Up = previous */(function(){if(window.parent===window)return;addEventListener("keydown",function(e){var n=(e.key===" "&&e.shiftKey)||e.key==="ArrowDown"||e.key==="PageDown",p=e.key==="ArrowUp"||e.key==="PageUp";if(n||p){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({deckNav:p?-1:1},"*");}},true);})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In and out</title>
+<!-- noah slides (Noah, 11 Dec): workflow plate 1 of 3. Everything that came in (prompts, searches, pages, files read, pasted images)
+     pours into one point, and everything that came out (scripts, files written, Rhino, remote GPU jobs, images sent back, agents) leaves it,
+     action by action, 14 Sep to 11 Dec. Data: Claude's session logs on Noah's laptop, LA Studio + LA FINALS projects (deck_source/flow_extract.py). Plays once, holds. -->
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Everything that came in and went out of the work, action by action"></canvas>
+<div id="plab"><b>In and out</b><br><span id="src"></span></div>
+<div id="count"></div>
+<div class="stream" id="sin" style="left:4vw;bottom:5vh;width:40vw;height:20vh"></div>
+<div class="stream" id="sout" style="left:52vw;bottom:5vh;width:30vw;height:20vh"></div>
+<div id="pnum"></div>
+<script type="module">
+import { $, clamp, smooth, fmt, clock, dayLabel, loadActs, loadMeta, canvas, stream, esc, run } from './flow.js';
+const [A, M] = await Promise.all([loadActs(), loadMeta()]);
+const NOW = M.now, DUR = 72;
+$('src').textContent = `every action in Noah's Claude sessions for the project, ${fmt(M.nacts)} in ${fmt(M.nsessions)} sessions, 14 Sep to 11 Dec`;
+const K = M.kinds;
+const IN = [0, 1, 2, 3, 4], OUT = [5, 6, 7, 8, 9, 10];
+const C = canvas('cv'); let { cx } = C;
+const trail = document.createElement('canvas'), tx = trail.getContext('2d');
+const perm = document.createElement('canvas'), px_ = perm.getContext('2d');   // every path stays, faint: the hold shows how much went through each way
+function fitTrail() { const r = devicePixelRatio || 1; for (const [c, x] of [[trail, tx], [perm, px_]]) { c.width = innerWidth * r; c.height = innerHeight * r; x.setTransform(r, 0, 0, r, 0, 0); } }
+fitTrail(); addEventListener('resize', () => { C.fit(); fitTrail(); });
+const sIn = stream('sin', 14), sOut = stream('sout', 14);
+const lane = k => {           // lane y and label side
+  const H = C.H, top = H * .22, bot = H * .66;
+  const ii = IN.indexOf(k), oi = OUT.indexOf(k);
+  return ii >= 0 ? { side: -1, y: top + (bot - top) * ii / (IN.length - 1) } : { side: 1, y: top + (bot - top) * oi / (OUT.length - 1) };
+};
+const n = new Array(K.length).fill(0);
+let ptr = 0, parts = [], rate = 0;
+function restart() { ptr = 0; parts = []; n.fill(0); sIn.clear(); sOut.clear(); tx.clearRect(0, 0, C.W, C.H); px_.clearRect(0, 0, C.W, C.H); }
+const LABEL = { 0: 'prompts typed', 1: 'web searches', 2: 'web pages read', 3: 'files read', 4: 'images pasted', 5: 'scripts run', 6: 'files written', 7: 'Rhino runs', 8: 'remote GPU jobs', 9: 'images sent back', 10: 'agents + sessions' };
+function step(dt, t) {
+  const W = C.W, H = C.H, cxp = W / 2, cyp = H * .44, xL = W * .2, xR = W * .8;
+  const min = clamp(t / DUR, 0, 1) * NOW;
+  // emit
+  let emitted = 0, streamed = 0;
+  while (ptr < A.length && A[ptr][0] <= min) {
+    const [m, k, , det] = A[ptr++]; n[k]++; emitted++;
+    if (parts.length < 2600 && (emitted < 260 || Math.random() < 260 / emitted)) parts.push({ k, a: 0, j: (Math.random() - .5) * 16, sp: .75 + Math.random() * .5 });
+    if (det && streamed < 3) { streamed++; const row = `<span class="k">${LABEL[k]}</span>${esc(det)}`; (IN.includes(k) ? sIn : sOut).push(row); }
+  }
+  rate = rate * .92 + emitted * .08;
+  // trails fade
+  tx.globalCompositeOperation = 'destination-out'; tx.fillStyle = 'rgba(0,0,0,.075)'; tx.fillRect(0, 0, W, H);
+  tx.globalCompositeOperation = 'lighter'; tx.lineWidth = .8;
+    parts = parts.filter(p => {
+    const a0 = p.a; p.a += dt * p.sp / 1.5; const a1 = Math.min(1, p.a);
+    const L = lane(p.k), bez = (u) => {
+      if (L.side < 0) { const x0 = xL, y0 = L.y + p.j, x1 = cxp, y1 = cyp, qx = W * .38, qy = L.y + p.j; return [(1 - u) ** 2 * x0 + 2 * (1 - u) * u * qx + u * u * x1, (1 - u) ** 2 * y0 + 2 * (1 - u) * u * qy + u * u * y1]; }
+      const x0 = cxp, y0 = cyp, x1 = xR, y1 = L.y + p.j, qx = W * .62, qy = L.y + p.j; return [(1 - u) ** 2 * x0 + 2 * (1 - u) * u * qx + u * u * x1, (1 - u) ** 2 * y0 + 2 * (1 - u) * u * qy + u * u * y1];
+    };
+    const [x0, y0] = bez(a0), [x1, y1] = bez(a1);
+    tx.strokeStyle = 'rgba(255,255,255,.4)';
+    tx.beginPath(); tx.moveTo(x0, y0); tx.lineTo(x1, y1); tx.stroke();
+    px_.globalCompositeOperation = 'lighter'; px_.strokeStyle = 'rgba(255,255,255,.012)'; px_.lineWidth = 1.4;
+    px_.beginPath(); px_.moveTo(x0, y0); px_.lineTo(x1, y1); px_.stroke();
+    return p.a < 1;
+  });
+  // compose
+  cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+  cx.drawImage(perm, 0, 0, W, H);
+  const hold = clamp((t - DUR + 1) / 3, 0, 1);            // as the play ends the paths brighten into the totals
+  if (hold > 0) {   // the totals as paths: each path as wide as the square root of what went through it (scripts ~14k widest, pasted images thinnest)
+    cx.globalAlpha = hold * .55; cx.strokeStyle = '#fff'; cx.lineCap = 'butt';
+    for (const k of [...IN, ...OUT]) {
+      const L = lane(k); cx.lineWidth = 1 + Math.sqrt(n[k]) * .32; cx.beginPath();
+      if (L.side < 0) { cx.moveTo(xL, L.y); cx.quadraticCurveTo(W * .38, L.y, cxp, cyp); } else { cx.moveTo(cxp, cyp); cx.quadraticCurveTo(W * .62, L.y, xR, L.y); }
+      cx.stroke();
+    }
+    cx.globalAlpha = 1;
+  }
+  cx.drawImage(trail, 0, 0, W, H);
+  // lane labels with running counts
+  const fs = Math.max(11, W * .0105);
+  cx.textBaseline = 'middle';
+  for (const k of [...IN, ...OUT]) {
+    const L = lane(k);
+    cx.fillStyle = '#fff'; cx.font = `700 ${fs * 1.25}px ui-monospace,Menlo,Consolas,monospace`;
+    cx.textAlign = L.side < 0 ? 'right' : 'left';
+    const xn = L.side < 0 ? xL - 14 : xR + 14;
+    cx.fillText(fmt(n[k]), xn, L.y - fs * .1);
+    cx.font = `${fs * .82}px "Helvetica Neue",Helvetica,Arial,sans-serif`; cx.fillStyle = 'rgba(255,255,255,.6)';
+    cx.fillText(LABEL[k], xn, L.y + fs * 1.15);
+    cx.strokeStyle = 'rgba(255,255,255,.18)'; cx.lineWidth = 1; cx.beginPath();
+    cx.moveTo(L.side < 0 ? xL - 6 : xR + 6, L.y); cx.lineTo(L.side < 0 ? xL : xR, L.y); cx.stroke();
+  }
+  // the point everything goes through
+  const r = 2.5 + Math.min(14, Math.sqrt(rate) * 1.6);
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(cxp, cyp, r, 0, Math.PI * 2); cx.fill();
+  cx.font = `${fs * .82}px "Helvetica Neue",Helvetica,Arial,sans-serif`; cx.fillStyle = 'rgba(255,255,255,.6)'; cx.textAlign = 'center';
+  cx.fillText('IN', W * .3, H * .17); cx.fillText('OUT', W * .7, H * .17);
+  // semester line with playhead
+  const ty = H * .72, ax0 = W * .04, ax1 = W * .96;
+  cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.beginPath(); cx.moveTo(ax0, ty); cx.lineTo(ax1, ty); cx.stroke();
+  cx.font = `${fs * .72}px ui-monospace,Menlo,Consolas,monospace`; cx.fillStyle = 'rgba(255,255,255,.45)'; cx.textAlign = 'center';
+  for (let d = 0; d * 1440 <= NOW; d += 7) { const x = ax0 + (ax1 - ax0) * d * 1440 / NOW; cx.fillRect(x, ty - 3, 1, 6); cx.fillText(dayLabel(d * 1440 + 720), x, ty + 14); }
+  const px = ax0 + (ax1 - ax0) * min / NOW; cx.fillStyle = '#fff'; cx.fillRect(px - 1, ty - 8, 2, 16);
+  // counters + clock
+  const tin = IN.reduce((s, k) => s + n[k], 0), tout = OUT.reduce((s, k) => s + n[k], 0);
+  $('count').innerHTML = `<b>${fmt(tin)}</b> <i>in</i><br><b>${fmt(tout)}</b> <i>out</i><br><i>${fmt(tin + tout)} actions</i>`;
+  $('pnum').innerHTML = `${clock(min)}<small>${t >= DUR ? 'all of it, 14 Sep to 11 Dec' : 'Eastern time'}</small>`;
+  sIn.draw(); sOut.draw();
+}
+run(step, restart);
+</script>
+</body>
+</html>
